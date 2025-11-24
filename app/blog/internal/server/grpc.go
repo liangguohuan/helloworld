@@ -1,6 +1,7 @@
 package server
 
 import (
+	blogV1 "helloworld/api/blog/v1"
 	v1 "helloworld/api/helloworld/v1"
 	"helloworld/app/blog/internal/conf"
 	"helloworld/app/blog/internal/service"
@@ -11,7 +12,7 @@ import (
 )
 
 // NewGRPCServer new a gRPC server.
-func NewGRPCServer(c *conf.Server, greeter *service.GreeterService, logger log.Logger) *grpc.Server {
+func NewGRPCServer(c *conf.Server, greeter *service.GreeterService, post *service.PostService, logger log.Logger) *grpc.Server {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(
 			recovery.Recovery(),
@@ -28,5 +29,6 @@ func NewGRPCServer(c *conf.Server, greeter *service.GreeterService, logger log.L
 	}
 	srv := grpc.NewServer(opts...)
 	v1.RegisterGreeterServer(srv, greeter)
+	blogV1.RegisterPostServer(srv, post)
 	return srv
 }
