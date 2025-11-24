@@ -2,30 +2,126 @@ package service
 
 import (
 	"context"
+	"time"
 
 	pb "helloworld/api/user/v1"
+	"helloworld/app/user/internal/biz"
+
+	"github.com/go-kratos/kratos/v2/log"
 )
 
 type UserService struct {
 	pb.UnimplementedUserServer
+
+	uc  *biz.UserUsecase
+	log *log.Helper
 }
 
-func NewUserService() *UserService {
-	return &UserService{}
+func NewUserService(uc *biz.UserUsecase, logger log.Logger) *UserService {
+	return &UserService{
+		uc:  uc,
+		log: log.NewHelper(logger),
+	}
 }
 
 func (s *UserService) CreateUser(ctx context.Context, req *pb.CreateUserRequest) (*pb.CreateUserReply, error) {
-	return &pb.CreateUserReply{}, nil
+	u := &biz.User{
+		Name:     req.Name,
+		Email:    req.Email,
+		Password: req.Password,
+	}
+	res, err := s.uc.Create(ctx, u)
+	if err != nil {
+		return nil, err
+	}
+	var phone string
+	if res.Phone != nil {
+		phone = *res.Phone
+	}
+	return &pb.CreateUserReply{
+		User: &pb.UserInfo{
+			Id:        res.ID,
+			Name:      res.Name,
+			Email:     res.Email,
+			Phone:     phone,
+			CreatedAt: res.CreatedAt.Format(time.RFC3339),
+			UpdatedAt: res.UpdatedAt.Format(time.RFC3339),
+		},
+	}, nil
 }
 func (s *UserService) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest) (*pb.UpdateUserReply, error) {
-	return &pb.UpdateUserReply{}, nil
+	u := &biz.User{
+		ID:    req.Id,
+		Name:  req.Name,
+		Email: req.Email,
+	}
+	res, err := s.uc.Update(ctx, u)
+	if err != nil {
+		return nil, err
+	}
+	var phone string
+	if res.Phone != nil {
+		phone = *res.Phone
+	}
+	return &pb.UpdateUserReply{
+		User: &pb.UserInfo{
+			Id:        res.ID,
+			Name:      res.Name,
+			Email:     res.Email,
+			Phone:     phone,
+			CreatedAt: res.CreatedAt.Format(time.RFC3339),
+			UpdatedAt: res.UpdatedAt.Format(time.RFC3339),
+		},
+	}, nil
 }
 func (s *UserService) DeleteUser(ctx context.Context, req *pb.DeleteUserRequest) (*pb.DeleteUserReply, error) {
+	err := s.uc.Delete(ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
 	return &pb.DeleteUserReply{}, nil
 }
 func (s *UserService) GetUser(ctx context.Context, req *pb.GetUserRequest) (*pb.GetUserReply, error) {
-	return &pb.GetUserReply{}, nil
+	u, err := s.uc.Get(ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	var phone string
+	if u.Phone != nil {
+		phone = *u.Phone
+	}
+	return &pb.GetUserReply{
+		User: &pb.UserInfo{
+			Id:        u.ID,
+			Name:      u.Name,
+			Email:     u.Email,
+			Phone:     phone,
+			CreatedAt: u.CreatedAt.Format(time.RFC3339),
+			UpdatedAt: u.UpdatedAt.Format(time.RFC3339),
+		},
+	}, nil
 }
 func (s *UserService) ListUser(ctx context.Context, req *pb.ListUserRequest) (*pb.ListUserReply, error) {
-	return &pb.ListUserReply{}, nil
+	us, err := s.uc.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	results := make([]*pb.UserInfo, 0, len(us))
+	for _, u := range us {
+		var phone string
+		if u.Phone != nil {
+			phone = *u.Phone
+		}
+		results = append(results, &pb.UserInfo{
+			Id:        u.ID,
+			Name:      u.Name,
+			Email:     u.Email,
+			Phone:     phone,
+			CreatedAt: u.CreatedAt.Format(time.RFC3339),
+			UpdatedAt: u.UpdatedAt.Format(time.RFC3339),
+		})
+	}
+	return &pb.ListUserReply{
+		Results: results,
+	}, nil
 }

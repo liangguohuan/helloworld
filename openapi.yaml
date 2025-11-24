@@ -116,26 +116,61 @@ components:
     schemas:
         api.user.v1.CreateUserReply:
             type: object
-            properties: {}
+            properties:
+                user:
+                    $ref: '#/components/schemas/api.user.v1.UserInfo'
         api.user.v1.CreateUserRequest:
             type: object
-            properties: {}
+            properties:
+                name:
+                    type: string
+                email:
+                    type: string
+                password:
+                    type: string
         api.user.v1.DeleteUserReply:
             type: object
             properties: {}
         api.user.v1.GetUserReply:
             type: object
-            properties: {}
+            properties:
+                user:
+                    $ref: '#/components/schemas/api.user.v1.UserInfo'
         api.user.v1.ListUserReply:
             type: object
-            properties: {}
+            properties:
+                results:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.user.v1.UserInfo'
         api.user.v1.UpdateUserReply:
             type: object
-            properties: {}
+            properties:
+                user:
+                    $ref: '#/components/schemas/api.user.v1.UserInfo'
         api.user.v1.UpdateUserRequest:
             type: object
             properties:
                 id:
+                    type: string
+                name:
+                    type: string
+                email:
+                    type: string
+        api.user.v1.UserInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                email:
+                    type: string
+                phone:
+                    type: string
+                created_at:
+                    type: string
+                updated_at:
                     type: string
         helloworld.v1.HelloReply:
             type: object

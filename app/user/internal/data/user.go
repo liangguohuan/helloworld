@@ -1,0 +1,93 @@
+package data
+
+import (
+	"context"
+	"time"
+
+	"helloworld/app/user/internal/biz"
+	"helloworld/app/user/internal/data/ent"
+
+	"github.com/go-kratos/kratos/v2/log"
+)
+
+type userRepo struct {
+	data *Data
+	log  *log.Helper
+}
+
+// NewUserRepo .
+func NewUserRepo(data *Data, logger log.Logger) biz.UserRepo {
+	return &userRepo{
+		data: data,
+		log:  log.NewHelper(logger),
+	}
+}
+
+func (r *userRepo) CreateUser(ctx context.Context, u *biz.User) (*biz.User, error) {
+	po, err := r.data.db.User.Create().
+		SetName(u.Name).
+		SetEmail(u.Email).
+		SetPassword(u.Password).
+		SetNillableEmailVerifiedAt(u.EmailVerifiedAt).
+		SetNillableRememberToken(u.RememberToken).
+		SetNillablePhone(u.Phone).
+		Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return r.toBiz(po), nil
+}
+
+func (r *userRepo) UpdateUser(ctx context.Context, u *biz.User) (*biz.User, error) {
+	po, err := r.data.db.User.UpdateOneID(u.ID).
+		SetName(u.Name).
+		SetEmail(u.Email).
+		SetPassword(u.Password).
+		SetNillableEmailVerifiedAt(u.EmailVerifiedAt).
+		SetNillableRememberToken(u.RememberToken).
+		SetNillablePhone(u.Phone).
+		SetUpdatedAt(time.Now()).
+		Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return r.toBiz(po), nil
+}
+
+func (r *userRepo) DeleteUser(ctx context.Context, id int64) error {
+	return r.data.db.User.DeleteOneID(id).Exec(ctx)
+}
+
+func (r *userRepo) GetUser(ctx context.Context, id int64) (*biz.User, error) {
+	po, err := r.data.db.User.Get(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	return r.toBiz(po), nil
+}
+
+func (r *userRepo) ListUser(ctx context.Context) ([]*biz.User, error) {
+	pos, err := r.data.db.User.Query().All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rv := make([]*biz.User, 0, len(pos))
+	for _, po := range pos {
+		rv = append(rv, r.toBiz(po))
+	}
+	return rv, nil
+}
+
+func (r *userRepo) toBiz(po *ent.User) *biz.User {
+	return &biz.User{
+		ID:              po.ID,
+		Name:            po.Name,
+		Email:           po.Email,
+		EmailVerifiedAt: po.EmailVerifiedAt,
+		Password:        po.Password,
+		RememberToken:   po.RememberToken,
+		CreatedAt:       po.CreatedAt,
+		UpdatedAt:       po.UpdatedAt,
+		Phone:           po.Phone,
+	}
+}
