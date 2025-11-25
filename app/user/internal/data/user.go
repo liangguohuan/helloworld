@@ -67,7 +67,7 @@ func (r *userRepo) GetUser(ctx context.Context, id int64) (*biz.User, error) {
 	return r.toBiz(po), nil
 }
 
-func (r *userRepo) ListUser(ctx context.Context, params *biz.ListUserParams) ([]*biz.User, int64, error) {
+func (r *userRepo) ListUser(ctx context.Context, params *biz.ListParams) ([]*biz.User, int64, error) {
 	query := r.data.db.User.Query()
 
 	// Apply name filter if provided

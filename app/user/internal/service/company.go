@@ -102,18 +102,12 @@ func (s *CompanyService) GetCompany(ctx context.Context, req *pb.GetCompanyReque
 }
 
 func (s *CompanyService) ListCompany(ctx context.Context, req *pb.ListCompanyRequest) (*pb.ListCompanyReply, error) {
-	params := &biz.ListCompanyParams{
+	params := &biz.ListParams{
 		Page:     req.Page,
 		PageSize: req.PageSize,
 		Name:     req.Name,
 	}
-	// Set default values
-	if params.Page <= 0 {
-		params.Page = 1
-	}
-	if params.PageSize <= 0 {
-		params.PageSize = 20
-	}
+	params.SetDefaults()
 	companies, total, err := s.uc.List(ctx, params)
 	if err != nil {
 		return nil, err
