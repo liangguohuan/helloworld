@@ -120,10 +120,12 @@ func (s *UserService) GetUser(ctx context.Context, req *pb.GetUserRequest) (*pb.
 }
 
 func (s *UserService) ListUser(ctx context.Context, req *pb.ListUserRequest) (*pb.ListUserReply, error) {
-	params := &biz.ListParams{
-		Page:     req.Page,
-		PageSize: req.PageSize,
-		Name:     req.Name,
+	params := &biz.ListUserParams{
+		ListParams: biz.ListParams{
+			Page:     req.Page,
+			PageSize: req.PageSize,
+		},
+		Name: req.Name,
 	}
 	params.SetDefaults()
 	users, total, err := s.uc.List(ctx, params)

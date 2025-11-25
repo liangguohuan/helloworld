@@ -57,7 +57,7 @@ func (r *companyRepo) GetCompany(ctx context.Context, id int64) (*biz.Company, e
 	return r.toBiz(po), nil
 }
 
-func (r *companyRepo) ListCompany(ctx context.Context, params *biz.ListParams) ([]*biz.Company, int64, error) {
+func (r *companyRepo) ListCompany(ctx context.Context, params *biz.ListCompanyParams) ([]*biz.Company, int64, error) {
 	query := r.data.db.Company.Query()
 
 	// Apply name filter if provided

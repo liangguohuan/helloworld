@@ -1,10 +1,10 @@
 package biz
 
-// ListParams defines common pagination and filtering parameters for list queries.
+// ListParams defines common pagination parameters for list queries.
+// It should be embedded in specific list parameter structs.
 type ListParams struct {
 	Page     int32
 	PageSize int32
-	Name     string
 }
 
 // SetDefaults applies default values for pagination when they are not provided.

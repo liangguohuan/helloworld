@@ -102,10 +102,12 @@ func (s *CompanyService) GetCompany(ctx context.Context, req *pb.GetCompanyReque
 }
 
 func (s *CompanyService) ListCompany(ctx context.Context, req *pb.ListCompanyRequest) (*pb.ListCompanyReply, error) {
-	params := &biz.ListParams{
-		Page:     req.Page,
-		PageSize: req.PageSize,
-		Name:     req.Name,
+	params := &biz.ListCompanyParams{
+		ListParams: biz.ListParams{
+			Page:     req.Page,
+			PageSize: req.PageSize,
+		},
+		Name: req.Name,
 	}
 	params.SetDefaults()
 	companies, total, err := s.uc.List(ctx, params)

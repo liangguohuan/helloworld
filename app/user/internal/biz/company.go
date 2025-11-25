@@ -14,14 +14,18 @@ type Company struct {
 	UpdatedAt time.Time
 }
 
-// Use generic ListParams defined in pagination.go for pagination and filtering.
+// ListCompanyParams defines parameters for listing companies.
+type ListCompanyParams struct {
+	ListParams
+	Name string
+}
 
 type CompanyRepo interface {
 	CreateCompany(context.Context, *Company) (*Company, error)
 	UpdateCompany(context.Context, *Company) (*Company, error)
 	DeleteCompany(context.Context, int64) error
 	GetCompany(context.Context, int64) (*Company, error)
-	ListCompany(ctx context.Context, params *ListParams) ([]*Company, int64, error)
+	ListCompany(ctx context.Context, params *ListCompanyParams) ([]*Company, int64, error)
 }
 
 type CompanyUsecase struct {
@@ -49,6 +53,6 @@ func (uc *CompanyUsecase) Get(ctx context.Context, id int64) (*Company, error) {
 	return uc.repo.GetCompany(ctx, id)
 }
 
-func (uc *CompanyUsecase) List(ctx context.Context, params *ListParams) ([]*Company, int64, error) {
+func (uc *CompanyUsecase) List(ctx context.Context, params *ListCompanyParams) ([]*Company, int64, error) {
 	return uc.repo.ListCompany(ctx, params)
 }
