@@ -5,6 +5,7 @@ import (
 	userV1 "helloworld/api/user/v1"
 	"helloworld/app/user/internal/conf"
 	"helloworld/app/user/internal/service"
+	"reflect"
 
 	"github.com/go-kratos/kratos/v2/log"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
@@ -12,11 +13,54 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, greeter *service.GreeterService, user *service.UserService, logger log.Logger) *http.Server {
+func NewHTTPServer(c *conf.Server, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, logger log.Logger) *http.Server {
 	var opts = []http.ServerOption{
 		http.Middleware(
 			recovery.Recovery(),
 		),
+		http.ResponseEncoder(func(w http.ResponseWriter, r *http.Request, v interface{}) error {
+			if v == nil {
+				return nil
+			}
+			codec, _ := http.CodecForRequest(r, "Accept")
+
+			// Unwrap if possible
+			// Check if v is a pointer to a struct
+			val := reflect.ValueOf(v)
+			if val.Kind() == reflect.Ptr {
+				val = val.Elem()
+			}
+
+			var data interface{} = v
+
+			if val.Kind() == reflect.Struct {
+				// Check for "Results" field (ListUserReply, ListCompanyReply)
+				if resultsField := val.FieldByName("Results"); resultsField.IsValid() {
+					data = resultsField.Interface()
+				} else if userField := val.FieldByName("User"); userField.IsValid() {
+					// Check for "User" field (GetUserReply, etc.)
+					data = userField.Interface()
+				} else if companyField := val.FieldByName("Company"); companyField.IsValid() {
+					// Check for "Company" field (GetCompanyReply, etc.)
+					data = companyField.Interface()
+				}
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			// Wrap response in Laravel style
+			type response struct {
+				Data interface{} `json:"data"`
+			}
+			resp := &response{
+				Data: data,
+			}
+			out, err := codec.Marshal(resp)
+			if err != nil {
+				return err
+			}
+			_, err = w.Write(out)
+			return err
+		}),
 	}
 	if c.Http.Network != "" {
 		opts = append(opts, http.Network(c.Http.Network))
@@ -30,5 +74,6 @@ func NewHTTPServer(c *conf.Server, greeter *service.GreeterService, user *servic
 	srv := http.NewServer(opts...)
 	v1.RegisterGreeterHTTPServer(srv, greeter)
 	userV1.RegisterUserHTTPServer(srv, user)
+	userV1.RegisterCompanyHTTPServer(srv, company)
 	return srv
 }

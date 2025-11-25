@@ -4,6 +4,7 @@ import (
 	"context"
 	"helloworld/app/user/internal/conf"
 	"helloworld/app/user/internal/data/ent"
+	"helloworld/app/user/internal/data/ent/migrate"
 
 	"github.com/go-kratos/kratos/v2/log"
 	"github.com/google/wire"
@@ -12,7 +13,7 @@ import (
 )
 
 // ProviderSet is data providers.
-var ProviderSet = wire.NewSet(NewData, NewGreeterRepo, NewUserRepo)
+var ProviderSet = wire.NewSet(NewData, NewGreeterRepo, NewUserRepo, NewCompanyRepo)
 
 // Data .
 type Data struct {
@@ -25,10 +26,14 @@ func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	// Run the auto migration tool.
-	if err := client.Schema.Create(context.Background()); err != nil {
+	// Run the auto migration tool with options to handle existing schema
+	if err := client.Schema.Create(
+		context.Background(),
+		migrate.WithDropIndex(false),
+		migrate.WithDropColumn(false),
+		migrate.WithGlobalUniqueID(false),
+	); err != nil {
 		log.NewHelper(logger).Errorf("failed creating schema resources: %v", err)
-		// return nil, nil, err // Ignore error for now to handle existing table mismatch
 	}
 
 	d := &Data{

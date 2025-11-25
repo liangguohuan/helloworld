@@ -6,7 +6,9 @@ import (
 
 	pb "helloworld/api/user/v1"
 	"helloworld/app/user/internal/biz"
+	"helloworld/app/user/internal/data/ent"
 
+	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/log"
 )
 
@@ -25,6 +27,9 @@ func NewUserService(uc *biz.UserUsecase, logger log.Logger) *UserService {
 }
 
 func (s *UserService) CreateUser(ctx context.Context, req *pb.CreateUserRequest) (*pb.CreateUserReply, error) {
+	if err := req.Validate(); err != nil {
+		return nil, errors.BadRequest("INVALID_ARGUMENT", err.Error())
+	}
 	u := &biz.User{
 		Name:     req.Name,
 		Email:    req.Email,
@@ -50,6 +55,9 @@ func (s *UserService) CreateUser(ctx context.Context, req *pb.CreateUserRequest)
 	}, nil
 }
 func (s *UserService) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest) (*pb.UpdateUserReply, error) {
+	if err := req.Validate(); err != nil {
+		return nil, errors.BadRequest("INVALID_ARGUMENT", err.Error())
+	}
 	u := &biz.User{
 		ID:    req.Id,
 		Name:  req.Name,
@@ -57,6 +65,9 @@ func (s *UserService) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest)
 	}
 	res, err := s.uc.Update(ctx, u)
 	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, errors.NotFound("USER_NOT_FOUND", "user not found")
+		}
 		return nil, err
 	}
 	var phone string
@@ -77,6 +88,9 @@ func (s *UserService) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest)
 func (s *UserService) DeleteUser(ctx context.Context, req *pb.DeleteUserRequest) (*pb.DeleteUserReply, error) {
 	err := s.uc.Delete(ctx, req.Id)
 	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, errors.NotFound("USER_NOT_FOUND", "user not found")
+		}
 		return nil, err
 	}
 	return &pb.DeleteUserReply{}, nil
@@ -84,6 +98,9 @@ func (s *UserService) DeleteUser(ctx context.Context, req *pb.DeleteUserRequest)
 func (s *UserService) GetUser(ctx context.Context, req *pb.GetUserRequest) (*pb.GetUserReply, error) {
 	u, err := s.uc.Get(ctx, req.Id)
 	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, errors.NotFound("USER_NOT_FOUND", "user not found")
+		}
 		return nil, err
 	}
 	var phone string

@@ -7,16 +7,15 @@
 package main
 
 import (
-	"github.com/go-kratos/kratos/v2"
-	"github.com/go-kratos/kratos/v2/log"
 	"helloworld/app/user/internal/biz"
 	"helloworld/app/user/internal/conf"
 	"helloworld/app/user/internal/data"
 	"helloworld/app/user/internal/server"
 	"helloworld/app/user/internal/service"
-)
 
-import (
+	"github.com/go-kratos/kratos/v2"
+	"github.com/go-kratos/kratos/v2/log"
+
 	_ "go.uber.org/automaxprocs"
 )
 
@@ -34,8 +33,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger) (*
 	userRepo := data.NewUserRepo(dataData, logger)
 	userUsecase := biz.NewUserUsecase(userRepo, logger)
 	userService := service.NewUserService(userUsecase, logger)
-	grpcServer := server.NewGRPCServer(confServer, greeterService, userService, logger)
-	httpServer := server.NewHTTPServer(confServer, greeterService, userService, logger)
+	companyRepo := data.NewCompanyRepo(dataData, logger)
+	companyUsecase := biz.NewCompanyUsecase(companyRepo, logger)
+	companyService := service.NewCompanyService(companyUsecase, logger)
+	grpcServer := server.NewGRPCServer(confServer, greeterService, userService, companyService, logger)
+	httpServer := server.NewHTTPServer(confServer, greeterService, userService, companyService, logger)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()

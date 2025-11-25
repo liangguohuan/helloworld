@@ -25,6 +25,93 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/helloworld.v1.HelloReply'
+    /v1/companies:
+        get:
+            tags:
+                - Company
+            operationId: Company_ListCompany
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.ListCompanyReply'
+        post:
+            tags:
+                - Company
+            operationId: Company_CreateCompany
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.user.v1.CreateCompanyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.CreateCompanyReply'
+    /v1/companies/{id}:
+        get:
+            tags:
+                - Company
+            operationId: Company_GetCompany
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.GetCompanyReply'
+        put:
+            tags:
+                - Company
+            operationId: Company_UpdateCompany
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.user.v1.UpdateCompanyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.UpdateCompanyReply'
+        delete:
+            tags:
+                - Company
+            operationId: Company_DeleteCompany
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.DeleteCompanyReply'
     /v1/users:
         get:
             tags:
@@ -114,6 +201,27 @@ paths:
                                 $ref: '#/components/schemas/api.user.v1.DeleteUserReply'
 components:
     schemas:
+        api.user.v1.CompanyInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                created_at:
+                    type: string
+                updated_at:
+                    type: string
+        api.user.v1.CreateCompanyReply:
+            type: object
+            properties:
+                company:
+                    $ref: '#/components/schemas/api.user.v1.CompanyInfo'
+        api.user.v1.CreateCompanyRequest:
+            type: object
+            properties:
+                name:
+                    type: string
         api.user.v1.CreateUserReply:
             type: object
             properties:
@@ -128,14 +236,29 @@ components:
                     type: string
                 password:
                     type: string
+        api.user.v1.DeleteCompanyReply:
+            type: object
+            properties: {}
         api.user.v1.DeleteUserReply:
             type: object
             properties: {}
+        api.user.v1.GetCompanyReply:
+            type: object
+            properties:
+                company:
+                    $ref: '#/components/schemas/api.user.v1.CompanyInfo'
         api.user.v1.GetUserReply:
             type: object
             properties:
                 user:
                     $ref: '#/components/schemas/api.user.v1.UserInfo'
+        api.user.v1.ListCompanyReply:
+            type: object
+            properties:
+                results:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.user.v1.CompanyInfo'
         api.user.v1.ListUserReply:
             type: object
             properties:
@@ -143,6 +266,18 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/api.user.v1.UserInfo'
+        api.user.v1.UpdateCompanyReply:
+            type: object
+            properties:
+                company:
+                    $ref: '#/components/schemas/api.user.v1.CompanyInfo'
+        api.user.v1.UpdateCompanyRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
         api.user.v1.UpdateUserReply:
             type: object
             properties:
@@ -179,6 +314,7 @@ components:
                     type: string
             description: The response message containing the greetings
 tags:
+    - name: Company
     - name: Greeter
       description: The greeting service definition.
     - name: User

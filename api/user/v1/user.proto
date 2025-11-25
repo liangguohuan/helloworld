@@ -3,6 +3,7 @@ syntax = "proto3";
 package api.user.v1;
 
 import "google/api/annotations.proto";
+import "validate/validate.proto";
 
 option go_package = "helloworld/api/user/v1;v1";
 option java_multiple_files = true;
@@ -39,18 +40,18 @@ service User {
 }
 
 message CreateUserRequest {
-	string name = 1;
-	string email = 2;
-	string password = 3;
+	string name = 1 [(validate.rules).string = {min_len: 1, max_len: 100}];
+	string email = 2 [(validate.rules).string = {email: true}];
+	string password = 3 [(validate.rules).string = {min_len: 6}];
 }
 message CreateUserReply {
 	UserInfo user = 1;
 }
 
 message UpdateUserRequest {
-	int64 id = 1;
-	string name = 2;
-	string email = 3;
+	int64 id = 1 [(validate.rules).int64 = {gt: 0}];
+	string name = 2 [(validate.rules).string = {min_len: 1, max_len: 100}];
+	string email = 3 [(validate.rules).string = {email: true}];
 }
 message UpdateUserReply {
 	UserInfo user = 1;
