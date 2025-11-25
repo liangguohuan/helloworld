@@ -377,6 +377,9 @@ func (x *GetCompanyReply) GetCompany() *CompanyInfo {
 
 type ListCompanyRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -411,9 +414,31 @@ func (*ListCompanyRequest) Descriptor() ([]byte, []int) {
 	return file_user_v1_company_proto_rawDescGZIP(), []int{8}
 }
 
+func (x *ListCompanyRequest) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListCompanyRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListCompanyRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 type ListCompanyReply struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Results       []*CompanyInfo         `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty"`
+	Total         int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -453,6 +478,13 @@ func (x *ListCompanyReply) GetResults() []*CompanyInfo {
 		return x.Results
 	}
 	return nil
+}
+
+func (x *ListCompanyReply) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
 }
 
 type CompanyInfo struct {
@@ -545,10 +577,14 @@ const file_user_v1_company_proto_rawDesc = "" +
 	"\x11GetCompanyRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"E\n" +
 	"\x0fGetCompanyReply\x122\n" +
-	"\acompany\x18\x01 \x01(\v2\x18.api.user.v1.CompanyInfoR\acompany\"\x14\n" +
-	"\x12ListCompanyRequest\"F\n" +
+	"\acompany\x18\x01 \x01(\v2\x18.api.user.v1.CompanyInfoR\acompany\"Y\n" +
+	"\x12ListCompanyRequest\x12\x12\n" +
+	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\"\\\n" +
 	"\x10ListCompanyReply\x122\n" +
-	"\aresults\x18\x01 \x03(\v2\x18.api.user.v1.CompanyInfoR\aresults\"q\n" +
+	"\aresults\x18\x01 \x03(\v2\x18.api.user.v1.CompanyInfoR\aresults\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\"q\n" +
 	"\vCompanyInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1e\n" +

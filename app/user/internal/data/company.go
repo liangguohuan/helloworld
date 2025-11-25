@@ -6,6 +6,7 @@ import (
 
 	"helloworld/app/user/internal/biz"
 	"helloworld/app/user/internal/data/ent"
+	"helloworld/app/user/internal/data/ent/company"
 
 	"github.com/go-kratos/kratos/v2/log"
 )
@@ -56,16 +57,35 @@ func (r *companyRepo) GetCompany(ctx context.Context, id int64) (*biz.Company, e
 	return r.toBiz(po), nil
 }
 
-func (r *companyRepo) ListCompany(ctx context.Context) ([]*biz.Company, error) {
-	pos, err := r.data.db.Company.Query().All(ctx)
+func (r *companyRepo) ListCompany(ctx context.Context, params *biz.ListCompanyParams) ([]*biz.Company, int64, error) {
+	query := r.data.db.Company.Query()
+
+	// Apply name filter if provided
+	if params.Name != "" {
+		query = query.Where(company.NameContains(params.Name))
+	}
+
+	// Get total count
+	total, err := query.Count(ctx)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
+	}
+
+	// Apply pagination
+	if params.Page > 0 && params.PageSize > 0 {
+		offset := (params.Page - 1) * params.PageSize
+		query = query.Offset(int(offset)).Limit(int(params.PageSize))
+	}
+
+	pos, err := query.All(ctx)
+	if err != nil {
+		return nil, 0, err
 	}
 	rv := make([]*biz.Company, 0, len(pos))
 	for _, po := range pos {
 		rv = append(rv, r.toBiz(po))
 	}
-	return rv, nil
+	return rv, int64(total), nil
 }
 
 func (r *companyRepo) toBiz(po *ent.Company) *biz.Company {

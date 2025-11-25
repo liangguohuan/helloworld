@@ -6,6 +6,7 @@ import (
 
 	"helloworld/app/user/internal/biz"
 	"helloworld/app/user/internal/data/ent"
+	"helloworld/app/user/internal/data/ent/user"
 
 	"github.com/go-kratos/kratos/v2/log"
 )
@@ -66,16 +67,35 @@ func (r *userRepo) GetUser(ctx context.Context, id int64) (*biz.User, error) {
 	return r.toBiz(po), nil
 }
 
-func (r *userRepo) ListUser(ctx context.Context) ([]*biz.User, error) {
-	pos, err := r.data.db.User.Query().All(ctx)
+func (r *userRepo) ListUser(ctx context.Context, params *biz.ListUserParams) ([]*biz.User, int64, error) {
+	query := r.data.db.User.Query()
+
+	// Apply name filter if provided
+	if params.Name != "" {
+		query = query.Where(user.NameContains(params.Name))
+	}
+
+	// Get total count
+	total, err := query.Count(ctx)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
+	}
+
+	// Apply pagination
+	if params.Page > 0 && params.PageSize > 0 {
+		offset := (params.Page - 1) * params.PageSize
+		query = query.Offset(int(offset)).Limit(int(params.PageSize))
+	}
+
+	pos, err := query.All(ctx)
+	if err != nil {
+		return nil, 0, err
 	}
 	rv := make([]*biz.User, 0, len(pos))
 	for _, po := range pos {
 		rv = append(rv, r.toBiz(po))
 	}
-	return rv, nil
+	return rv, int64(total), nil
 }
 
 func (r *userRepo) toBiz(po *ent.User) *biz.User {

@@ -485,6 +485,9 @@ func (x *GetUserReply) GetUser() *UserInfo {
 
 type ListUserRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -519,9 +522,31 @@ func (*ListUserRequest) Descriptor() ([]byte, []int) {
 	return file_user_v1_user_proto_rawDescGZIP(), []int{9}
 }
 
+func (x *ListUserRequest) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListUserRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListUserRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 type ListUserReply struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Results       []*UserInfo            `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty"`
+	Total         int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -563,6 +588,13 @@ func (x *ListUserReply) GetResults() []*UserInfo {
 	return nil
 }
 
+func (x *ListUserReply) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
 var File_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_user_v1_user_proto_rawDesc = "" +
@@ -597,10 +629,14 @@ const file_user_v1_user_proto_rawDesc = "" +
 	"updated_at\x18\x06 \x01(\tR\n" +
 	"updated_at\"9\n" +
 	"\fGetUserReply\x12)\n" +
-	"\x04user\x18\x01 \x01(\v2\x15.api.user.v1.UserInfoR\x04user\"\x11\n" +
-	"\x0fListUserRequest\"@\n" +
+	"\x04user\x18\x01 \x01(\v2\x15.api.user.v1.UserInfoR\x04user\"V\n" +
+	"\x0fListUserRequest\x12\x12\n" +
+	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\"V\n" +
 	"\rListUserReply\x12/\n" +
-	"\aresults\x18\x01 \x03(\v2\x15.api.user.v1.UserInfoR\aresults2\xe7\x03\n" +
+	"\aresults\x18\x01 \x03(\v2\x15.api.user.v1.UserInfoR\aresults\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total2\xe7\x03\n" +
 	"\x04User\x12`\n" +
 	"\n" +
 	"CreateUser\x12\x1e.api.user.v1.CreateUserRequest\x1a\x1c.api.user.v1.CreateUserReply\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/users\x12e\n" +

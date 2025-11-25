@@ -34,8 +34,12 @@ func NewHTTPServer(c *conf.Server, greeter *service.GreeterService, user *servic
 			var data interface{} = v
 
 			if val.Kind() == reflect.Struct {
-				// Check for "Results" field (ListUserReply, ListCompanyReply)
-				if resultsField := val.FieldByName("Results"); resultsField.IsValid() {
+				// Check if response has Total field (pagination response)
+				if totalField := val.FieldByName("Total"); totalField.IsValid() {
+					// Keep the entire response for pagination
+					data = v
+				} else if resultsField := val.FieldByName("Results"); resultsField.IsValid() {
+					// Check for "Results" field (ListUserReply, ListCompanyReply without Total)
 					data = resultsField.Interface()
 				} else if userField := val.FieldByName("User"); userField.IsValid() {
 					// Check for "User" field (GetUserReply, etc.)

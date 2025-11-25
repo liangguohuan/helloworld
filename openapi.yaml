@@ -30,6 +30,21 @@ paths:
             tags:
                 - Company
             operationId: Company_ListCompany
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: name
+                  in: query
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -117,6 +132,21 @@ paths:
             tags:
                 - User
             operationId: User_ListUser
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: name
+                  in: query
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -259,6 +289,8 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/api.user.v1.CompanyInfo'
+                total:
+                    type: string
         api.user.v1.ListUserReply:
             type: object
             properties:
@@ -266,6 +298,8 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/api.user.v1.UserInfo'
+                total:
+                    type: string
         api.user.v1.UpdateCompanyReply:
             type: object
             properties:

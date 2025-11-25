@@ -995,6 +995,12 @@ func (m *ListCompanyRequest) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for Page
+
+	// no validation rules for PageSize
+
+	// no validation rules for Name
+
 	if len(errors) > 0 {
 		return ListCompanyRequestMultiError(errors)
 	}
@@ -1130,6 +1136,8 @@ func (m *ListCompanyReply) validate(all bool) error {
 		}
 
 	}
+
+	// no validation rules for Total
 
 	if len(errors) > 0 {
 		return ListCompanyReplyMultiError(errors)

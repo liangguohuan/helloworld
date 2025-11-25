@@ -19,12 +19,18 @@ type User struct {
 	Phone           *string
 }
 
+type ListUserParams struct {
+	Page     int32
+	PageSize int32
+	Name     string
+}
+
 type UserRepo interface {
 	CreateUser(context.Context, *User) (*User, error)
 	UpdateUser(context.Context, *User) (*User, error)
 	DeleteUser(context.Context, int64) error
 	GetUser(context.Context, int64) (*User, error)
-	ListUser(context.Context) ([]*User, error)
+	ListUser(ctx context.Context, params *ListUserParams) ([]*User, int64, error)
 }
 
 type UserUsecase struct {
@@ -52,6 +58,6 @@ func (uc *UserUsecase) Get(ctx context.Context, id int64) (*User, error) {
 	return uc.repo.GetUser(ctx, id)
 }
 
-func (uc *UserUsecase) List(ctx context.Context) ([]*User, error) {
-	return uc.repo.ListUser(ctx)
+func (uc *UserUsecase) List(ctx context.Context, params *ListUserParams) ([]*User, int64, error) {
+	return uc.repo.ListUser(ctx, params)
 }

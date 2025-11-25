@@ -66,9 +66,14 @@ message GetCompanyReply {
 	CompanyInfo company = 1;
 }
 
-message ListCompanyRequest {}
+message ListCompanyRequest {
+	int32 page = 1;
+	int32 page_size = 2;
+	string name = 3;
+}
 message ListCompanyReply {
 	repeated CompanyInfo results = 1;
+	int64 total = 2;
 }
 
 message CompanyInfo {

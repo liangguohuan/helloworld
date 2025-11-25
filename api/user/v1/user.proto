@@ -78,7 +78,12 @@ message GetUserReply {
 	UserInfo user = 1;
 }
 
-message ListUserRequest {}
+message ListUserRequest {
+	int32 page = 1;
+	int32 page_size = 2;
+	string name = 3;
+}
 message ListUserReply {
 	repeated UserInfo results = 1;
+	int64 total = 2;
 }

@@ -118,13 +118,26 @@ func (s *UserService) GetUser(ctx context.Context, req *pb.GetUserRequest) (*pb.
 		},
 	}, nil
 }
+
 func (s *UserService) ListUser(ctx context.Context, req *pb.ListUserRequest) (*pb.ListUserReply, error) {
-	us, err := s.uc.List(ctx)
+	params := &biz.ListUserParams{
+		Page:     req.Page,
+		PageSize: req.PageSize,
+		Name:     req.Name,
+	}
+	// Set default values
+	if params.Page <= 0 {
+		params.Page = 1
+	}
+	if params.PageSize <= 0 {
+		params.PageSize = 20
+	}
+	users, total, err := s.uc.List(ctx, params)
 	if err != nil {
 		return nil, err
 	}
-	results := make([]*pb.UserInfo, 0, len(us))
-	for _, u := range us {
+	results := make([]*pb.UserInfo, 0, len(users))
+	for _, u := range users {
 		var phone string
 		if u.Phone != nil {
 			phone = *u.Phone
@@ -140,5 +153,6 @@ func (s *UserService) ListUser(ctx context.Context, req *pb.ListUserRequest) (*p
 	}
 	return &pb.ListUserReply{
 		Results: results,
+		Total:   total,
 	}, nil
 }
