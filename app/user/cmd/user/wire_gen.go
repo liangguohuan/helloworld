@@ -7,22 +7,23 @@
 package main
 
 import (
+	"github.com/go-kratos/kratos/v2"
+	"github.com/go-kratos/kratos/v2/log"
 	"helloworld/app/user/internal/biz"
 	"helloworld/app/user/internal/conf"
 	"helloworld/app/user/internal/data"
 	"helloworld/app/user/internal/server"
 	"helloworld/app/user/internal/service"
+)
 
-	"github.com/go-kratos/kratos/v2"
-	"github.com/go-kratos/kratos/v2/log"
-
+import (
 	_ "go.uber.org/automaxprocs"
 )
 
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger) (*kratos.App, func(), error) {
+func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logger log.Logger) (*kratos.App, func(), error) {
 	dataData, cleanup, err := data.NewData(confData, logger)
 	if err != nil {
 		return nil, nil, err
@@ -36,8 +37,8 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger) (*
 	companyRepo := data.NewCompanyRepo(dataData, logger)
 	companyUsecase := biz.NewCompanyUsecase(companyRepo, logger)
 	companyService := service.NewCompanyService(companyUsecase, logger)
-	grpcServer := server.NewGRPCServer(confServer, greeterService, userService, companyService, logger)
-	httpServer := server.NewHTTPServer(confServer, greeterService, userService, companyService, logger)
+	grpcServer := server.NewGRPCServer(confServer, auth, greeterService, userService, companyService, logger)
+	httpServer := server.NewHTTPServer(confServer, auth, greeterService, userService, companyService, logger)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()

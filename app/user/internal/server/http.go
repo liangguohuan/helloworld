@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	v1 "helloworld/api/helloworld/v1"
 	userV1 "helloworld/api/user/v1"
 	"helloworld/app/user/internal/conf"
@@ -8,15 +9,29 @@ import (
 	"reflect"
 
 	"github.com/go-kratos/kratos/v2/log"
+	jwt "github.com/go-kratos/kratos/v2/middleware/auth/jwt"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
+	selector "github.com/go-kratos/kratos/v2/middleware/selector"
 	"github.com/go-kratos/kratos/v2/transport/http"
+	jwtv5 "github.com/golang-jwt/jwt/v5"
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, logger log.Logger) *http.Server {
+func NewHTTPServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, logger log.Logger) *http.Server {
 	var opts = []http.ServerOption{
 		http.Middleware(
 			recovery.Recovery(),
+			selector.Server(
+				jwt.Server(func(token *jwtv5.Token) (interface{}, error) {
+					return []byte(ac.Key), nil
+				}),
+			).Match(func(ctx context.Context, operation string) bool {
+				// Skip auth for login or public endpoints if needed
+				// if operation == "/api.user.v1.User/Login" {
+				// 	return false
+				// }
+				return true
+			}).Build(),
 		),
 		http.ResponseEncoder(func(w http.ResponseWriter, r *http.Request, v interface{}) error {
 			if v == nil {
