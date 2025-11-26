@@ -70,6 +70,11 @@ func (uc *UserUsecase) generateToken(userID int64) (string, error) {
 }
 
 func (uc *UserUsecase) Create(ctx context.Context, u *User) (*User, error) {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(u.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, err
+	}
+	u.Password = string(hashedPassword)
 	return uc.repo.CreateUser(ctx, u)
 }
 
