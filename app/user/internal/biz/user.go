@@ -4,7 +4,12 @@ import (
 	"context"
 	"time"
 
+	"helloworld/app/user/internal/conf"
+
+	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/log"
+	"github.com/golang-jwt/jwt/v5"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type User struct {
@@ -31,15 +36,37 @@ type UserRepo interface {
 	DeleteUser(context.Context, int64) error
 	GetUser(context.Context, int64) (*User, error)
 	ListUser(ctx context.Context, params *ListUserParams) ([]*User, int64, error)
+	FindByEmail(context.Context, string) (*User, error)
 }
 
 type UserUsecase struct {
 	repo UserRepo
+	auth *conf.Auth
 	log  *log.Helper
 }
 
-func NewUserUsecase(repo UserRepo, logger log.Logger) *UserUsecase {
-	return &UserUsecase{repo: repo, log: log.NewHelper(logger)}
+func NewUserUsecase(repo UserRepo, auth *conf.Auth, logger log.Logger) *UserUsecase {
+	return &UserUsecase{repo: repo, auth: auth, log: log.NewHelper(logger)}
+}
+
+func (uc *UserUsecase) Login(ctx context.Context, email, password string) (string, error) {
+	u, err := uc.repo.FindByEmail(ctx, email)
+	if err != nil {
+		return "", err
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(u.Password), []byte(password)); err != nil {
+		return "", errors.Unauthorized("AUTHENTICATION_FAILED", "invalid email or password")
+	}
+	return uc.generateToken(u.ID)
+}
+
+func (uc *UserUsecase) generateToken(userID int64) (string, error) {
+	claims := jwt.MapClaims{
+		"user_id": userID,
+		"exp":     time.Now().Add(time.Hour * 24).Unix(),
+	}
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	return token.SignedString([]byte(uc.auth.Key))
 }
 
 func (uc *UserUsecase) Create(ctx context.Context, u *User) (*User, error) {

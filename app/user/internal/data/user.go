@@ -98,6 +98,14 @@ func (r *userRepo) ListUser(ctx context.Context, params *biz.ListUserParams) ([]
 	return rv, int64(total), nil
 }
 
+func (r *userRepo) FindByEmail(ctx context.Context, email string) (*biz.User, error) {
+	u, err := r.data.db.User.Query().Where(user.EmailEQ(email)).Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return r.toBiz(u), nil
+}
+
 func (r *userRepo) toBiz(po *ent.User) *biz.User {
 	return &biz.User{
 		ID:              po.ID,

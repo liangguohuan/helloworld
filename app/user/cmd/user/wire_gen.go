@@ -32,7 +32,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logg
 	greeterUsecase := biz.NewGreeterUsecase(greeterRepo, logger)
 	greeterService := service.NewGreeterService(greeterUsecase)
 	userRepo := data.NewUserRepo(dataData, logger)
-	userUsecase := biz.NewUserUsecase(userRepo, logger)
+	userUsecase := biz.NewUserUsecase(userRepo, auth, logger)
 	userService := service.NewUserService(userUsecase, logger)
 	companyRepo := data.NewCompanyRepo(dataData, logger)
 	companyUsecase := biz.NewCompanyUsecase(companyRepo, logger)

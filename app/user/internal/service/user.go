@@ -152,3 +152,16 @@ func (s *UserService) ListUser(ctx context.Context, req *pb.ListUserRequest) (*p
 		Total:   total,
 	}, nil
 }
+
+func (s *UserService) Login(ctx context.Context, req *pb.LoginRequest) (*pb.LoginReply, error) {
+	if err := req.Validate(); err != nil {
+		return nil, errors.BadRequest("INVALID_ARGUMENT", err.Error())
+	}
+	token, err := s.uc.Login(ctx, req.Email, req.Password)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.LoginReply{
+		Token: token,
+	}, nil
+}

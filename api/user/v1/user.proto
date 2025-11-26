@@ -37,6 +37,12 @@ service User {
 			get: "/v1/users"
 		};
 	}
+	rpc Login (LoginRequest) returns (LoginReply) {
+		option (google.api.http) = {
+			post: "/v1/login"
+			body: "*"
+		};
+	}
 }
 
 message CreateUserRequest {
@@ -86,4 +92,13 @@ message ListUserRequest {
 message ListUserReply {
 	repeated UserInfo results = 1;
 	int64 total = 2;
+}
+
+message LoginRequest {
+	string email = 1 [(validate.rules).string.email = true];
+	string password = 2 [(validate.rules).string.min_len = 6];
+}
+
+message LoginReply {
+	string token = 1;
 }

@@ -26,10 +26,9 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterServic
 					return []byte(ac.Key), nil
 				}),
 			).Match(func(ctx context.Context, operation string) bool {
-				// Skip auth for login or public endpoints if needed
-				// if operation == "/api.user.v1.User/Login" {
-				// 	return false
-				// }
+				if operation == "/user.v1.User/Login" || operation == "/user.v1.User/CreateUser" {
+					return false
+				}
 				return true
 			}).Build(),
 		),

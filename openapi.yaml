@@ -127,6 +127,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.user.v1.DeleteCompanyReply'
+    /v1/login:
+        post:
+            tags:
+                - User
+            operationId: User_Login
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.user.v1.LoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.LoginReply'
     /v1/users:
         get:
             tags:
@@ -299,6 +317,18 @@ components:
                     items:
                         $ref: '#/components/schemas/api.user.v1.UserInfo'
                 total:
+                    type: string
+        api.user.v1.LoginReply:
+            type: object
+            properties:
+                token:
+                    type: string
+        api.user.v1.LoginRequest:
+            type: object
+            properties:
+                email:
+                    type: string
+                password:
                     type: string
         api.user.v1.UpdateCompanyReply:
             type: object

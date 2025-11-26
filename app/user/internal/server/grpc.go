@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	v1 "helloworld/api/helloworld/v1"
 	userV1 "helloworld/api/user/v1"
 	"helloworld/app/user/internal/conf"
@@ -9,6 +10,7 @@ import (
 	"github.com/go-kratos/kratos/v2/log"
 	jwt "github.com/go-kratos/kratos/v2/middleware/auth/jwt"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
+	selector "github.com/go-kratos/kratos/v2/middleware/selector"
 	"github.com/go-kratos/kratos/v2/transport/grpc"
 	jwtv5 "github.com/golang-jwt/jwt/v5"
 )
@@ -18,9 +20,16 @@ func NewGRPCServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterServic
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(
 			recovery.Recovery(),
-			jwt.Server(func(token *jwtv5.Token) (interface{}, error) {
-				return []byte(ac.Key), nil
-			}),
+			selector.Server(
+				jwt.Server(func(token *jwtv5.Token) (interface{}, error) {
+					return []byte(ac.Key), nil
+				}),
+			).Match(func(ctx context.Context, operation string) bool {
+				if operation == "/user.v1.User/Login" || operation == "/user.v1.User/CreateUser" {
+					return false
+				}
+				return true
+			}).Build(),
 		),
 	}
 	if c.Grpc.Network != "" {
