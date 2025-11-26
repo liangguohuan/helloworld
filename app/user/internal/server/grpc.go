@@ -25,7 +25,8 @@ func NewGRPCServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterServic
 					return []byte(ac.Key), nil
 				}),
 			).Match(func(ctx context.Context, operation string) bool {
-				if operation == "/user.v1.User/Login" || operation == "/user.v1.User/CreateUser" {
+				log.Infof("gRPC Operation: %s", operation)
+				if operation == "/api.user.v1.User/Login" || operation == "/api.user.v1.User/CreateUser" {
 					return false
 				}
 				return true
