@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package api.user.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "helloworld/api/user/v1;v1";
+
+service Permission {
+	rpc AddRoleForUser (AddRoleForUserRequest) returns (AddRoleForUserReply) {
+		option (google.api.http) = {
+			post: "/v1/permissions/roles"
+			body: "*"
+		};
+	}
+	rpc DeleteRoleForUser (DeleteRoleForUserRequest) returns (DeleteRoleForUserReply) {
+		option (google.api.http) = {
+			delete: "/v1/permissions/roles"
+		};
+	}
+	rpc GetRolesForUser (GetRolesForUserRequest) returns (GetRolesForUserReply) {
+		option (google.api.http) = {
+			get: "/v1/permissions/roles/{user_id}"
+		};
+	}
+	rpc AddPolicy (AddPolicyRequest) returns (AddPolicyReply) {
+		option (google.api.http) = {
+			post: "/v1/permissions/policies"
+			body: "*"
+		};
+	}
+	rpc DeletePolicy (DeletePolicyRequest) returns (DeletePolicyReply) {
+		option (google.api.http) = {
+			delete: "/v1/permissions/policies"
+		};
+	}
+	rpc GetPolicies (GetPoliciesRequest) returns (GetPoliciesReply) {
+		option (google.api.http) = {
+			get: "/v1/permissions/policies"
+		};
+	}
+}
+
+message AddRoleForUserRequest {
+	string user_id = 1;
+	string role = 2;
+}
+
+message AddRoleForUserReply {
+	bool success = 1;
+}
+
+message DeleteRoleForUserRequest {
+	string user_id = 1;
+	string role = 2;
+}
+
+message DeleteRoleForUserReply {
+	bool success = 1;
+}
+
+message GetRolesForUserRequest {
+	string user_id = 1;
+}
+
+message GetRolesForUserReply {
+	repeated string roles = 1;
+}
+
+message AddPolicyRequest {
+	string subject = 1;
+	string object = 2;
+	string action = 3;
+}
+
+message AddPolicyReply {
+	bool success = 1;
+}
+
+message DeletePolicyRequest {
+	string subject = 1;
+	string object = 2;
+	string action = 3;
+}
+
+message DeletePolicyReply {
+	bool success = 1;
+}
+
+message GetPoliciesRequest {
+}
+
+message PolicyRule {
+	string subject = 1;
+	string object = 2;
+	string action = 3;
+}
+
+message GetPoliciesReply {
+	repeated PolicyRule policies = 1;
+}

@@ -1,0 +1,110 @@
+package data
+
+import (
+	"helloworld/app/user/internal/biz"
+	"helloworld/app/user/internal/conf"
+
+	"github.com/casbin/casbin/v2"
+	entadapter "github.com/casbin/ent-adapter"
+	"github.com/go-kratos/kratos/v2/log"
+)
+
+type casbinRepo struct {
+	data     *Data
+	enforcer *casbin.Enforcer
+	log      *log.Helper
+}
+
+// NewCasbinRepo creates a new Casbin repository
+func NewCasbinRepo(data *Data, c *conf.Data, logger log.Logger) (biz.CasbinRepo, error) {
+	// Initialize Ent adapter with DSN
+	adapter, err := entadapter.NewAdapter(c.Database.Driver, c.Database.Source)
+	if err != nil {
+		return nil, err
+	}
+
+	// Load model from file
+	enforcer, err := casbin.NewEnforcer("/Users/liangguohuan/go/src/helloworld/app/user/configs/rbac_model.conf", adapter)
+	if err != nil {
+		return nil, err
+	}
+
+	// Load policies from database
+	if err := enforcer.LoadPolicy(); err != nil {
+		return nil, err
+	}
+
+	return &casbinRepo{
+		data:     data,
+		enforcer: enforcer,
+		log:      log.NewHelper(logger),
+	}, nil
+}
+
+func (r *casbinRepo) Enforce(sub, obj, act string) (bool, error) {
+	return r.enforcer.Enforce(sub, obj, act)
+}
+
+func (r *casbinRepo) AddRoleForUser(user, role string) (bool, error) {
+	added, err := r.enforcer.AddRoleForUser(user, role)
+	if err != nil {
+		return false, err
+	}
+	if added {
+		if err := r.enforcer.SavePolicy(); err != nil {
+			return false, err
+		}
+	}
+	return added, nil
+}
+
+func (r *casbinRepo) DeleteRoleForUser(user, role string) (bool, error) {
+	deleted, err := r.enforcer.DeleteRoleForUser(user, role)
+	if err != nil {
+		return false, err
+	}
+	if deleted {
+		if err := r.enforcer.SavePolicy(); err != nil {
+			return false, err
+		}
+	}
+	return deleted, nil
+}
+
+func (r *casbinRepo) GetRolesForUser(user string) ([]string, error) {
+	return r.enforcer.GetRolesForUser(user)
+}
+
+func (r *casbinRepo) AddPolicy(sub, obj, act string) (bool, error) {
+	added, err := r.enforcer.AddPolicy(sub, obj, act)
+	if err != nil {
+		return false, err
+	}
+	if added {
+		if err := r.enforcer.SavePolicy(); err != nil {
+			return false, err
+		}
+	}
+	return added, nil
+}
+
+func (r *casbinRepo) DeletePolicy(sub, obj, act string) (bool, error) {
+	deleted, err := r.enforcer.RemovePolicy(sub, obj, act)
+	if err != nil {
+		return false, err
+	}
+	if deleted {
+		if err := r.enforcer.SavePolicy(); err != nil {
+			return false, err
+		}
+	}
+	return deleted, nil
+}
+
+func (r *casbinRepo) GetPolicy() ([][]string, error) {
+	return r.enforcer.GetPolicy()
+}
+
+func (r *casbinRepo) GetEnforcer() *casbin.Enforcer {
+	return r.enforcer
+}

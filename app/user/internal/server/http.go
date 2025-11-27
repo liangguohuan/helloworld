@@ -17,7 +17,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, logger log.Logger) *http.Server {
+func NewHTTPServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, logger log.Logger) *http.Server {
 	var opts = []http.ServerOption{
 		http.Middleware(
 			recovery.Recovery(),
@@ -94,5 +94,6 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterServic
 	v1.RegisterGreeterHTTPServer(srv, greeter)
 	userV1.RegisterUserHTTPServer(srv, user)
 	userV1.RegisterCompanyHTTPServer(srv, company)
+	userV1.RegisterPermissionHTTPServer(srv, permission)
 	return srv
 }

@@ -16,7 +16,7 @@ import (
 )
 
 // NewGRPCServer new a gRPC server.
-func NewGRPCServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, logger log.Logger) *grpc.Server {
+func NewGRPCServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, logger log.Logger) *grpc.Server {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(
 			recovery.Recovery(),
@@ -46,5 +46,6 @@ func NewGRPCServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterServic
 	v1.RegisterGreeterServer(srv, greeter)
 	userV1.RegisterUserServer(srv, user)
 	userV1.RegisterCompanyServer(srv, company)
+	userV1.RegisterPermissionServer(srv, permission)
 	return srv
 }

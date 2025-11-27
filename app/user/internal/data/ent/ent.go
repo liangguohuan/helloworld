@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"helloworld/app/user/internal/data/ent/casbinrule"
 	"helloworld/app/user/internal/data/ent/company"
 	"helloworld/app/user/internal/data/ent/user"
 	"reflect"
@@ -74,8 +75,9 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			company.Table: company.ValidColumn,
-			user.Table:    user.ValidColumn,
+			casbinrule.Table: casbinrule.ValidColumn,
+			company.Table:    company.ValidColumn,
+			user.Table:       user.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)
