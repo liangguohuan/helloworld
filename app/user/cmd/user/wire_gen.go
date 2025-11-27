@@ -28,9 +28,6 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logg
 	if err != nil {
 		return nil, nil, err
 	}
-	greeterRepo := data.NewGreeterRepo(dataData, logger)
-	greeterUsecase := biz.NewGreeterUsecase(greeterRepo, logger)
-	greeterService := service.NewGreeterService(greeterUsecase)
 	userRepo := data.NewUserRepo(dataData, logger)
 	userUsecase := biz.NewUserUsecase(userRepo, auth, logger)
 	userService := service.NewUserService(userUsecase, logger)
@@ -44,8 +41,8 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logg
 	}
 	casbinUsecase := biz.NewCasbinUsecase(casbinRepo, logger)
 	permissionService := service.NewPermissionService(casbinUsecase)
-	grpcServer := server.NewGRPCServer(confServer, auth, greeterService, userService, companyService, permissionService, casbinUsecase, logger)
-	httpServer := server.NewHTTPServer(confServer, auth, greeterService, userService, companyService, permissionService, casbinUsecase, logger)
+	grpcServer := server.NewGRPCServer(confServer, auth, userService, companyService, permissionService, casbinUsecase, logger)
+	httpServer := server.NewHTTPServer(confServer, auth, userService, companyService, permissionService, casbinUsecase, logger)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()

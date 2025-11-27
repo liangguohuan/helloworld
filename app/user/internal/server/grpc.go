@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	v1 "helloworld/api/helloworld/v1"
 	userV1 "helloworld/api/user/v1"
 	"helloworld/app/user/internal/biz"
 	"helloworld/app/user/internal/conf"
@@ -18,7 +17,7 @@ import (
 )
 
 // NewGRPCServer new a gRPC server.
-func NewGRPCServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *grpc.Server {
+func NewGRPCServer(c *conf.Server, ac *conf.Auth, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *grpc.Server {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(
 			recovery.Recovery(),
@@ -46,7 +45,6 @@ func NewGRPCServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterServic
 		opts = append(opts, grpc.Timeout(c.Grpc.Timeout.AsDuration()))
 	}
 	srv := grpc.NewServer(opts...)
-	v1.RegisterGreeterServer(srv, greeter)
 	userV1.RegisterUserServer(srv, user)
 	userV1.RegisterCompanyServer(srv, company)
 	userV1.RegisterPermissionServer(srv, permission)

@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	v1 "helloworld/api/helloworld/v1"
 	userV1 "helloworld/api/user/v1"
 	"helloworld/app/user/internal/biz"
 	"helloworld/app/user/internal/conf"
@@ -19,7 +18,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *http.Server {
+func NewHTTPServer(c *conf.Server, ac *conf.Auth, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *http.Server {
 	var opts = []http.ServerOption{
 		http.Middleware(
 			recovery.Recovery(),
@@ -94,7 +93,6 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterServic
 		opts = append(opts, http.Timeout(c.Http.Timeout.AsDuration()))
 	}
 	srv := http.NewServer(opts...)
-	v1.RegisterGreeterHTTPServer(srv, greeter)
 	userV1.RegisterUserHTTPServer(srv, user)
 	userV1.RegisterCompanyHTTPServer(srv, company)
 	userV1.RegisterPermissionHTTPServer(srv, permission)
