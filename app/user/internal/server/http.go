@@ -4,7 +4,9 @@ import (
 	"context"
 	v1 "helloworld/api/helloworld/v1"
 	userV1 "helloworld/api/user/v1"
+	"helloworld/app/user/internal/biz"
 	"helloworld/app/user/internal/conf"
+	casbinMiddleware "helloworld/app/user/internal/middleware"
 	"helloworld/app/user/internal/service"
 	"reflect"
 
@@ -17,7 +19,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, logger log.Logger) *http.Server {
+func NewHTTPServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *http.Server {
 	var opts = []http.ServerOption{
 		http.Middleware(
 			recovery.Recovery(),
@@ -25,6 +27,7 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterServic
 				jwt.Server(func(token *jwtv5.Token) (interface{}, error) {
 					return []byte(ac.Key), nil
 				}),
+				casbinMiddleware.Casbin(casbinUc),
 			).Match(func(ctx context.Context, operation string) bool {
 				log.Infof("HTTP Operation: %s", operation)
 				if operation == "/api.user.v1.User/Login" || operation == "/api.user.v1.User/CreateUser" {

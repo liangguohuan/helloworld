@@ -4,7 +4,9 @@ import (
 	"context"
 	v1 "helloworld/api/helloworld/v1"
 	userV1 "helloworld/api/user/v1"
+	"helloworld/app/user/internal/biz"
 	"helloworld/app/user/internal/conf"
+	casbinMiddleware "helloworld/app/user/internal/middleware"
 	"helloworld/app/user/internal/service"
 
 	"github.com/go-kratos/kratos/v2/log"
@@ -16,7 +18,7 @@ import (
 )
 
 // NewGRPCServer new a gRPC server.
-func NewGRPCServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, logger log.Logger) *grpc.Server {
+func NewGRPCServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterService, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *grpc.Server {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(
 			recovery.Recovery(),
@@ -24,6 +26,7 @@ func NewGRPCServer(c *conf.Server, ac *conf.Auth, greeter *service.GreeterServic
 				jwt.Server(func(token *jwtv5.Token) (interface{}, error) {
 					return []byte(ac.Key), nil
 				}),
+				casbinMiddleware.Casbin(casbinUc),
 			).Match(func(ctx context.Context, operation string) bool {
 				log.Infof("gRPC Operation: %s", operation)
 				if operation == "/api.user.v1.User/Login" || operation == "/api.user.v1.User/CreateUser" {

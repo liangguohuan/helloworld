@@ -44,8 +44,8 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logg
 	}
 	casbinUsecase := biz.NewCasbinUsecase(casbinRepo, logger)
 	permissionService := service.NewPermissionService(casbinUsecase)
-	grpcServer := server.NewGRPCServer(confServer, auth, greeterService, userService, companyService, permissionService, logger)
-	httpServer := server.NewHTTPServer(confServer, auth, greeterService, userService, companyService, permissionService, logger)
+	grpcServer := server.NewGRPCServer(confServer, auth, greeterService, userService, companyService, permissionService, casbinUsecase, logger)
+	httpServer := server.NewHTTPServer(confServer, auth, greeterService, userService, companyService, permissionService, casbinUsecase, logger)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()
