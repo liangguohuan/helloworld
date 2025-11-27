@@ -2,12 +2,13 @@ package server
 
 import (
 	"context"
+	"reflect"
+
 	userV1 "helloworld/api/user/v1"
 	"helloworld/app/user/internal/biz"
 	"helloworld/app/user/internal/conf"
 	casbinMiddleware "helloworld/app/user/internal/middleware"
 	"helloworld/app/user/internal/service"
-	"reflect"
 
 	"github.com/go-kratos/kratos/v2/log"
 	jwt "github.com/go-kratos/kratos/v2/middleware/auth/jwt"
@@ -20,6 +21,7 @@ import (
 // NewHTTPServer new an HTTP server.
 func NewHTTPServer(c *conf.Server, ac *conf.Auth, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *http.Server {
 	var opts = []http.ServerOption{
+		http.Filter(CORSFilter()),
 		http.Middleware(
 			recovery.Recovery(),
 			selector.Server(
