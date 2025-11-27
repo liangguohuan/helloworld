@@ -24,7 +24,7 @@ func NewCasbinRepo(data *Data, c *conf.Data, logger log.Logger) (biz.CasbinRepo,
 	}
 
 	// Load model from file
-	enforcer, err := casbin.NewEnforcer("/Users/liangguohuan/go/src/helloworld/app/user/configs/rbac_model.conf", adapter)
+	enforcer, err := casbin.NewEnforcer("/Users/liangguohuan/go/src/helloworld/app/user/configs/casbin/rbac_model.conf", adapter)
 	if err != nil {
 		return nil, err
 	}
