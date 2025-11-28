@@ -75,3 +75,11 @@ func (s *PermissionService) GetPolicies(ctx context.Context, req *pb.GetPolicies
 	}
 	return &pb.GetPoliciesReply{Policies: result}, nil
 }
+
+func (s *PermissionService) ReloadPolicy(ctx context.Context, req *pb.ReloadPolicyRequest) (*pb.ReloadPolicyReply, error) {
+	err := s.uc.ReloadPolicy()
+	if err != nil {
+		return nil, errors.InternalServer("RELOAD_POLICY_FAILED", err.Error())
+	}
+	return &pb.ReloadPolicyReply{Success: true}, nil
+}

@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-http v2.8.4
 // - protoc             v5.29.3
-// source: user/v1/permission.proto
+// source: api/user/v1/permission.proto
 
 package v1
 
@@ -25,6 +25,7 @@ const OperationPermissionDeletePolicy = "/api.user.v1.Permission/DeletePolicy"
 const OperationPermissionDeleteRoleForUser = "/api.user.v1.Permission/DeleteRoleForUser"
 const OperationPermissionGetPolicies = "/api.user.v1.Permission/GetPolicies"
 const OperationPermissionGetRolesForUser = "/api.user.v1.Permission/GetRolesForUser"
+const OperationPermissionReloadPolicy = "/api.user.v1.Permission/ReloadPolicy"
 
 type PermissionHTTPServer interface {
 	AddPolicy(context.Context, *AddPolicyRequest) (*AddPolicyReply, error)
@@ -33,6 +34,7 @@ type PermissionHTTPServer interface {
 	DeleteRoleForUser(context.Context, *DeleteRoleForUserRequest) (*DeleteRoleForUserReply, error)
 	GetPolicies(context.Context, *GetPoliciesRequest) (*GetPoliciesReply, error)
 	GetRolesForUser(context.Context, *GetRolesForUserRequest) (*GetRolesForUserReply, error)
+	ReloadPolicy(context.Context, *ReloadPolicyRequest) (*ReloadPolicyReply, error)
 }
 
 func RegisterPermissionHTTPServer(s *http.Server, srv PermissionHTTPServer) {
@@ -43,6 +45,7 @@ func RegisterPermissionHTTPServer(s *http.Server, srv PermissionHTTPServer) {
 	r.POST("/v1/permissions/policies", _Permission_AddPolicy0_HTTP_Handler(srv))
 	r.DELETE("/v1/permissions/policies", _Permission_DeletePolicy0_HTTP_Handler(srv))
 	r.GET("/v1/permissions/policies", _Permission_GetPolicies0_HTTP_Handler(srv))
+	r.POST("/v1/permissions/reload", _Permission_ReloadPolicy0_HTTP_Handler(srv))
 }
 
 func _Permission_AddRoleForUser0_HTTP_Handler(srv PermissionHTTPServer) func(ctx http.Context) error {
@@ -168,6 +171,25 @@ func _Permission_GetPolicies0_HTTP_Handler(srv PermissionHTTPServer) func(ctx ht
 	}
 }
 
+func _Permission_ReloadPolicy0_HTTP_Handler(srv PermissionHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ReloadPolicyRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPermissionReloadPolicy)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ReloadPolicy(ctx, req.(*ReloadPolicyRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ReloadPolicyReply)
+		return ctx.Result(200, reply)
+	}
+}
+
 type PermissionHTTPClient interface {
 	AddPolicy(ctx context.Context, req *AddPolicyRequest, opts ...http.CallOption) (rsp *AddPolicyReply, err error)
 	AddRoleForUser(ctx context.Context, req *AddRoleForUserRequest, opts ...http.CallOption) (rsp *AddRoleForUserReply, err error)
@@ -175,6 +197,7 @@ type PermissionHTTPClient interface {
 	DeleteRoleForUser(ctx context.Context, req *DeleteRoleForUserRequest, opts ...http.CallOption) (rsp *DeleteRoleForUserReply, err error)
 	GetPolicies(ctx context.Context, req *GetPoliciesRequest, opts ...http.CallOption) (rsp *GetPoliciesReply, err error)
 	GetRolesForUser(ctx context.Context, req *GetRolesForUserRequest, opts ...http.CallOption) (rsp *GetRolesForUserReply, err error)
+	ReloadPolicy(ctx context.Context, req *ReloadPolicyRequest, opts ...http.CallOption) (rsp *ReloadPolicyReply, err error)
 }
 
 type PermissionHTTPClientImpl struct {
@@ -257,6 +280,19 @@ func (c *PermissionHTTPClientImpl) GetRolesForUser(ctx context.Context, in *GetR
 	opts = append(opts, http.Operation(OperationPermissionGetRolesForUser))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *PermissionHTTPClientImpl) ReloadPolicy(ctx context.Context, in *ReloadPolicyRequest, opts ...http.CallOption) (*ReloadPolicyReply, error) {
+	var out ReloadPolicyReply
+	pattern := "/v1/permissions/reload"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPermissionReloadPolicy))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

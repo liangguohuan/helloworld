@@ -108,3 +108,7 @@ func (r *casbinRepo) GetPolicy() ([][]string, error) {
 func (r *casbinRepo) GetEnforcer() *casbin.Enforcer {
 	return r.enforcer
 }
+
+func (r *casbinRepo) ReloadPolicy() error {
+	return r.enforcer.LoadPolicy()
+}

@@ -39,6 +39,17 @@ service Permission {
 			get: "/v1/permissions/policies"
 		};
 	}
+	rpc ReloadPolicy (ReloadPolicyRequest) returns (ReloadPolicyReply) {
+		option (google.api.http) = {
+			post: "/v1/permissions/reload"
+		};
+	}
+}
+
+message ReloadPolicyRequest {}
+
+message ReloadPolicyReply {
+	bool success = 1;
 }
 
 message AddRoleForUserRequest {

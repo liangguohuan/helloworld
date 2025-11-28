@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,7 +35,7 @@
             font-size: 2.5rem;
             font-weight: 700;
             margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
         }
 
         .subtitle {
@@ -63,7 +64,8 @@
             margin-bottom: 10px;
         }
 
-        input[type="text"], input[type="password"] {
+        input[type="text"],
+        input[type="password"] {
             flex: 1;
             padding: 12px 16px;
             border: 1px solid rgba(255, 255, 255, 0.3);
@@ -94,12 +96,12 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
         }
 
         button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
         }
 
         button:active {
@@ -140,7 +142,7 @@
         .tab.active {
             background: rgba(255, 255, 255, 0.25);
             border-color: rgba(255, 255, 255, 0.4);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
         }
 
         .tab-content {
@@ -172,7 +174,8 @@
             margin-top: 20px;
         }
 
-        th, td {
+        th,
+        td {
             padding: 12px;
             text-align: left;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -239,6 +242,7 @@
                 opacity: 0;
                 transform: translateY(10px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -250,6 +254,7 @@
                 opacity: 0;
                 transform: translateY(-20px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -261,6 +266,7 @@
                 transform: translateX(-100%);
                 opacity: 0;
             }
+
             to {
                 transform: translateX(0);
                 opacity: 1;
@@ -271,17 +277,18 @@
             h1 {
                 font-size: 2rem;
             }
-            
+
             .form-row {
                 grid-template-columns: 1fr;
             }
-            
+
             table {
                 font-size: 0.9rem;
             }
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <header>
@@ -292,7 +299,8 @@
         <div class="auth-section" id="authSection">
             <h2>Authentication</h2>
             <div class="input-group">
-                <input type="text" id="apiUrl" placeholder="API URL (default: http://localhost:8000)" value="http://localhost:8000">
+                <input type="text" id="apiUrl" placeholder="API URL (default: http://localhost:8000)"
+                    value="http://localhost:8000">
                 <input type="password" id="tokenInput" placeholder="Enter JWT Token">
                 <button onclick="setToken()">Set Token</button>
             </div>
@@ -318,7 +326,7 @@
                 <div class="card">
                     <h3>Users & Role Assignments</h3>
                     <button onclick="loadUsers()">🔄 Refresh</button>
-                    
+
                     <div id="usersLoading" class="loading hidden">Loading users...</div>
                     <table id="usersTable" class="hidden">
                         <thead>
@@ -348,8 +356,10 @@
             <div id="policiesTab" class="tab-content">
                 <div class="card">
                     <h3>Access Policies</h3>
-                    <button onclick="loadPolicies()">🔄 Refresh</button>
-                    
+                    <button onclick="loadPolicies()">🔄 Refresh List</button>
+                    <button onclick="reloadPolicy()" style="background: #48bb78; margin-left: 10px;">⚡ Reload from
+                        DB</button>
+
                     <div id="policiesLoading" class="loading hidden">Loading policies...</div>
                     <table id="policiesTable" class="hidden">
                         <thead>
@@ -387,7 +397,7 @@
         function setToken() {
             const urlInput = document.getElementById('apiUrl').value.trim();
             const tokenInput = document.getElementById('tokenInput').value.trim();
-            
+
             if (!tokenInput) {
                 showAlert('Please enter a JWT token', 'error');
                 return;
@@ -395,10 +405,10 @@
 
             apiUrl = urlInput || 'http://localhost:8000';
             token = tokenInput;
-            
+
             document.getElementById('authSection').classList.add('hidden');
             document.getElementById('mainContent').classList.remove('hidden');
-            
+
             showAlert('Token set successfully! Loading data...', 'success');
             loadUsers();
             loadPolicies();
@@ -617,6 +627,19 @@
                 console.error('Error deleting policy:', error);
             }
         }
+
+        async function reloadPolicy() {
+            try {
+                await apiCall('/v1/permissions/reload', {
+                    method: 'POST'
+                });
+                showAlert('Policy reloaded successfully!', 'success');
+                loadPolicies();
+            } catch (error) {
+                console.error('Error reloading policy:', error);
+            }
+        }
     </script>
 </body>
+
 </html>

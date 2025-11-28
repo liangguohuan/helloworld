@@ -15,6 +15,7 @@ type CasbinRepo interface {
 	DeletePolicy(sub, obj, act string) (bool, error)
 	GetPolicy() ([][]string, error)
 	GetEnforcer() *casbin.Enforcer
+	ReloadPolicy() error
 }
 
 // CasbinUsecase manages Casbin operations
@@ -57,4 +58,8 @@ func (uc *CasbinUsecase) DeletePolicy(sub, obj, act string) (bool, error) {
 
 func (uc *CasbinUsecase) GetPolicy() ([][]string, error) {
 	return uc.repo.GetPolicy()
+}
+
+func (uc *CasbinUsecase) ReloadPolicy() error {
+	return uc.repo.ReloadPolicy()
 }

@@ -3,148 +3,9 @@
 
 openapi: 3.0.3
 info:
-    title: ""
+    title: Permission API
     version: 0.0.1
 paths:
-    /helloworld/{name}:
-        get:
-            tags:
-                - Greeter
-            description: Sends a greeting
-            operationId: Greeter_SayHello
-            parameters:
-                - name: name
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/helloworld.v1.HelloReply'
-    /v1/companies:
-        get:
-            tags:
-                - Company
-            operationId: Company_ListCompany
-            parameters:
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: name
-                  in: query
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/api.user.v1.ListCompanyReply'
-        post:
-            tags:
-                - Company
-            operationId: Company_CreateCompany
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/api.user.v1.CreateCompanyRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/api.user.v1.CreateCompanyReply'
-    /v1/companies/{id}:
-        get:
-            tags:
-                - Company
-            operationId: Company_GetCompany
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/api.user.v1.GetCompanyReply'
-        put:
-            tags:
-                - Company
-            operationId: Company_UpdateCompany
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/api.user.v1.UpdateCompanyRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/api.user.v1.UpdateCompanyReply'
-        delete:
-            tags:
-                - Company
-            operationId: Company_DeleteCompany
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/api.user.v1.DeleteCompanyReply'
-    /v1/login:
-        post:
-            tags:
-                - User
-            operationId: User_Login
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/api.user.v1.LoginRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/api.user.v1.LoginReply'
     /v1/permissions/policies:
         get:
             tags:
@@ -156,7 +17,13 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.GetPoliciesReply'
+                                $ref: '#/components/schemas/GetPoliciesReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
         post:
             tags:
                 - Permission
@@ -165,7 +32,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.AddPolicyRequest'
+                            $ref: '#/components/schemas/AddPolicyRequest'
                 required: true
             responses:
                 "200":
@@ -173,7 +40,13 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.AddPolicyReply'
+                                $ref: '#/components/schemas/AddPolicyReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
         delete:
             tags:
                 - Permission
@@ -197,7 +70,31 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.DeletePolicyReply'
+                                $ref: '#/components/schemas/DeletePolicyReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /v1/permissions/reload:
+        post:
+            tags:
+                - Permission
+            operationId: Permission_ReloadPolicy
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ReloadPolicyReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /v1/permissions/roles:
         post:
             tags:
@@ -207,7 +104,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.AddRoleForUserRequest'
+                            $ref: '#/components/schemas/AddRoleForUserRequest'
                 required: true
             responses:
                 "200":
@@ -215,7 +112,13 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.AddRoleForUserReply'
+                                $ref: '#/components/schemas/AddRoleForUserReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
         delete:
             tags:
                 - Permission
@@ -235,7 +138,13 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.DeleteRoleForUserReply'
+                                $ref: '#/components/schemas/DeleteRoleForUserReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /v1/permissions/roles/{userId}:
         get:
             tags:
@@ -253,117 +162,21 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.GetRolesForUserReply'
-    /v1/users:
-        get:
-            tags:
-                - User
-            operationId: User_ListUser
-            parameters:
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: name
-                  in: query
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
+                                $ref: '#/components/schemas/GetRolesForUserReply'
+                default:
+                    description: Default error response
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.ListUserReply'
-        post:
-            tags:
-                - User
-            operationId: User_CreateUser
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/api.user.v1.CreateUserRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/api.user.v1.CreateUserReply'
-    /v1/users/{id}:
-        get:
-            tags:
-                - User
-            operationId: User_GetUser
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/api.user.v1.GetUserReply'
-        put:
-            tags:
-                - User
-            operationId: User_UpdateUser
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/api.user.v1.UpdateUserRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/api.user.v1.UpdateUserReply'
-        delete:
-            tags:
-                - User
-            operationId: User_DeleteUser
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/api.user.v1.DeleteUserReply'
+                                $ref: '#/components/schemas/Status'
 components:
     schemas:
-        api.user.v1.AddPolicyReply:
+        AddPolicyReply:
             type: object
             properties:
                 success:
                     type: boolean
-        api.user.v1.AddPolicyRequest:
+        AddPolicyRequest:
             type: object
             properties:
                 subject:
@@ -372,124 +185,51 @@ components:
                     type: string
                 action:
                     type: string
-        api.user.v1.AddRoleForUserReply:
+        AddRoleForUserReply:
             type: object
             properties:
                 success:
                     type: boolean
-        api.user.v1.AddRoleForUserRequest:
+        AddRoleForUserRequest:
             type: object
             properties:
                 userId:
                     type: string
                 role:
                     type: string
-        api.user.v1.CompanyInfo:
-            type: object
-            properties:
-                id:
-                    type: string
-                name:
-                    type: string
-                created_at:
-                    type: string
-                updated_at:
-                    type: string
-        api.user.v1.CreateCompanyReply:
-            type: object
-            properties:
-                company:
-                    $ref: '#/components/schemas/api.user.v1.CompanyInfo'
-        api.user.v1.CreateCompanyRequest:
-            type: object
-            properties:
-                name:
-                    type: string
-        api.user.v1.CreateUserReply:
-            type: object
-            properties:
-                user:
-                    $ref: '#/components/schemas/api.user.v1.UserInfo'
-        api.user.v1.CreateUserRequest:
-            type: object
-            properties:
-                name:
-                    type: string
-                email:
-                    type: string
-                password:
-                    type: string
-        api.user.v1.DeleteCompanyReply:
-            type: object
-            properties: {}
-        api.user.v1.DeletePolicyReply:
+        DeletePolicyReply:
             type: object
             properties:
                 success:
                     type: boolean
-        api.user.v1.DeleteRoleForUserReply:
+        DeleteRoleForUserReply:
             type: object
             properties:
                 success:
                     type: boolean
-        api.user.v1.DeleteUserReply:
-            type: object
-            properties: {}
-        api.user.v1.GetCompanyReply:
-            type: object
-            properties:
-                company:
-                    $ref: '#/components/schemas/api.user.v1.CompanyInfo'
-        api.user.v1.GetPoliciesReply:
+        GetPoliciesReply:
             type: object
             properties:
                 policies:
                     type: array
                     items:
-                        $ref: '#/components/schemas/api.user.v1.PolicyRule'
-        api.user.v1.GetRolesForUserReply:
+                        $ref: '#/components/schemas/PolicyRule'
+        GetRolesForUserReply:
             type: object
             properties:
                 roles:
                     type: array
                     items:
                         type: string
-        api.user.v1.GetUserReply:
+        GoogleProtobufAny:
             type: object
             properties:
-                user:
-                    $ref: '#/components/schemas/api.user.v1.UserInfo'
-        api.user.v1.ListCompanyReply:
-            type: object
-            properties:
-                results:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/api.user.v1.CompanyInfo'
-                total:
+                '@type':
                     type: string
-        api.user.v1.ListUserReply:
-            type: object
-            properties:
-                results:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/api.user.v1.UserInfo'
-                total:
-                    type: string
-        api.user.v1.LoginReply:
-            type: object
-            properties:
-                token:
-                    type: string
-        api.user.v1.LoginRequest:
-            type: object
-            properties:
-                email:
-                    type: string
-                password:
-                    type: string
-        api.user.v1.PolicyRule:
+                    description: The type of the serialized message.
+            additionalProperties: true
+            description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+        PolicyRule:
             type: object
             properties:
                 subject:
@@ -498,56 +238,26 @@ components:
                     type: string
                 action:
                     type: string
-        api.user.v1.UpdateCompanyReply:
+        ReloadPolicyReply:
             type: object
             properties:
-                company:
-                    $ref: '#/components/schemas/api.user.v1.CompanyInfo'
-        api.user.v1.UpdateCompanyRequest:
+                success:
+                    type: boolean
+        Status:
             type: object
             properties:
-                id:
-                    type: string
-                name:
-                    type: string
-        api.user.v1.UpdateUserReply:
-            type: object
-            properties:
-                user:
-                    $ref: '#/components/schemas/api.user.v1.UserInfo'
-        api.user.v1.UpdateUserRequest:
-            type: object
-            properties:
-                id:
-                    type: string
-                name:
-                    type: string
-                email:
-                    type: string
-        api.user.v1.UserInfo:
-            type: object
-            properties:
-                id:
-                    type: string
-                name:
-                    type: string
-                email:
-                    type: string
-                phone:
-                    type: string
-                created_at:
-                    type: string
-                updated_at:
-                    type: string
-        helloworld.v1.HelloReply:
-            type: object
-            properties:
+                code:
+                    type: integer
+                    description: The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code].
+                    format: int32
                 message:
                     type: string
-            description: The response message containing the greetings
+                    description: A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client.
+                details:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/GoogleProtobufAny'
+                    description: A list of messages that carry the error details.  There is a common set of message types for APIs to use.
+            description: 'The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).'
 tags:
-    - name: Company
-    - name: Greeter
-      description: The greeting service definition.
     - name: Permission
-    - name: User
