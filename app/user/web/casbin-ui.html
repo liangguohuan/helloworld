@@ -651,14 +651,18 @@
                             ${roles.map(role => `<span class="badge">${role}</span>`).join('') || '<span style="opacity: 0.5;">No roles</span>'}
                         </td>
                         <td>
-                            ${roles.map(role => `
+                            ${roles.length > 0 ? roles.map(role => `
                                 <button class="secondary" onclick="editRole('${user.id}', '${role}')" style="padding: 6px 12px; font-size: 0.85rem; margin: 2px;">
                                     ✏️ Edit
                                 </button>
                                 <button class="danger" onclick="deleteRole('${user.id}', '${role}')" style="padding: 6px 12px; font-size: 0.85rem; margin: 2px;">
                                     🗑️ Remove
                                 </button>
-                            `).join('')}
+                            `).join('') : `
+                                <button onclick="addRoleToUser('${user.id}')" style="padding: 6px 12px; font-size: 0.85rem; margin: 2px;">
+                                    ➕ Add Role
+                                </button>
+                            `}
                         </td>
                     `;
                     tbody.appendChild(row);
@@ -920,30 +924,44 @@
             }
 
             try {
-                // Step 1: Delete old role
-                await apiCall(`/v1/permissions/roles/${userId}/${oldRole}`, {
-                    method: 'DELETE'
-                });
+                // If oldRole is null, we're adding a new role
+                if (oldRole === null) {
+                    // Just add the new role
+                    await apiCall('/v1/permissions/roles', {
+                        method: 'POST',
+                        body: JSON.stringify({ user_id: userId, role: newRole })
+                    });
 
-                // Step 2: Add new role
-                await apiCall('/v1/permissions/roles', {
-                    method: 'POST',
-                    body: JSON.stringify({ user_id: userId, role: newRole })
-                });
+                    showAlert(`Role "${newRole}" added to user ${userId}`, 'success');
+                } else {
+                    // Step 1: Delete old role
+                    await apiCall(`/v1/permissions/roles/${userId}/${oldRole}`, {
+                        method: 'DELETE'
+                    });
 
-                showAlert(`Role updated from "${oldRole}" to "${newRole}"`, 'success');
+                    // Step 2: Add new role
+                    await apiCall('/v1/permissions/roles', {
+                        method: 'POST',
+                        body: JSON.stringify({ user_id: userId, role: newRole })
+                    });
+
+                    showAlert(`Role updated from "${oldRole}" to "${newRole}"`, 'success');
+                }
+
                 closeEditRoleModal();
                 loadUsers();
             } catch (error) {
                 console.error('Error updating role:', error);
-                // Try to rollback by re-adding the old role if new role failed
-                try {
-                    await apiCall('/v1/permissions/roles', {
-                        method: 'POST',
-                        body: JSON.stringify({ user_id: userId, role: oldRole })
-                    });
-                } catch (rollbackError) {
-                    console.error('Rollback failed:', rollbackError);
+                // Try to rollback by re-adding the old role if we were editing
+                if (oldRole !== null) {
+                    try {
+                        await apiCall('/v1/permissions/roles', {
+                            method: 'POST',
+                            body: JSON.stringify({ user_id: userId, role: oldRole })
+                        });
+                    } catch (rollbackError) {
+                        console.error('Rollback failed:', rollbackError);
+                    }
                 }
             }
         }
@@ -955,6 +973,18 @@
                 closeEditRoleModal();
             }
         });
+
+        // Add role to user (for users with no roles)
+        function addRoleToUser(userId) {
+            currentEditRole = { userId, oldRole: null };
+
+            // Populate modal
+            document.getElementById('editRoleUserId').value = userId;
+            document.getElementById('editRoleName').value = '';
+
+            // Show modal
+            document.getElementById('editRoleModal').classList.add('active');
+        }
     </script>
 </body>
 
