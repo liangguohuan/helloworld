@@ -38,7 +38,7 @@
 4. 在 "Policies" 标签页添加以下策略：
    - Subject: `admin`
    - Object: `/api.user.v1.User/*`
-   - Action: `access`
+   - Action: `*`
    
    重复添加：
    - Object: `/api.user.v1.Company/*`
@@ -60,17 +60,17 @@ curl -X POST http://localhost:8000/v1/permissions/roles \
 curl -X POST http://localhost:8000/v1/permissions/policies \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"subject":"admin","object":"/api.user.v1.User/*","action":"access"}'
+  -d '{"subject":"admin","object":"/api.user.v1.User/*","action":"*"}'
 
 curl -X POST http://localhost:8000/v1/permissions/policies \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"subject":"admin","object":"/api.user.v1.Company/*","action":"access"}'
+  -d '{"subject":"admin","object":"/api.user.v1.Company/*","action":"*"}'
 
 curl -X POST http://localhost:8000/v1/permissions/policies \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"subject":"admin","object":"/api.user.v1.Permission/*","action":"access"}'
+  -d '{"subject":"admin","object":"/api.user.v1.Permission/*","action":"*"}'
 ```
 
 ## 验证

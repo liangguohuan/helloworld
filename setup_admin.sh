@@ -76,7 +76,7 @@ for api in "${APIS[@]}"; do
     POLICY_RESPONSE=$(curl -s -X POST \
         -H "Authorization: Bearer $TOKEN" \
         -H "Content-Type: application/json" \
-        -d "{\"subject\":\"admin\",\"object\":\"$api\",\"action\":\"access\"}" \
+        -d "{\"subject\":\"admin\",\"object\":\"$api\",\"action\":\"*\"}" \
         "$API_URL/v1/permissions/policies")
     
     if echo "$POLICY_RESPONSE" | grep -q "success\|data"; then

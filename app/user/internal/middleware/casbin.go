@@ -11,6 +11,7 @@ import (
 	"github.com/go-kratos/kratos/v2/middleware"
 	kratosjwt "github.com/go-kratos/kratos/v2/middleware/auth/jwt"
 	"github.com/go-kratos/kratos/v2/transport"
+	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/golang-jwt/jwt/v5"
 )
 
@@ -49,17 +50,24 @@ func Casbin(uc *biz.CasbinUsecase) middleware.Middleware {
 				return handler(ctx, req)
 			}
 
+			// Get action from request method (default to "access")
+			action := "access"
+			if tr, ok := transport.FromServerContext(ctx); ok {
+				if ht, ok := tr.(http.Transporter); ok {
+					action = ht.Request().Method
+				}
+			}
+
 			// Enforce Casbin policy
-			// Format: user_id, resource (operation), action (read/write/delete)
-			// For simplicity, we'll use the operation as the resource and "access" as the action
-			allowed, err := uc.Enforce(userIDStr, operation, "access")
+			// Format: user_id, resource (operation), action (method)
+			allowed, err := uc.Enforce(userIDStr, operation, action)
 			if err != nil {
 				log.Errorf("Casbin Enforce error for user %s on operation %s: %v", userIDStr, operation, err)
 				return nil, errors.InternalServer("CASBIN_ERROR", err.Error())
 			}
 
 			// Log enforcement result
-			log.Infof("Casbin Enforce: sub=%s, obj=%s, act=%s, allowed=%v", userIDStr, operation, "access", allowed)
+			log.Infof("Casbin Enforce: sub=%s, obj=%s, act=%s, allowed=%v", userIDStr, operation, action, allowed)
 
 			if !allowed {
 				log.Warnf("Casbin Enforce denied for user %s on operation %s", userIDStr, operation)
