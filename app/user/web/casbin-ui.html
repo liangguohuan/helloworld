@@ -912,7 +912,8 @@
             if (!confirm(`Remove role "${role}" from user ${userId}?`)) return;
 
             try {
-                await apiCall(`/v1/permissions/roles/${userId}/${role}`, {
+                const params = new URLSearchParams({ user_id: userId, role });
+                await apiCall(`/v1/permissions/roles?${params.toString()}`, {
                     method: 'DELETE'
                 });
 
@@ -953,7 +954,8 @@
             if (!confirm(`Delete policy: ${subject} -> ${object} (${action})?`)) return;
 
             try {
-                await apiCall(`/v1/permissions/policies/${encodeURIComponent(subject)}/${encodeURIComponent(object)}/${encodeURIComponent(action)}`, {
+                const params = new URLSearchParams({ subject, object, action });
+                await apiCall(`/v1/permissions/policies?${params.toString()}`, {
                     method: 'DELETE'
                 });
 
@@ -1461,15 +1463,14 @@
                 // Step 2: Delete unselected policies
                 for (const policy of policiesToDelete) {
                     try {
-                        // Use the current subject (before any potential name change)
-                        const subjectToDelete = hasSubjectChanged ? oldSubject : newSubject;
-                        await apiCall('/v1/permissions/policies', {
-                            method: 'DELETE',
-                            body: JSON.stringify({
-                                subject: policy.subject, // Use the subject from the policy itself
-                                object: policy.object,
-                                action: policy.action
-                            })
+                        // Use Query Parameters as required by the generated code (BindQuery)
+                        const params = new URLSearchParams({
+                            subject: policy.subject,
+                            object: policy.object,
+                            action: policy.action
+                        });
+                        await apiCall(`/v1/permissions/policies?${params.toString()}`, {
+                            method: 'DELETE'
                         });
                         successCount++;
                     } catch (error) {
