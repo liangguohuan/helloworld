@@ -365,6 +365,74 @@
             justify-content: flex-end;
         }
 
+        .checkbox-group {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .checkbox-item {
+            display: grid;
+            grid-template-columns: auto 1fr 150px;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .checkbox-item:last-child {
+            border-bottom: none;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .checkbox-item select {
+            padding: 6px 10px;
+            font-size: 0.85rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        select option {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .select-all-btn {
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            margin-bottom: 10px;
+        }
+
         @keyframes slideInModal {
 
             /* Renamed to slideInModal */
@@ -485,15 +553,10 @@
                 </div>
 
                 <div class="card">
-                    <h3>Add New Policy</h3>
-                    <div class="form-row">
-                        <input type="text" id="addPolicySubject" placeholder="Subject (e.g., normal)">
-                        <input type="text" id="addPolicyObject" placeholder="Object (e.g., /api.user.v1.User/ListUser)">
-                        <input type="text" id="addPolicyAction" placeholder="Action (e.g., access)" value="access">
-                        <button onclick="addPolicy()">➕ Add Policy</button>
-                    </div>
+                    <h3>Add New Policies</h3>
+                    <button onclick="openAddPolicyModal()" style="width: auto;">➕ Add Policies (Batch)</button>
                     <p style="font-size: 0.9rem; opacity: 0.8; margin-top: 10px;">
-                        💡 Example: Subject="normal", Object="/api.user.v1.User/ListUser", Action="access"
+                        💡 Click to add policies with batch selection of APIs and actions
                     </p>
                 </div>
             </div>
@@ -517,12 +580,75 @@
                     </div>
                     <div class="modal-form-group">
                         <label>Action</label>
-                        <input type="text" id="editAction" placeholder="e.g., *, GET, POST">
+                        <select id="editAction">
+                            <option value="*">ALL (*)</option>
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button class="secondary" onclick="closeEditModal()">Cancel</button>
                     <button onclick="saveEditPolicy()">💾 Save Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Policy Modal (Batch) -->
+        <div id="addPolicyModal" class="modal">
+            <div class="modal-content" style="max-width: 600px;">
+                <div class="modal-header">
+                    <h3>➕ Add Policies</h3>
+                    <button class="modal-close" onclick="closeAddPolicyModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-form-group">
+                        <label>Subject (Role)</label>
+                        <input type="text" id="addPolicySubjectInput" placeholder="e.g., admin, normal, editor">
+                    </div>
+                    <div class="modal-form-group">
+                        <label>Objects (Resources) and Actions - Select APIs</label>
+                        <button class="select-all-btn" onclick="toggleSelectAllObjects()">✓ Select All / Deselect
+                            All</button>
+                        <div class="checkbox-group" id="objectCheckboxGroup">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="secondary" onclick="closeAddPolicyModal()">Cancel</button>
+                    <button onclick="saveBatchPolicies()">💾 Add Policies</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch Edit Policies Modal -->
+        <div id="batchEditPoliciesModal" class="modal">
+            <div class="modal-content" style="max-width: 600px;">
+                <div class="modal-header">
+                    <h3>✏️ Batch Edit Policies</h3>
+                    <button class="modal-close" onclick="closeBatchEditPoliciesModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-form-group">
+                        <label>Current Role: <strong id="batchEditCurrentRole"></strong></label>
+                    </div>
+                    <div class="modal-form-group">
+                        <label>New Role Name</label>
+                        <input type="text" id="batchEditNewRole" placeholder="Enter new role name">
+                    </div>
+                    <div class="modal-form-group">
+                        <label>Policies to Update (<span id="batchEditPolicyCount">0</span> policies)</label>
+                        <div class="checkbox-group" id="batchEditPolicyList" style="max-height: 250px;">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="secondary" onclick="closeBatchEditPoliciesModal()">Cancel</button>
+                    <button onclick="saveBatchEditPolicies()">💾 Update Policies</button>
                 </div>
             </div>
         </div>
@@ -553,6 +679,32 @@
     </div>
 
     <script>
+        // System available APIs
+        const SYSTEM_APIS = [
+            '/api.user.v1.User/*',
+            '/api.user.v1.User/CreateUser',
+            '/api.user.v1.User/Login',
+            '/api.user.v1.User/ListUser',
+            '/api.user.v1.User/GetUser',
+            '/api.user.v1.User/UpdateUser',
+            '/api.user.v1.User/DeleteUser',
+            '/api.user.v1.Company/*',
+            '/api.user.v1.Company/CreateCompany',
+            '/api.user.v1.Company/ListCompany',
+            '/api.user.v1.Company/GetCompany',
+            '/api.user.v1.Company/UpdateCompany',
+            '/api.user.v1.Company/DeleteCompany',
+            '/api.user.v1.Permission/*',
+            '/api.user.v1.Permission/AddRoleForUser',
+            '/api.user.v1.Permission/DeleteRoleForUser',
+            '/api.user.v1.Permission/GetRolesForUser',
+            '/api.user.v1.Permission/AddPolicy',
+            '/api.user.v1.Permission/DeletePolicy',
+            '/api.user.v1.Permission/GetPolicies',
+            '/api.user.v1.Permission/UpdatePolicy',
+            '/api.user.v1.Permission/ReloadPolicy',
+        ];
+
         let apiUrl = 'http://localhost:8000';
         let token = '';
 
@@ -696,7 +848,11 @@
 
                     const row = document.createElement('tr');
                     row.innerHTML = `
-                        <td><span class="badge">${policy.subject || 'N/A'}</span></td>
+                        <td>
+                            <span class="badge" onclick="batchEditSubject('${policy.subject}')" style="cursor: pointer;" title="Click to batch edit all policies for this role">
+                                ${policy.subject || 'N/A'}
+                            </span>
+                        </td>
                         <td>${policy.object || 'N/A'}</td>
                         <td>${policy.action || 'N/A'}</td>
                         <td>
@@ -985,6 +1141,242 @@
             // Show modal
             document.getElementById('editRoleModal').classList.add('active');
         }
+
+        // Batch Add Policy Functions
+        function getDefaultAction(apiPath) {
+            // Auto-detect default action based on API path
+            if (apiPath.includes('Create')) return 'POST';
+            if (apiPath.includes('Update')) return 'PUT';
+            if (apiPath.includes('Delete')) return 'DELETE';
+            if (apiPath.includes('List') || apiPath.includes('Get')) return 'GET';
+            if (apiPath.endsWith('/*')) return '*';
+            return '*'; // Default to ALL
+        }
+
+        function openAddPolicyModal() {
+            // Populate checkbox group with system APIs
+            const checkboxGroup = document.getElementById('objectCheckboxGroup');
+            checkboxGroup.innerHTML = SYSTEM_APIS.map((api, index) => {
+                const defaultAction = getDefaultAction(api);
+                return `
+                <div class="checkbox-item">
+                    <input type="checkbox" id="api_${index}" value="${api}">
+                    <label for="api_${index}">${api}</label>
+                    <select id="action_${index}" class="api-action-select">
+                        <option value="*" ${defaultAction === '*' ? 'selected' : ''}>ALL (*)</option>
+                        <option value="GET" ${defaultAction === 'GET' ? 'selected' : ''}>GET</option>
+                        <option value="POST" ${defaultAction === 'POST' ? 'selected' : ''}>POST</option>
+                        <option value="PUT" ${defaultAction === 'PUT' ? 'selected' : ''}>PUT</option>
+                        <option value="DELETE" ${defaultAction === 'DELETE' ? 'selected' : ''}>DELETE</option>
+                    </select>
+                </div>
+            `}).join('');
+
+            // Reset form
+            document.getElementById('addPolicySubjectInput').value = '';
+
+            // Show modal
+            document.getElementById('addPolicyModal').classList.add('active');
+        }
+
+        function closeAddPolicyModal() {
+            document.getElementById('addPolicyModal').classList.remove('active');
+        }
+
+        function toggleSelectAllObjects() {
+            const checkboxes = document.querySelectorAll('#objectCheckboxGroup input[type="checkbox"]');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+
+            checkboxes.forEach(cb => {
+                cb.checked = !allChecked;
+            });
+        }
+
+        async function saveBatchPolicies() {
+            const subject = document.getElementById('addPolicySubjectInput').value.trim();
+            const checkboxes = document.querySelectorAll('#objectCheckboxGroup input[type="checkbox"]:checked');
+
+            if (!subject) {
+                showAlert('Subject (Role) is required', 'error');
+                return;
+            }
+
+            if (checkboxes.length === 0) {
+                showAlert('Please select at least one API', 'error');
+                return;
+            }
+
+            try {
+                let successCount = 0;
+                let failCount = 0;
+
+                for (const checkbox of checkboxes) {
+                    const object = checkbox.value;
+                    const index = checkbox.id.replace('api_', '');
+                    const action = document.getElementById(`action_${index}`).value;
+
+                    try {
+                        await apiCall('/v1/permissions/policies', {
+                            method: 'POST',
+                            body: JSON.stringify({ subject, object, action })
+                        });
+                        successCount++;
+                    } catch (error) {
+                        console.error(`Failed to add policy for ${object}:`, error);
+                        failCount++;
+                    }
+                }
+
+                if (successCount > 0) {
+                    showAlert(`Successfully added ${successCount} policies${failCount > 0 ? ` (${failCount} failed)` : ''}`, 'success');
+                } else {
+                    showAlert('Failed to add policies', 'error');
+                }
+
+                closeAddPolicyModal();
+                loadPolicies();
+            } catch (error) {
+                console.error('Error adding policies:', error);
+            }
+        }
+
+        // Close add policy modal when clicking outside
+        document.addEventListener('click', function (event) {
+            const modal = document.getElementById('addPolicyModal');
+            if (event.target === modal) {
+                closeAddPolicyModal();
+            }
+        });
+
+        // Update Escape key handler to close all modals
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeEditModal();
+                closeEditRoleModal();
+                closeAddPolicyModal();
+                closeBatchEditPoliciesModal();
+            }
+        });
+
+        // Batch Edit Subject (Role) for all policies
+        let currentBatchEditPolicies = [];
+
+        async function batchEditSubject(oldSubject) {
+            try {
+                // Get all policies for this subject
+                const response = await apiCall('/v1/permissions/policies');
+                const allPolicies = response.data.policies || [];
+                const policiesToUpdate = allPolicies.filter(p => p.subject === oldSubject);
+
+                if (policiesToUpdate.length === 0) {
+                    showAlert(`No policies found for role "${oldSubject}"`, 'error');
+                    return;
+                }
+
+                // Store policies for later use
+                currentBatchEditPolicies = policiesToUpdate;
+
+                // Populate modal
+                document.getElementById('batchEditCurrentRole').textContent = oldSubject;
+                document.getElementById('batchEditNewRole').value = oldSubject;
+                document.getElementById('batchEditPolicyCount').textContent = policiesToUpdate.length;
+
+                // Populate policy list
+                const policyList = document.getElementById('batchEditPolicyList');
+                policyList.innerHTML = policiesToUpdate.map((policy, index) => `
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="batch_policy_${index}" value="${index}" checked>
+                        <label for="batch_policy_${index}">${policy.object} - ${policy.action}</label>
+                        <span style="font-size: 0.8rem; opacity: 0.7;"></span>
+                    </div>
+                `).join('');
+
+                // Show modal
+                document.getElementById('batchEditPoliciesModal').classList.add('active');
+            } catch (error) {
+                console.error('Error loading policies for batch edit:', error);
+                showAlert('Failed to load policies', 'error');
+            }
+        }
+
+        function closeBatchEditPoliciesModal() {
+            document.getElementById('batchEditPoliciesModal').classList.remove('active');
+            currentBatchEditPolicies = [];
+        }
+
+        async function saveBatchEditPolicies() {
+            const oldSubject = document.getElementById('batchEditCurrentRole').textContent;
+            const newSubject = document.getElementById('batchEditNewRole').value.trim();
+
+            if (!newSubject) {
+                showAlert('New role name is required', 'error');
+                return;
+            }
+
+            if (newSubject === oldSubject) {
+                showAlert('No changes detected', 'error');
+                return;
+            }
+
+            // Get selected policies
+            const checkboxes = document.querySelectorAll('#batchEditPolicyList input[type="checkbox"]:checked');
+
+            if (checkboxes.length === 0) {
+                showAlert('Please select at least one policy to update', 'error');
+                return;
+            }
+
+            if (!confirm(`This will update ${checkboxes.length} policies from role "${oldSubject}" to "${newSubject}".\n\nAre you sure?`)) {
+                return;
+            }
+
+            try {
+                let successCount = 0;
+                let failCount = 0;
+
+                for (const checkbox of checkboxes) {
+                    const index = parseInt(checkbox.value);
+                    const policy = currentBatchEditPolicies[index];
+
+                    try {
+                        await apiCall('/v1/permissions/policies', {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                old_subject: oldSubject,
+                                old_object: policy.object,
+                                old_action: policy.action,
+                                new_subject: newSubject,
+                                new_object: policy.object,
+                                new_action: policy.action
+                            })
+                        });
+                        successCount++;
+                    } catch (error) {
+                        console.error(`Failed to update policy for ${policy.object}:`, error);
+                        failCount++;
+                    }
+                }
+
+                if (successCount > 0) {
+                    showAlert(`Successfully updated ${successCount} policies${failCount > 0 ? ` (${failCount} failed)` : ''}`, 'success');
+                } else {
+                    showAlert('Failed to update policies', 'error');
+                }
+
+                closeBatchEditPoliciesModal();
+                loadPolicies();
+            } catch (error) {
+                console.error('Error batch editing policies:', error);
+            }
+        }
+
+        // Close batch edit modal when clicking outside
+        document.addEventListener('click', function (event) {
+            const modal = document.getElementById('batchEditPoliciesModal');
+            if (event.target === modal) {
+                closeBatchEditPoliciesModal();
+            }
+        });
     </script>
 </body>
 
