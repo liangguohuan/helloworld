@@ -640,8 +640,16 @@
                         <input type="text" id="batchEditNewRole" placeholder="Enter new role name">
                     </div>
                     <div class="modal-form-group">
-                        <label>Policies to Update (<span id="batchEditPolicyCount">0</span> policies)</label>
-                        <div class="checkbox-group" id="batchEditPolicyList" style="max-height: 250px;">
+                        <label>Existing Policies to Update (<span id="batchEditPolicyCount">0</span> policies)</label>
+                        <div class="checkbox-group" id="batchEditPolicyList" style="max-height: 200px;">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+                    <div class="modal-form-group">
+                        <label>Add New Policies (Optional)</label>
+                        <button class="select-all-btn" onclick="toggleSelectAllNewPolicies()">✓ Select All / Deselect
+                            All</button>
+                        <div class="checkbox-group" id="batchEditNewPolicyList" style="max-height: 200px;">
                             <!-- Will be populated dynamically -->
                         </div>
                     </div>
@@ -1270,7 +1278,8 @@
 
                 if (policiesToUpdate.length === 0) {
                     showAlert(`No policies found for role "${oldSubject}"`, 'error');
-                    return;
+                    // We can still allow adding new policies even if no existing ones
+                    // So, don't return here, just proceed to populate new policy list
                 }
 
                 // Store policies for later use
@@ -1281,7 +1290,7 @@
                 document.getElementById('batchEditNewRole').value = oldSubject;
                 document.getElementById('batchEditPolicyCount').textContent = policiesToUpdate.length;
 
-                // Populate policy list
+                // Populate existing policy list
                 const policyList = document.getElementById('batchEditPolicyList');
                 policyList.innerHTML = policiesToUpdate.map((policy, index) => `
                     <div class="checkbox-item">
@@ -1290,6 +1299,32 @@
                         <span style="font-size: 0.8rem; opacity: 0.7;"></span>
                     </div>
                 `).join('');
+
+                // Find APIs that this role doesn't have yet
+                const existingObjects = new Set(policiesToUpdate.map(p => p.object));
+                const availableApis = SYSTEM_APIS.filter(api => !existingObjects.has(api));
+
+                // Populate new policy list
+                const newPolicyList = document.getElementById('batchEditNewPolicyList');
+                if (availableApis.length > 0) {
+                    newPolicyList.innerHTML = availableApis.map((api, index) => {
+                        const defaultAction = getDefaultAction(api);
+                        return `
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="new_api_${index}" value="${api}">
+                            <label for="new_api_${index}">${api}</label>
+                            <select id="new_action_${index}" class="api-action-select">
+                                <option value="*" ${defaultAction === '*' ? 'selected' : ''}>ALL (*)</option>
+                                <option value="GET" ${defaultAction === 'GET' ? 'selected' : ''}>GET</option>
+                                <option value="POST" ${defaultAction === 'POST' ? 'selected' : ''}>POST</option>
+                                <option value="PUT" ${defaultAction === 'PUT' ? 'selected' : ''}>PUT</option>
+                                <option value="DELETE" ${defaultAction === 'DELETE' ? 'selected' : ''}>DELETE</option>
+                            </select>
+                        </div>
+                    `}).join('');
+                } else {
+                    newPolicyList.innerHTML = '<p style="opacity: 0.6; text-align: center; padding: 20px;">All APIs are already assigned to this role</p>';
+                }
 
                 // Show modal
                 document.getElementById('batchEditPoliciesModal').classList.add('active');
@@ -1304,6 +1339,15 @@
             currentBatchEditPolicies = [];
         }
 
+        function toggleSelectAllNewPolicies() {
+            const checkboxes = document.querySelectorAll('#batchEditNewPolicyList input[type="checkbox"]');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+
+            checkboxes.forEach(cb => {
+                cb.checked = !allChecked;
+            });
+        }
+
         async function saveBatchEditPolicies() {
             const oldSubject = document.getElementById('batchEditCurrentRole').textContent;
             const newSubject = document.getElementById('batchEditNewRole').value.trim();
@@ -1313,20 +1357,40 @@
                 return;
             }
 
-            if (newSubject === oldSubject) {
+            // Get selected existing policies to update
+            const existingCheckboxes = document.querySelectorAll('#batchEditPolicyList input[type="checkbox"]:checked');
+
+            // Get selected new policies to add
+            const newCheckboxes = document.querySelectorAll('#batchEditNewPolicyList input[type="checkbox"]:checked');
+
+            if (existingCheckboxes.length === 0 && newCheckboxes.length === 0 && newSubject === oldSubject) {
+                showAlert('No changes detected. Please select at least one policy to update/add or change the role name.', 'error');
+                return;
+            }
+
+            const hasSubjectChanged = newSubject !== oldSubject;
+            const updateCount = existingCheckboxes.length;
+            const addCount = newCheckboxes.length;
+
+            let confirmMessage = '';
+            if (hasSubjectChanged && updateCount > 0 && addCount > 0) {
+                confirmMessage = `This will:\n- Update ${updateCount} existing policies from role "${oldSubject}" to "${newSubject}"\n- Add ${addCount} new policies for role "${newSubject}"\n\nAre you sure?`;
+            } else if (hasSubjectChanged && updateCount > 0) {
+                confirmMessage = `This will update ${updateCount} policies from role "${oldSubject}" to "${newSubject}".\n\nAre you sure?`;
+            } else if (hasSubjectChanged && addCount > 0) {
+                confirmMessage = `This will change the role name from "${oldSubject}" to "${newSubject}" and add ${addCount} new policies for "${newSubject}".\n\nAre you sure?`;
+            } else if (addCount > 0) {
+                confirmMessage = `This will add ${addCount} new policies for role "${newSubject}".\n\nAre you sure?`;
+            } else if (hasSubjectChanged) {
+                confirmMessage = `This will change the role name from "${oldSubject}" to "${newSubject}" for all associated policies.\n\nAre you sure?`;
+            } else {
+                // This case should ideally be caught by the "No changes detected" check above,
+                // but as a fallback, if somehow we get here without changes, prevent action.
                 showAlert('No changes detected', 'error');
                 return;
             }
 
-            // Get selected policies
-            const checkboxes = document.querySelectorAll('#batchEditPolicyList input[type="checkbox"]:checked');
-
-            if (checkboxes.length === 0) {
-                showAlert('Please select at least one policy to update', 'error');
-                return;
-            }
-
-            if (!confirm(`This will update ${checkboxes.length} policies from role "${oldSubject}" to "${newSubject}".\n\nAre you sure?`)) {
+            if (!confirm(confirmMessage)) {
                 return;
             }
 
@@ -1334,7 +1398,8 @@
                 let successCount = 0;
                 let failCount = 0;
 
-                for (const checkbox of checkboxes) {
+                // Update existing policies (only if subject changed or if policies were explicitly selected for update)
+                for (const checkbox of existingCheckboxes) {
                     const index = parseInt(checkbox.value);
                     const policy = currentBatchEditPolicies[index];
 
@@ -1357,10 +1422,28 @@
                     }
                 }
 
+                // Add new policies
+                for (const checkbox of newCheckboxes) {
+                    const object = checkbox.value;
+                    const index = checkbox.id.replace('new_api_', '');
+                    const action = document.getElementById(`new_action_${index}`).value;
+
+                    try {
+                        await apiCall('/v1/permissions/policies', {
+                            method: 'POST',
+                            body: JSON.stringify({ subject: newSubject, object, action })
+                        });
+                        successCount++;
+                    } catch (error) {
+                        console.error(`Failed to add policy for ${object}:`, error);
+                        failCount++;
+                    }
+                }
+
                 if (successCount > 0) {
-                    showAlert(`Successfully updated ${successCount} policies${failCount > 0 ? ` (${failCount} failed)` : ''}`, 'success');
+                    showAlert(`Successfully processed ${successCount} policies${failCount > 0 ? ` (${failCount} failed)` : ''}`, 'success');
                 } else {
-                    showAlert('Failed to update policies', 'error');
+                    showAlert('Failed to process policies', 'error');
                 }
 
                 closeBatchEditPoliciesModal();
