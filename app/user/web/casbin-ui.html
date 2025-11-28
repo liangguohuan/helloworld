@@ -526,6 +526,30 @@
                 </div>
             </div>
         </div>
+
+        <!-- Edit Role Modal -->
+        <div id="editRoleModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>✏️ Edit Role</h3>
+                    <button class="modal-close" onclick="closeEditRoleModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-form-group">
+                        <label>User ID</label>
+                        <input type="text" id="editRoleUserId" disabled style="opacity: 0.6;">
+                    </div>
+                    <div class="modal-form-group">
+                        <label>Role Name</label>
+                        <input type="text" id="editRoleName" placeholder="e.g., admin, normal, editor">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="secondary" onclick="closeEditRoleModal()">Cancel</button>
+                    <button onclick="saveEditRole()">💾 Save Changes</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -628,8 +652,11 @@
                         </td>
                         <td>
                             ${roles.map(role => `
+                                <button class="secondary" onclick="editRole('${user.id}', '${role}')" style="padding: 6px 12px; font-size: 0.85rem; margin: 2px;">
+                                    ✏️ Edit
+                                </button>
                                 <button class="danger" onclick="deleteRole('${user.id}', '${role}')" style="padding: 6px 12px; font-size: 0.85rem; margin: 2px;">
-                                    Remove ${role}
+                                    🗑️ Remove
                                 </button>
                             `).join('')}
                         </td>
@@ -852,6 +879,80 @@
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
                 closeEditModal();
+                closeEditRoleModal();
+            }
+        });
+
+        // Edit Role functionality
+        let currentEditRole = null;
+
+        function editRole(userId, oldRole) {
+            currentEditRole = { userId, oldRole };
+
+            // Populate modal with current values
+            document.getElementById('editRoleUserId').value = userId;
+            document.getElementById('editRoleName').value = oldRole;
+
+            // Show modal
+            document.getElementById('editRoleModal').classList.add('active');
+        }
+
+        function closeEditRoleModal() {
+            document.getElementById('editRoleModal').classList.remove('active');
+            currentEditRole = null;
+        }
+
+        async function saveEditRole() {
+            if (!currentEditRole) return;
+
+            const newRole = document.getElementById('editRoleName').value.trim();
+
+            if (!newRole) {
+                showAlert('Role name is required', 'error');
+                return;
+            }
+
+            const { userId, oldRole } = currentEditRole;
+
+            if (newRole === oldRole) {
+                showAlert('No changes detected', 'error');
+                return;
+            }
+
+            try {
+                // Step 1: Delete old role
+                await apiCall(`/v1/permissions/roles/${userId}/${oldRole}`, {
+                    method: 'DELETE'
+                });
+
+                // Step 2: Add new role
+                await apiCall('/v1/permissions/roles', {
+                    method: 'POST',
+                    body: JSON.stringify({ user_id: userId, role: newRole })
+                });
+
+                showAlert(`Role updated from "${oldRole}" to "${newRole}"`, 'success');
+                closeEditRoleModal();
+                loadUsers();
+            } catch (error) {
+                console.error('Error updating role:', error);
+                // Try to rollback by re-adding the old role if new role failed
+                try {
+                    await apiCall('/v1/permissions/roles', {
+                        method: 'POST',
+                        body: JSON.stringify({ user_id: userId, role: oldRole })
+                    });
+                } catch (rollbackError) {
+                    console.error('Rollback failed:', rollbackError);
+                }
+            }
+        }
+
+        // Close role modal when clicking outside
+        document.addEventListener('click', function (event) {
+            const modal = document.getElementById('editRoleModal');
+            if (event.target === modal) {
+                closeEditRoleModal();
             }
         });
     </script>
