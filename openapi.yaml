@@ -24,6 +24,29 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+        put:
+            tags:
+                - Permission
+            operationId: Permission_UpdatePolicy
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdatePolicyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdatePolicyReply'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
         post:
             tags:
                 - Permission
@@ -259,5 +282,25 @@ components:
                         $ref: '#/components/schemas/GoogleProtobufAny'
                     description: A list of messages that carry the error details.  There is a common set of message types for APIs to use.
             description: 'The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).'
+        UpdatePolicyReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        UpdatePolicyRequest:
+            type: object
+            properties:
+                oldSubject:
+                    type: string
+                oldObject:
+                    type: string
+                oldAction:
+                    type: string
+                newSubject:
+                    type: string
+                newObject:
+                    type: string
+                newAction:
+                    type: string
 tags:
     - name: Permission

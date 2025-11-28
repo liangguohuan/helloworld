@@ -83,3 +83,11 @@ func (s *PermissionService) ReloadPolicy(ctx context.Context, req *pb.ReloadPoli
 	}
 	return &pb.ReloadPolicyReply{Success: true}, nil
 }
+
+func (s *PermissionService) UpdatePolicy(ctx context.Context, req *pb.UpdatePolicyRequest) (*pb.UpdatePolicyReply, error) {
+	success, err := s.uc.UpdatePolicy(req.OldSubject, req.OldObject, req.OldAction, req.NewSubject, req.NewObject, req.NewAction)
+	if err != nil {
+		return nil, errors.InternalServer("UPDATE_POLICY_FAILED", err.Error())
+	}
+	return &pb.UpdatePolicyReply{Success: success}, nil
+}

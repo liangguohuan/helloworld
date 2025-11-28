@@ -112,3 +112,19 @@ func (r *casbinRepo) GetEnforcer() *casbin.Enforcer {
 func (r *casbinRepo) ReloadPolicy() error {
 	return r.enforcer.LoadPolicy()
 }
+
+func (r *casbinRepo) UpdatePolicy(oldSub, oldObj, oldAct, newSub, newObj, newAct string) (bool, error) {
+	updated, err := r.enforcer.UpdatePolicy(
+		[]string{oldSub, oldObj, oldAct},
+		[]string{newSub, newObj, newAct},
+	)
+	if err != nil {
+		return false, err
+	}
+	if updated {
+		if err := r.enforcer.SavePolicy(); err != nil {
+			return false, err
+		}
+	}
+	return updated, nil
+}

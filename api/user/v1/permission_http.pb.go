@@ -26,6 +26,7 @@ const OperationPermissionDeleteRoleForUser = "/api.user.v1.Permission/DeleteRole
 const OperationPermissionGetPolicies = "/api.user.v1.Permission/GetPolicies"
 const OperationPermissionGetRolesForUser = "/api.user.v1.Permission/GetRolesForUser"
 const OperationPermissionReloadPolicy = "/api.user.v1.Permission/ReloadPolicy"
+const OperationPermissionUpdatePolicy = "/api.user.v1.Permission/UpdatePolicy"
 
 type PermissionHTTPServer interface {
 	AddPolicy(context.Context, *AddPolicyRequest) (*AddPolicyReply, error)
@@ -35,6 +36,7 @@ type PermissionHTTPServer interface {
 	GetPolicies(context.Context, *GetPoliciesRequest) (*GetPoliciesReply, error)
 	GetRolesForUser(context.Context, *GetRolesForUserRequest) (*GetRolesForUserReply, error)
 	ReloadPolicy(context.Context, *ReloadPolicyRequest) (*ReloadPolicyReply, error)
+	UpdatePolicy(context.Context, *UpdatePolicyRequest) (*UpdatePolicyReply, error)
 }
 
 func RegisterPermissionHTTPServer(s *http.Server, srv PermissionHTTPServer) {
@@ -46,6 +48,7 @@ func RegisterPermissionHTTPServer(s *http.Server, srv PermissionHTTPServer) {
 	r.DELETE("/v1/permissions/policies", _Permission_DeletePolicy0_HTTP_Handler(srv))
 	r.GET("/v1/permissions/policies", _Permission_GetPolicies0_HTTP_Handler(srv))
 	r.POST("/v1/permissions/reload", _Permission_ReloadPolicy0_HTTP_Handler(srv))
+	r.PUT("/v1/permissions/policies", _Permission_UpdatePolicy0_HTTP_Handler(srv))
 }
 
 func _Permission_AddRoleForUser0_HTTP_Handler(srv PermissionHTTPServer) func(ctx http.Context) error {
@@ -190,6 +193,28 @@ func _Permission_ReloadPolicy0_HTTP_Handler(srv PermissionHTTPServer) func(ctx h
 	}
 }
 
+func _Permission_UpdatePolicy0_HTTP_Handler(srv PermissionHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdatePolicyRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPermissionUpdatePolicy)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdatePolicy(ctx, req.(*UpdatePolicyRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UpdatePolicyReply)
+		return ctx.Result(200, reply)
+	}
+}
+
 type PermissionHTTPClient interface {
 	AddPolicy(ctx context.Context, req *AddPolicyRequest, opts ...http.CallOption) (rsp *AddPolicyReply, err error)
 	AddRoleForUser(ctx context.Context, req *AddRoleForUserRequest, opts ...http.CallOption) (rsp *AddRoleForUserReply, err error)
@@ -198,6 +223,7 @@ type PermissionHTTPClient interface {
 	GetPolicies(ctx context.Context, req *GetPoliciesRequest, opts ...http.CallOption) (rsp *GetPoliciesReply, err error)
 	GetRolesForUser(ctx context.Context, req *GetRolesForUserRequest, opts ...http.CallOption) (rsp *GetRolesForUserReply, err error)
 	ReloadPolicy(ctx context.Context, req *ReloadPolicyRequest, opts ...http.CallOption) (rsp *ReloadPolicyReply, err error)
+	UpdatePolicy(ctx context.Context, req *UpdatePolicyRequest, opts ...http.CallOption) (rsp *UpdatePolicyReply, err error)
 }
 
 type PermissionHTTPClientImpl struct {
@@ -293,6 +319,19 @@ func (c *PermissionHTTPClientImpl) ReloadPolicy(ctx context.Context, in *ReloadP
 	opts = append(opts, http.Operation(OperationPermissionReloadPolicy))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *PermissionHTTPClientImpl) UpdatePolicy(ctx context.Context, in *UpdatePolicyRequest, opts ...http.CallOption) (*UpdatePolicyReply, error) {
+	var out UpdatePolicyReply
+	pattern := "/v1/permissions/policies"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationPermissionUpdatePolicy))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

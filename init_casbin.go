@@ -32,12 +32,14 @@ func main() {
 	rules := [][]string{
 		// Role assignment: user 15 is admin
 		{"g", "15", "admin", "", "", "", ""},
+		// Role assignment: user 5 is admin (for testing)
+		{"g", "5", "admin", "", "", "", ""},
 		// Policy: admin can access all user APIs
-		{"p", "admin", "/api.user.v1.User/*", "access", "", "", ""},
+		{"p", "admin", "/api.user.v1.User/*", "*", "", "", ""},
 		// Policy: admin can access all company APIs
-		{"p", "admin", "/api.user.v1.Company/*", "access", "", "", ""},
+		{"p", "admin", "/api.user.v1.Company/*", "*", "", "", ""},
 		// Policy: admin can access all permission APIs
-		{"p", "admin", "/api.user.v1.Permission/*", "access", "", "", ""},
+		{"p", "admin", "/api.user.v1.Permission/*", "*", "", "", ""},
 	}
 
 	// Insert rules

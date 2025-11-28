@@ -44,11 +44,30 @@ service Permission {
 			post: "/v1/permissions/reload"
 		};
 	}
+	rpc UpdatePolicy (UpdatePolicyRequest) returns (UpdatePolicyReply) {
+		option (google.api.http) = {
+			put: "/v1/permissions/policies"
+			body: "*"
+		};
+	}
 }
 
 message ReloadPolicyRequest {}
 
 message ReloadPolicyReply {
+	bool success = 1;
+}
+
+message UpdatePolicyRequest {
+	string old_subject = 1;
+	string old_object = 2;
+	string old_action = 3;
+	string new_subject = 4;
+	string new_object = 5;
+	string new_action = 6;
+}
+
+message UpdatePolicyReply {
 	bool success = 1;
 }
 

@@ -26,6 +26,7 @@ const (
 	Permission_DeletePolicy_FullMethodName      = "/api.user.v1.Permission/DeletePolicy"
 	Permission_GetPolicies_FullMethodName       = "/api.user.v1.Permission/GetPolicies"
 	Permission_ReloadPolicy_FullMethodName      = "/api.user.v1.Permission/ReloadPolicy"
+	Permission_UpdatePolicy_FullMethodName      = "/api.user.v1.Permission/UpdatePolicy"
 )
 
 // PermissionClient is the client API for Permission service.
@@ -39,6 +40,7 @@ type PermissionClient interface {
 	DeletePolicy(ctx context.Context, in *DeletePolicyRequest, opts ...grpc.CallOption) (*DeletePolicyReply, error)
 	GetPolicies(ctx context.Context, in *GetPoliciesRequest, opts ...grpc.CallOption) (*GetPoliciesReply, error)
 	ReloadPolicy(ctx context.Context, in *ReloadPolicyRequest, opts ...grpc.CallOption) (*ReloadPolicyReply, error)
+	UpdatePolicy(ctx context.Context, in *UpdatePolicyRequest, opts ...grpc.CallOption) (*UpdatePolicyReply, error)
 }
 
 type permissionClient struct {
@@ -119,6 +121,16 @@ func (c *permissionClient) ReloadPolicy(ctx context.Context, in *ReloadPolicyReq
 	return out, nil
 }
 
+func (c *permissionClient) UpdatePolicy(ctx context.Context, in *UpdatePolicyRequest, opts ...grpc.CallOption) (*UpdatePolicyReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdatePolicyReply)
+	err := c.cc.Invoke(ctx, Permission_UpdatePolicy_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PermissionServer is the server API for Permission service.
 // All implementations must embed UnimplementedPermissionServer
 // for forward compatibility.
@@ -130,6 +142,7 @@ type PermissionServer interface {
 	DeletePolicy(context.Context, *DeletePolicyRequest) (*DeletePolicyReply, error)
 	GetPolicies(context.Context, *GetPoliciesRequest) (*GetPoliciesReply, error)
 	ReloadPolicy(context.Context, *ReloadPolicyRequest) (*ReloadPolicyReply, error)
+	UpdatePolicy(context.Context, *UpdatePolicyRequest) (*UpdatePolicyReply, error)
 	mustEmbedUnimplementedPermissionServer()
 }
 
@@ -160,6 +173,9 @@ func (UnimplementedPermissionServer) GetPolicies(context.Context, *GetPoliciesRe
 }
 func (UnimplementedPermissionServer) ReloadPolicy(context.Context, *ReloadPolicyRequest) (*ReloadPolicyReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReloadPolicy not implemented")
+}
+func (UnimplementedPermissionServer) UpdatePolicy(context.Context, *UpdatePolicyRequest) (*UpdatePolicyReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdatePolicy not implemented")
 }
 func (UnimplementedPermissionServer) mustEmbedUnimplementedPermissionServer() {}
 func (UnimplementedPermissionServer) testEmbeddedByValue()                    {}
@@ -308,6 +324,24 @@ func _Permission_ReloadPolicy_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Permission_UpdatePolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PermissionServer).UpdatePolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Permission_UpdatePolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PermissionServer).UpdatePolicy(ctx, req.(*UpdatePolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Permission_ServiceDesc is the grpc.ServiceDesc for Permission service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -342,6 +376,10 @@ var Permission_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReloadPolicy",
 			Handler:    _Permission_ReloadPolicy_Handler,
+		},
+		{
+			MethodName: "UpdatePolicy",
+			Handler:    _Permission_UpdatePolicy_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

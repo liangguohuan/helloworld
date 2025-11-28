@@ -16,6 +16,7 @@ type CasbinRepo interface {
 	GetPolicy() ([][]string, error)
 	GetEnforcer() *casbin.Enforcer
 	ReloadPolicy() error
+	UpdatePolicy(oldSub, oldObj, oldAct, newSub, newObj, newAct string) (bool, error)
 }
 
 // CasbinUsecase manages Casbin operations
@@ -62,4 +63,8 @@ func (uc *CasbinUsecase) GetPolicy() ([][]string, error) {
 
 func (uc *CasbinUsecase) ReloadPolicy() error {
 	return uc.repo.ReloadPolicy()
+}
+
+func (uc *CasbinUsecase) UpdatePolicy(oldSub, oldObj, oldAct, newSub, newObj, newAct string) (bool, error) {
+	return uc.repo.UpdatePolicy(oldSub, oldObj, oldAct, newSub, newObj, newAct)
 }

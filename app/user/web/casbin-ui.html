@@ -531,6 +531,9 @@
                         <td>${policy.object || 'N/A'}</td>
                         <td>${policy.action || 'N/A'}</td>
                         <td>
+                            <button class="secondary" onclick="editPolicy('${policy.subject}', '${policy.object}', '${policy.action}')" style="padding: 6px 12px; font-size: 0.85rem; margin-right: 5px;">
+                                ✏️ Edit
+                            </button>
                             <button class="danger" onclick="deletePolicy('${policy.subject}', '${policy.object}', '${policy.action}')" style="padding: 6px 12px; font-size: 0.85rem;">
                                 🗑️ Delete
                             </button>
@@ -637,6 +640,40 @@
                 loadPolicies();
             } catch (error) {
                 console.error('Error reloading policy:', error);
+            }
+        }
+
+        async function editPolicy(oldSub, oldObj, oldAct) {
+            const newSub = prompt("Enter new Subject:", oldSub);
+            if (newSub === null) return;
+
+            const newObj = prompt("Enter new Object:", oldObj);
+            if (newObj === null) return;
+
+            const newAct = prompt("Enter new Action:", oldAct);
+            if (newAct === null) return;
+
+            if (newSub === oldSub && newObj === oldObj && newAct === oldAct) {
+                return; // No changes
+            }
+
+            try {
+                await apiCall('/v1/permissions/policies', {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        old_subject: oldSub,
+                        old_object: oldObj,
+                        old_action: oldAct,
+                        new_subject: newSub,
+                        new_object: newObj,
+                        new_action: newAct
+                    })
+                });
+
+                showAlert(`Policy updated successfully`, 'success');
+                loadPolicies();
+            } catch (error) {
+                console.error('Error updating policy:', error);
             }
         }
     </script>
