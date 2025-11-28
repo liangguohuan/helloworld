@@ -661,6 +661,23 @@
             </div>
         </div>
 
+        <!-- Custom Confirmation Modal -->
+        <div id="confirmationModal" class="modal" style="z-index: 2000;">
+            <div class="modal-content" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h3>⚠️ Confirm Changes</h3>
+                    <button class="modal-close" onclick="closeConfirmationModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div id="confirmationMessage" style="white-space: pre-wrap; line-height: 1.6;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="secondary" onclick="closeConfirmationModal()">Cancel</button>
+                    <button id="confirmActionBtn" class="primary">Confirm</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Edit Role Modal -->
         <div id="editRoleModal" class="modal">
             <div class="modal-content">
@@ -1369,6 +1386,33 @@
             });
         }
 
+        let confirmActionCallback = null;
+
+        function showConfirmationModal(message, callback) {
+            const modal = document.getElementById('confirmationModal');
+            const messageEl = document.getElementById('confirmationMessage');
+            const confirmBtn = document.getElementById('confirmActionBtn');
+
+            messageEl.textContent = message;
+            confirmActionCallback = callback;
+
+            // Remove existing event listeners to prevent multiple firings
+            const newConfirmBtn = confirmBtn.cloneNode(true);
+            confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+
+            newConfirmBtn.addEventListener('click', () => {
+                if (confirmActionCallback) confirmActionCallback();
+                closeConfirmationModal();
+            });
+
+            modal.classList.add('active');
+        }
+
+        function closeConfirmationModal() {
+            document.getElementById('confirmationModal').classList.remove('active');
+            confirmActionCallback = null;
+        }
+
         async function saveBatchEditPolicies() {
             const oldSubject = document.getElementById('batchEditCurrentRole').textContent;
             const newSubject = document.getElementById('batchEditNewRole').value.trim();
@@ -1432,118 +1476,116 @@
                 return; // Keep modal open
             }
 
-            const confirmMessage = 'This will:\n\n' + confirmParts.join('\n') + '\n\nAre you sure?';
+            const confirmMessage = confirmParts.join('\n');
 
-            if (!confirm(confirmMessage)) {
-                return; // Keep modal open if user cancels
-            }
+            showConfirmationModal(confirmMessage, async () => {
+                try {
+                    let successCount = 0;
+                    let failCount = 0;
+                    const errors = [];
 
-            try {
-                let successCount = 0;
-                let failCount = 0;
-                const errors = [];
-
-                // Step 1: Determine which policies to update and which to delete
-                const selectedIndices = new Set();
-                for (const checkbox of existingCheckboxes) {
-                    selectedIndices.add(parseInt(checkbox.value));
-                }
-
-                const policiesToUpdate = [];
-                const policiesToDelete = [];
-
-                currentBatchEditPolicies.forEach((policy, index) => {
-                    if (selectedIndices.has(index)) {
-                        policiesToUpdate.push(policy);
-                    } else {
-                        policiesToDelete.push(policy);
+                    // Step 1: Determine which policies to update and which to delete
+                    const selectedIndices = new Set();
+                    for (const checkbox of existingCheckboxes) {
+                        selectedIndices.add(parseInt(checkbox.value));
                     }
-                });
 
-                // Step 2: Delete unselected policies
-                for (const policy of policiesToDelete) {
-                    try {
-                        // Use Query Parameters as required by the generated code (BindQuery)
-                        const params = new URLSearchParams({
-                            subject: policy.subject,
-                            object: policy.object,
-                            action: policy.action
-                        });
-                        await apiCall(`/v1/permissions/policies?${params.toString()}`, {
-                            method: 'DELETE'
-                        });
-                        successCount++;
-                    } catch (error) {
-                        console.error(`Failed to delete policy for ${policy.object}:`, error);
-                        errors.push(`Delete ${policy.object}: ${error.message}`);
-                        failCount++;
-                    }
-                }
+                    const policiesToUpdate = [];
+                    const policiesToDelete = [];
 
-                // Step 3: Update selected existing policies (if role name changed)
-                if (hasSubjectChanged) {
-                    for (const policy of policiesToUpdate) {
+                    currentBatchEditPolicies.forEach((policy, index) => {
+                        if (selectedIndices.has(index)) {
+                            policiesToUpdate.push(policy);
+                        } else {
+                            policiesToDelete.push(policy);
+                        }
+                    });
+
+                    // Step 2: Delete unselected policies
+                    for (const policy of policiesToDelete) {
                         try {
-                            await apiCall('/v1/permissions/policies', {
-                                method: 'PUT',
-                                body: JSON.stringify({
-                                    old_subject: oldSubject,
-                                    old_object: policy.object,
-                                    old_action: policy.action,
-                                    new_subject: newSubject,
-                                    new_object: policy.object,
-                                    new_action: policy.action
-                                })
+                            // Use Query Parameters as required by the generated code (BindQuery)
+                            const params = new URLSearchParams({
+                                subject: policy.subject,
+                                object: policy.object,
+                                action: policy.action
+                            });
+                            await apiCall(`/v1/permissions/policies?${params.toString()}`, {
+                                method: 'DELETE'
                             });
                             successCount++;
                         } catch (error) {
-                            console.error(`Failed to update policy for ${policy.object}:`, error);
-                            errors.push(`Update ${policy.object}: ${error.message}`);
+                            console.error(`Failed to delete policy for ${policy.object}:`, error);
+                            errors.push(`Delete ${policy.object}: ${error.message}`);
                             failCount++;
                         }
                     }
-                }
 
-                // Step 4: Add new policies
-                for (const checkbox of newCheckboxes) {
-                    const object = checkbox.value;
-                    const index = checkbox.id.replace('new_api_', '');
-                    const action = document.getElementById(`new_action_${index}`).value;
-
-                    try {
-                        await apiCall('/v1/permissions/policies', {
-                            method: 'POST',
-                            body: JSON.stringify({ subject: newSubject, object, action })
-                        });
-                        successCount++;
-                    } catch (error) {
-                        console.error(`Failed to add policy for ${object}:`, error);
-                        errors.push(`Add ${object}: ${error.message}`);
-                        failCount++;
+                    // Step 3: Update selected existing policies (if role name changed)
+                    if (hasSubjectChanged) {
+                        for (const policy of policiesToUpdate) {
+                            try {
+                                await apiCall('/v1/permissions/policies', {
+                                    method: 'PUT',
+                                    body: JSON.stringify({
+                                        old_subject: oldSubject,
+                                        old_object: policy.object,
+                                        old_action: policy.action,
+                                        new_subject: newSubject,
+                                        new_object: policy.object,
+                                        new_action: policy.action
+                                    })
+                                });
+                                successCount++;
+                            } catch (error) {
+                                console.error(`Failed to update policy for ${policy.object}:`, error);
+                                errors.push(`Update ${policy.object}: ${error.message}`);
+                                failCount++;
+                            }
+                        }
                     }
-                }
 
-                if (successCount > 0) {
-                    showAlert(`✓ Successfully processed ${successCount} operations${failCount > 0 ? ` (${failCount} failed)` : ''}`, 'success');
-                    if (failCount === 0) {
-                        closeBatchEditPoliciesModal();
-                        loadPolicies();
+                    // Step 4: Add new policies
+                    for (const checkbox of newCheckboxes) {
+                        const object = checkbox.value;
+                        const index = checkbox.id.replace('new_api_', '');
+                        const action = document.getElementById(`new_action_${index}`).value;
+
+                        try {
+                            await apiCall('/v1/permissions/policies', {
+                                method: 'POST',
+                                body: JSON.stringify({ subject: newSubject, object, action })
+                            });
+                            successCount++;
+                        } catch (error) {
+                            console.error(`Failed to add policy for ${object}:`, error);
+                            errors.push(`Add ${object}: ${error.message}`);
+                            failCount++;
+                        }
+                    }
+
+                    if (successCount > 0) {
+                        showAlert(`✓ Successfully processed ${successCount} operations${failCount > 0 ? ` (${failCount} failed)` : ''}`, 'success');
+                        if (failCount === 0) {
+                            closeBatchEditPoliciesModal();
+                            loadPolicies();
+                        } else {
+                            // Show first few errors
+                            const errorMsg = errors.slice(0, 3).map(e => `- ${e}`).join('\n');
+                            showAlert(`Some operations failed:\n${errorMsg}`, 'error');
+                            loadPolicies();
+                            // Keep modal open so user can retry failed items
+                        }
                     } else {
-                        // Show first few errors
-                        const errorMsg = errors.slice(0, 3).map(e => `- ${e}`).join('\n');
-                        showAlert(`Some operations failed:\n${errorMsg}`, 'error');
-                        loadPolicies();
-                        // Keep modal open so user can retry failed items
+                        showAlert('Failed to process all operations. Please check console for details.', 'error');
+                        // Keep modal open on complete failure
                     }
-                } else {
-                    showAlert('Failed to process all operations. Please check console for details.', 'error');
-                    // Keep modal open on complete failure
+                } catch (error) {
+                    console.error('Error batch editing policies:', error);
+                    showAlert(`Error: ${error.message}`, 'error');
+                    // Keep modal open on error
                 }
-            } catch (error) {
-                console.error('Error batch editing policies:', error);
-                showAlert(`Error: ${error.message}`, 'error');
-                // Keep modal open on error
-            }
+            });
         }
 
         // Close batch edit modal when clicking outside
