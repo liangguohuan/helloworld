@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.5.1
 // - protoc             v5.29.3
-// source: api/user/v1/permission.proto
+// source: user/v1/permission.proto
 
 package v1
 
@@ -383,5 +383,5 @@ var Permission_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "api/user/v1/permission.proto",
+	Metadata: "user/v1/permission.proto",
 }

@@ -506,18 +506,35 @@
                     <button onclick="loadUsers()">🔄 Refresh</button>
 
                     <div id="usersLoading" class="loading hidden">Loading users...</div>
-                    <table id="usersTable" class="hidden">
-                        <thead>
-                            <tr>
-                                <th>User ID</th>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Roles</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="usersTableBody"></tbody>
-                    </table>
+                    <div class="table-container">
+                        <table id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Roles</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- User Pagination Controls -->
+                    <div class="pagination-controls"
+                        style="margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 15px;">
+                        <button id="prevUserPageBtn" onclick="changeUserPage(-1)" disabled>Previous</button>
+                        <span id="userPageInfo">Page 1</span>
+                        <button id="nextUserPageBtn" onclick="changeUserPage(1)" disabled>Next</button>
+                        <select id="userPageSizeSelect" onchange="changeUserPageSize()"
+                            style="padding: 8px; border-radius: 4px;">
+                            <option value="10" selected>10 / page</option>
+                            <option value="20">20 / page</option>
+                            <option value="50">50 / page</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="card">
@@ -539,17 +556,35 @@
                         DB</button>
 
                     <div id="policiesLoading" class="loading hidden">Loading policies...</div>
-                    <table id="policiesTable" class="hidden">
-                        <thead>
-                            <tr>
-                                <th>Subject (Role)</th>
-                                <th>Object (Resource)</th>
-                                <th>Action</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="policiesTableBody"></tbody>
-                    </table>
+                    <div class="table-container">
+                        <table id="policiesTable">
+                            <thead>
+                                <tr>
+                                    <th>Subject (Role)</th>
+                                    <th>Object (Resource)</th>
+                                    <th>Action (Method)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="policiesTableBody">
+                                <!-- Policies will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Pagination Controls -->
+                    <div class="pagination-controls"
+                        style="margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 15px;">
+                        <button id="prevPageBtn" onclick="changePolicyPage(-1)" disabled>Previous</button>
+                        <span id="pageInfo">Page 1</span>
+                        <button id="nextPageBtn" onclick="changePolicyPage(1)" disabled>Next</button>
+                        <select id="pageSizeSelect" onchange="changePolicyPageSize()"
+                            style="padding: 8px; border-radius: 4px;">
+                            <option value="10">10 / page</option>
+                            <option value="20" selected>20 / page</option>
+                            <option value="50">50 / page</option>
+                            <option value="100">100 / page</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="card">
@@ -730,8 +765,19 @@
             '/api.user.v1.Permission/ReloadPolicy',
         ];
 
-        let apiUrl = 'http://localhost:8000';
-        let token = '';
+        // Configuration
+        const config = {
+            // If served from the same origin as API, use empty string or relative path
+            // If served separately (e.g. VS Code Live Server), use full API URL
+            apiBaseUrl: window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+                ? 'http://localhost:8000'
+                : window.location.origin
+        };
+
+        let apiUrl = config.apiBaseUrl; // Changed to let to allow re-assignment in setToken
+        let token = localStorage.getItem('jwt_token'); // Initialize token from localStorage
+        let currentUser = null;
+        let currentBatchEditPolicies = [];
 
         function setToken() {
             const urlInput = document.getElementById('apiUrl').value.trim();
@@ -801,6 +847,11 @@
             }
         }
 
+        // User Pagination State
+        let currentUserPage = 1;
+        let currentUserPageSize = 10;
+        let totalUsers = 0;
+
         async function loadUsers() {
             const loading = document.getElementById('usersLoading');
             const table = document.getElementById('usersTable');
@@ -808,51 +859,82 @@
 
             loading.classList.remove('hidden');
             table.classList.add('hidden');
+            tbody.innerHTML = '';
 
             try {
-                const response = await apiCall('/v1/users');
-                const users = response.data.results || response.data || [];
+                const response = await apiCall(`/v1/users?page=${currentUserPage}&page_size=${currentUserPageSize}`);
+                const users = response.data.results || [];
+                totalUsers = response.data.total || 0;
 
-                tbody.innerHTML = '';
+                // Update pagination controls
+                const maxPage = Math.ceil(totalUsers / currentUserPageSize) || 1;
+                document.getElementById('userPageInfo').textContent = `Page ${currentUserPage} of ${maxPage}`;
+                document.getElementById('prevUserPageBtn').disabled = currentUserPage <= 1;
+                document.getElementById('nextUserPageBtn').disabled = currentUserPage >= maxPage;
 
-                for (const user of users) {
-                    const rolesResponse = await apiCall(`/v1/permissions/roles/${user.id}`);
-                    const roles = rolesResponse.data.roles || [];
+                if (users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No users found</td></tr>';
+                } else {
+                    for (const user of users) {
+                        const rolesResponse = await apiCall(`/v1/permissions/roles/${user.id}`);
+                        const roles = rolesResponse.data.roles || [];
 
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${user.id}</td>
-                        <td>${user.name || 'N/A'}</td>
-                        <td>${user.email || 'N/A'}</td>
-                        <td>
-                            ${roles.map(role => `<span class="badge">${role}</span>`).join('') || '<span style="opacity: 0.5;">No roles</span>'}
-                        </td>
-                        <td>
-                            ${roles.length > 0 ? roles.map(role => `
-                                <button class="secondary" onclick="editRole('${user.id}', '${role}')" style="padding: 6px 12px; font-size: 0.85rem; margin: 2px;">
-                                    ✏️ Edit
-                                </button>
-                                <button class="danger" onclick="deleteRole('${user.id}', '${role}')" style="padding: 6px 12px; font-size: 0.85rem; margin: 2px;">
-                                    🗑️ Remove
-                                </button>
-                            `).join('') : `
-                                <button onclick="addRoleToUser('${user.id}')" style="padding: 6px 12px; font-size: 0.85rem; margin: 2px;">
-                                    ➕ Add Role
-                                </button>
-                            `}
-                        </td>
-                    `;
-                    tbody.appendChild(row);
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${user.id}</td>
+                            <td>${user.name || 'N/A'}</td>
+                            <td>${user.email || 'N/A'}</td>
+                            <td>
+                                ${roles.map(role => `<span class="badge">${role}</span>`).join('') || '<span style="opacity: 0.5;">No roles</span>'}
+                            </td>
+                            <td>
+                                ${roles.length > 0 ? roles.map(role => `
+                                    <button class="secondary" onclick="editRole('${user.id}', '${role}')" style="padding: 6px 12px; font-size: 0.85rem; margin: 2px;">
+                                        ✏️ Edit
+                                    </button>
+                                    <button class="danger" onclick="deleteRole(this, '${user.id}', '${role}')" style="padding: 6px 12px; font-size: 0.85rem; margin: 2px;">
+                                        🗑️ Remove
+                                    </button>
+                                `).join('') : `
+                                    <button onclick="addRoleToUser('${user.id}')" style="padding: 6px 12px; font-size: 0.85rem; margin: 2px;">
+                                        ➕ Add Role
+                                    </button>
+                                `}
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    }
                 }
-
                 table.classList.remove('hidden');
-                showAlert(`Loaded ${users.length} users`, 'success');
             } catch (error) {
                 console.error('Error loading users:', error);
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #ff6b6b;">Error loading users: ${error.message}</td></tr>`;
+                table.classList.remove('hidden');
             } finally {
                 loading.classList.add('hidden');
             }
         }
+
+        function changeUserPage(delta) {
+            const maxPage = Math.ceil(totalUsers / currentUserPageSize) || 1;
+            const newPage = currentUserPage + delta;
+            if (newPage >= 1 && newPage <= maxPage) {
+                currentUserPage = newPage;
+                loadUsers();
+            }
+        }
+
+        function changeUserPageSize() {
+            const select = document.getElementById('userPageSizeSelect');
+            currentUserPageSize = parseInt(select.value);
+            currentUserPage = 1; // Reset to first page
+            loadUsers();
+        }
+
+        // Pagination State
+        let currentPolicyPage = 1;
+        let currentPolicyPageSize = 20;
+        let totalPolicies = 0;
 
         async function loadPolicies() {
             const loading = document.getElementById('policiesLoading');
@@ -861,44 +943,64 @@
 
             loading.classList.remove('hidden');
             table.classList.add('hidden');
+            tbody.innerHTML = '';
 
             try {
-                const response = await apiCall('/v1/permissions/policies');
+                const response = await apiCall(`/v1/permissions/policies?page=${currentPolicyPage}&page_size=${currentPolicyPageSize}`);
                 const policies = response.data.policies || [];
+                totalPolicies = response.data.total || 0;
 
-                tbody.innerHTML = '';
+                // Update pagination controls
+                const maxPage = Math.ceil(totalPolicies / currentPolicyPageSize) || 1;
+                document.getElementById('pageInfo').textContent = `Page ${currentPolicyPage} of ${maxPage}`;
+                document.getElementById('prevPageBtn').disabled = currentPolicyPage <= 1;
+                document.getElementById('nextPageBtn').disabled = currentPolicyPage >= maxPage;
 
-                policies.forEach(policy => {
-                    if (!policy.subject && !policy.object && !policy.action) return;
-
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>
-                            <span class="badge" onclick="batchEditSubject('${policy.subject}')" style="cursor: pointer;" title="Click to batch edit all policies for this role">
-                                ${policy.subject || 'N/A'}
-                            </span>
-                        </td>
-                        <td>${policy.object || 'N/A'}</td>
-                        <td>${policy.action || 'N/A'}</td>
-                        <td>
-                            <button class="secondary" onclick="editPolicy('${policy.subject}', '${policy.object}', '${policy.action}')" style="padding: 6px 12px; font-size: 0.85rem; margin-right: 5px;">
-                                ✏️ Edit
-                            </button>
-                            <button class="danger" onclick="deletePolicy('${policy.subject}', '${policy.object}', '${policy.action}')" style="padding: 6px 12px; font-size: 0.85rem;">
-                                🗑️ Delete
-                            </button>
-                        </td>
-                    `;
-                    tbody.appendChild(row);
-                });
-
+                if (policies.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px;">No policies found</td></tr>';
+                } else {
+                    policies.forEach(policy => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><span class="role-badge">${policy.subject}</span></td>
+                            <td>${policy.object}</td>
+                            <td><span class="action-badge action-${policy.action}">${policy.action}</span></td>
+                            <td>
+                                <button class="secondary" onclick="editPolicy('${policy.subject}', '${policy.object}', '${policy.action}')" style="padding: 6px 12px; font-size: 0.85rem; margin-right: 5px;">
+                                    ✏️ Edit
+                                </button>
+                                <button class="danger" onclick="deletePolicy(this, '${policy.subject}', '${policy.object}', '${policy.action}')" style="padding: 6px 12px; font-size: 0.85rem;">
+                                    🗑️ Delete
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
                 table.classList.remove('hidden');
-                showAlert(`Loaded ${policies.length} policies`, 'success');
             } catch (error) {
                 console.error('Error loading policies:', error);
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #ff6b6b;">Error loading policies: ${error.message}</td></tr>`;
+                table.classList.remove('hidden');
             } finally {
                 loading.classList.add('hidden');
             }
+        }
+
+        function changePolicyPage(delta) {
+            const maxPage = Math.ceil(totalPolicies / currentPolicyPageSize) || 1;
+            const newPage = currentPolicyPage + delta;
+            if (newPage >= 1 && newPage <= maxPage) {
+                currentPolicyPage = newPage;
+                loadPolicies();
+            }
+        }
+
+        function changePolicyPageSize() {
+            const select = document.getElementById('pageSizeSelect');
+            currentPolicyPageSize = parseInt(select.value);
+            currentPolicyPage = 1; // Reset to first page
+            loadPolicies();
         }
 
         async function addRoleForUser() {
@@ -925,8 +1027,28 @@
             }
         }
 
-        async function deleteRole(userId, role) {
+        async function deleteRole(arg1, arg2, arg3) {
+            let btn, userId, role;
+
+            // Handle optional button argument
+            if (typeof arg1 === 'object' && arg1.tagName) {
+                btn = arg1;
+                userId = arg2;
+                role = arg3;
+            } else {
+                userId = arg1;
+                role = arg2;
+            }
+
             if (!confirm(`Remove role "${role}" from user ${userId}?`)) return;
+
+            // Set loading state
+            let originalText = '';
+            if (btn) {
+                originalText = btn.textContent;
+                btn.textContent = 'Removing...';
+                btn.disabled = true;
+            }
 
             try {
                 const params = new URLSearchParams({ user_id: userId, role });
@@ -938,6 +1060,11 @@
                 loadUsers();
             } catch (error) {
                 console.error('Error deleting role:', error);
+                // Reset button state on error
+                if (btn) {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }
             }
         }
 
@@ -967,8 +1094,30 @@
             }
         }
 
-        async function deletePolicy(subject, object, action) {
+        async function deletePolicy(arg1, arg2, arg3, arg4) {
+            let btn, subject, object, action;
+
+            // Handle optional button argument for backward compatibility
+            if (typeof arg1 === 'object' && arg1.tagName) {
+                btn = arg1;
+                subject = arg2;
+                object = arg3;
+                action = arg4;
+            } else {
+                subject = arg1;
+                object = arg2;
+                action = arg3;
+            }
+
             if (!confirm(`Delete policy: ${subject} -> ${object} (${action})?`)) return;
+
+            // Set loading state
+            let originalText = '';
+            if (btn) {
+                originalText = btn.textContent;
+                btn.textContent = 'Deleting...';
+                btn.disabled = true;
+            }
 
             try {
                 const params = new URLSearchParams({ subject, object, action });
@@ -980,6 +1129,11 @@
                 loadPolicies();
             } catch (error) {
                 console.error('Error deleting policy:', error);
+                // Reset button state on error
+                if (btn) {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }
             }
         }
 
@@ -1305,7 +1459,6 @@
         });
 
         // Batch Edit Subject (Role) for all policies
-        let currentBatchEditPolicies = [];
 
         async function batchEditSubject(oldSubject) {
             try {

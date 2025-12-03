@@ -118,6 +118,8 @@ message DeletePolicyReply {
 }
 
 message GetPoliciesRequest {
+	int32 page = 1;
+	int32 page_size = 2;
 }
 
 message PolicyRule {
@@ -128,4 +130,5 @@ message PolicyRule {
 
 message GetPoliciesReply {
 	repeated PolicyRule policies = 1;
+	int32 total = 2;
 }

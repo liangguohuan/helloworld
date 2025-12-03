@@ -57,8 +57,35 @@ func (uc *CasbinUsecase) DeletePolicy(sub, obj, act string) (bool, error) {
 	return uc.repo.DeletePolicy(sub, obj, act)
 }
 
-func (uc *CasbinUsecase) GetPolicy() ([][]string, error) {
-	return uc.repo.GetPolicy()
+func (uc *CasbinUsecase) GetPolicy(page, pageSize int32) ([][]string, int32, error) {
+	policies, err := uc.repo.GetPolicy()
+	if err != nil {
+		return nil, 0, err
+	}
+
+	total := int32(len(policies))
+
+	// If page size is 0 or negative, return all
+	if pageSize <= 0 {
+		return policies, total, nil
+	}
+
+	// Calculate start and end indices
+	start := (page - 1) * pageSize
+	if start < 0 {
+		start = 0
+	}
+
+	if start >= total {
+		return [][]string{}, total, nil
+	}
+
+	end := start + pageSize
+	if end > total {
+		end = total
+	}
+
+	return policies[start:end], total, nil
 }
 
 func (uc *CasbinUsecase) ReloadPolicy() error {

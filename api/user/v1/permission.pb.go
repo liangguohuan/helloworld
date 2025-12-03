@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.6
 // 	protoc        v5.29.3
-// source: api/user/v1/permission.proto
+// source: user/v1/permission.proto
 
 package v1
 
@@ -30,7 +30,7 @@ type ReloadPolicyRequest struct {
 
 func (x *ReloadPolicyRequest) Reset() {
 	*x = ReloadPolicyRequest{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[0]
+	mi := &file_user_v1_permission_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -42,7 +42,7 @@ func (x *ReloadPolicyRequest) String() string {
 func (*ReloadPolicyRequest) ProtoMessage() {}
 
 func (x *ReloadPolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[0]
+	mi := &file_user_v1_permission_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -55,7 +55,7 @@ func (x *ReloadPolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReloadPolicyRequest.ProtoReflect.Descriptor instead.
 func (*ReloadPolicyRequest) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{0}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{0}
 }
 
 type ReloadPolicyReply struct {
@@ -67,7 +67,7 @@ type ReloadPolicyReply struct {
 
 func (x *ReloadPolicyReply) Reset() {
 	*x = ReloadPolicyReply{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[1]
+	mi := &file_user_v1_permission_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79,7 +79,7 @@ func (x *ReloadPolicyReply) String() string {
 func (*ReloadPolicyReply) ProtoMessage() {}
 
 func (x *ReloadPolicyReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[1]
+	mi := &file_user_v1_permission_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -92,7 +92,7 @@ func (x *ReloadPolicyReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReloadPolicyReply.ProtoReflect.Descriptor instead.
 func (*ReloadPolicyReply) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{1}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *ReloadPolicyReply) GetSuccess() bool {
@@ -116,7 +116,7 @@ type UpdatePolicyRequest struct {
 
 func (x *UpdatePolicyRequest) Reset() {
 	*x = UpdatePolicyRequest{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[2]
+	mi := &file_user_v1_permission_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -128,7 +128,7 @@ func (x *UpdatePolicyRequest) String() string {
 func (*UpdatePolicyRequest) ProtoMessage() {}
 
 func (x *UpdatePolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[2]
+	mi := &file_user_v1_permission_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -141,7 +141,7 @@ func (x *UpdatePolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePolicyRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePolicyRequest) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{2}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *UpdatePolicyRequest) GetOldSubject() string {
@@ -195,7 +195,7 @@ type UpdatePolicyReply struct {
 
 func (x *UpdatePolicyReply) Reset() {
 	*x = UpdatePolicyReply{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[3]
+	mi := &file_user_v1_permission_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -207,7 +207,7 @@ func (x *UpdatePolicyReply) String() string {
 func (*UpdatePolicyReply) ProtoMessage() {}
 
 func (x *UpdatePolicyReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[3]
+	mi := &file_user_v1_permission_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -220,7 +220,7 @@ func (x *UpdatePolicyReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePolicyReply.ProtoReflect.Descriptor instead.
 func (*UpdatePolicyReply) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{3}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *UpdatePolicyReply) GetSuccess() bool {
@@ -240,7 +240,7 @@ type AddRoleForUserRequest struct {
 
 func (x *AddRoleForUserRequest) Reset() {
 	*x = AddRoleForUserRequest{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[4]
+	mi := &file_user_v1_permission_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -252,7 +252,7 @@ func (x *AddRoleForUserRequest) String() string {
 func (*AddRoleForUserRequest) ProtoMessage() {}
 
 func (x *AddRoleForUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[4]
+	mi := &file_user_v1_permission_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -265,7 +265,7 @@ func (x *AddRoleForUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddRoleForUserRequest.ProtoReflect.Descriptor instead.
 func (*AddRoleForUserRequest) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{4}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *AddRoleForUserRequest) GetUserId() string {
@@ -291,7 +291,7 @@ type AddRoleForUserReply struct {
 
 func (x *AddRoleForUserReply) Reset() {
 	*x = AddRoleForUserReply{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[5]
+	mi := &file_user_v1_permission_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -303,7 +303,7 @@ func (x *AddRoleForUserReply) String() string {
 func (*AddRoleForUserReply) ProtoMessage() {}
 
 func (x *AddRoleForUserReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[5]
+	mi := &file_user_v1_permission_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -316,7 +316,7 @@ func (x *AddRoleForUserReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddRoleForUserReply.ProtoReflect.Descriptor instead.
 func (*AddRoleForUserReply) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{5}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *AddRoleForUserReply) GetSuccess() bool {
@@ -336,7 +336,7 @@ type DeleteRoleForUserRequest struct {
 
 func (x *DeleteRoleForUserRequest) Reset() {
 	*x = DeleteRoleForUserRequest{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[6]
+	mi := &file_user_v1_permission_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -348,7 +348,7 @@ func (x *DeleteRoleForUserRequest) String() string {
 func (*DeleteRoleForUserRequest) ProtoMessage() {}
 
 func (x *DeleteRoleForUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[6]
+	mi := &file_user_v1_permission_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -361,7 +361,7 @@ func (x *DeleteRoleForUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRoleForUserRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRoleForUserRequest) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{6}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *DeleteRoleForUserRequest) GetUserId() string {
@@ -387,7 +387,7 @@ type DeleteRoleForUserReply struct {
 
 func (x *DeleteRoleForUserReply) Reset() {
 	*x = DeleteRoleForUserReply{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[7]
+	mi := &file_user_v1_permission_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -399,7 +399,7 @@ func (x *DeleteRoleForUserReply) String() string {
 func (*DeleteRoleForUserReply) ProtoMessage() {}
 
 func (x *DeleteRoleForUserReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[7]
+	mi := &file_user_v1_permission_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -412,7 +412,7 @@ func (x *DeleteRoleForUserReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRoleForUserReply.ProtoReflect.Descriptor instead.
 func (*DeleteRoleForUserReply) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{7}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DeleteRoleForUserReply) GetSuccess() bool {
@@ -431,7 +431,7 @@ type GetRolesForUserRequest struct {
 
 func (x *GetRolesForUserRequest) Reset() {
 	*x = GetRolesForUserRequest{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[8]
+	mi := &file_user_v1_permission_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -443,7 +443,7 @@ func (x *GetRolesForUserRequest) String() string {
 func (*GetRolesForUserRequest) ProtoMessage() {}
 
 func (x *GetRolesForUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[8]
+	mi := &file_user_v1_permission_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -456,7 +456,7 @@ func (x *GetRolesForUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRolesForUserRequest.ProtoReflect.Descriptor instead.
 func (*GetRolesForUserRequest) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{8}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetRolesForUserRequest) GetUserId() string {
@@ -475,7 +475,7 @@ type GetRolesForUserReply struct {
 
 func (x *GetRolesForUserReply) Reset() {
 	*x = GetRolesForUserReply{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[9]
+	mi := &file_user_v1_permission_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -487,7 +487,7 @@ func (x *GetRolesForUserReply) String() string {
 func (*GetRolesForUserReply) ProtoMessage() {}
 
 func (x *GetRolesForUserReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[9]
+	mi := &file_user_v1_permission_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -500,7 +500,7 @@ func (x *GetRolesForUserReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRolesForUserReply.ProtoReflect.Descriptor instead.
 func (*GetRolesForUserReply) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{9}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetRolesForUserReply) GetRoles() []string {
@@ -521,7 +521,7 @@ type AddPolicyRequest struct {
 
 func (x *AddPolicyRequest) Reset() {
 	*x = AddPolicyRequest{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[10]
+	mi := &file_user_v1_permission_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -533,7 +533,7 @@ func (x *AddPolicyRequest) String() string {
 func (*AddPolicyRequest) ProtoMessage() {}
 
 func (x *AddPolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[10]
+	mi := &file_user_v1_permission_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -546,7 +546,7 @@ func (x *AddPolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddPolicyRequest.ProtoReflect.Descriptor instead.
 func (*AddPolicyRequest) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{10}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *AddPolicyRequest) GetSubject() string {
@@ -579,7 +579,7 @@ type AddPolicyReply struct {
 
 func (x *AddPolicyReply) Reset() {
 	*x = AddPolicyReply{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[11]
+	mi := &file_user_v1_permission_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -591,7 +591,7 @@ func (x *AddPolicyReply) String() string {
 func (*AddPolicyReply) ProtoMessage() {}
 
 func (x *AddPolicyReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[11]
+	mi := &file_user_v1_permission_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -604,7 +604,7 @@ func (x *AddPolicyReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddPolicyReply.ProtoReflect.Descriptor instead.
 func (*AddPolicyReply) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{11}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *AddPolicyReply) GetSuccess() bool {
@@ -625,7 +625,7 @@ type DeletePolicyRequest struct {
 
 func (x *DeletePolicyRequest) Reset() {
 	*x = DeletePolicyRequest{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[12]
+	mi := &file_user_v1_permission_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -637,7 +637,7 @@ func (x *DeletePolicyRequest) String() string {
 func (*DeletePolicyRequest) ProtoMessage() {}
 
 func (x *DeletePolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[12]
+	mi := &file_user_v1_permission_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -650,7 +650,7 @@ func (x *DeletePolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePolicyRequest.ProtoReflect.Descriptor instead.
 func (*DeletePolicyRequest) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{12}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *DeletePolicyRequest) GetSubject() string {
@@ -683,7 +683,7 @@ type DeletePolicyReply struct {
 
 func (x *DeletePolicyReply) Reset() {
 	*x = DeletePolicyReply{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[13]
+	mi := &file_user_v1_permission_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -695,7 +695,7 @@ func (x *DeletePolicyReply) String() string {
 func (*DeletePolicyReply) ProtoMessage() {}
 
 func (x *DeletePolicyReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[13]
+	mi := &file_user_v1_permission_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -708,7 +708,7 @@ func (x *DeletePolicyReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePolicyReply.ProtoReflect.Descriptor instead.
 func (*DeletePolicyReply) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{13}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DeletePolicyReply) GetSuccess() bool {
@@ -720,13 +720,15 @@ func (x *DeletePolicyReply) GetSuccess() bool {
 
 type GetPoliciesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetPoliciesRequest) Reset() {
 	*x = GetPoliciesRequest{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[14]
+	mi := &file_user_v1_permission_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -738,7 +740,7 @@ func (x *GetPoliciesRequest) String() string {
 func (*GetPoliciesRequest) ProtoMessage() {}
 
 func (x *GetPoliciesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[14]
+	mi := &file_user_v1_permission_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -751,7 +753,21 @@ func (x *GetPoliciesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPoliciesRequest.ProtoReflect.Descriptor instead.
 func (*GetPoliciesRequest) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{14}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetPoliciesRequest) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *GetPoliciesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
 }
 
 type PolicyRule struct {
@@ -765,7 +781,7 @@ type PolicyRule struct {
 
 func (x *PolicyRule) Reset() {
 	*x = PolicyRule{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[15]
+	mi := &file_user_v1_permission_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -777,7 +793,7 @@ func (x *PolicyRule) String() string {
 func (*PolicyRule) ProtoMessage() {}
 
 func (x *PolicyRule) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[15]
+	mi := &file_user_v1_permission_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -790,7 +806,7 @@ func (x *PolicyRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PolicyRule.ProtoReflect.Descriptor instead.
 func (*PolicyRule) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{15}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *PolicyRule) GetSubject() string {
@@ -817,13 +833,14 @@ func (x *PolicyRule) GetAction() string {
 type GetPoliciesReply struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Policies      []*PolicyRule          `protobuf:"bytes,1,rep,name=policies,proto3" json:"policies,omitempty"`
+	Total         int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetPoliciesReply) Reset() {
 	*x = GetPoliciesReply{}
-	mi := &file_api_user_v1_permission_proto_msgTypes[16]
+	mi := &file_user_v1_permission_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -835,7 +852,7 @@ func (x *GetPoliciesReply) String() string {
 func (*GetPoliciesReply) ProtoMessage() {}
 
 func (x *GetPoliciesReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_user_v1_permission_proto_msgTypes[16]
+	mi := &file_user_v1_permission_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -848,7 +865,7 @@ func (x *GetPoliciesReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPoliciesReply.ProtoReflect.Descriptor instead.
 func (*GetPoliciesReply) Descriptor() ([]byte, []int) {
-	return file_api_user_v1_permission_proto_rawDescGZIP(), []int{16}
+	return file_user_v1_permission_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetPoliciesReply) GetPolicies() []*PolicyRule {
@@ -858,11 +875,18 @@ func (x *GetPoliciesReply) GetPolicies() []*PolicyRule {
 	return nil
 }
 
-var File_api_user_v1_permission_proto protoreflect.FileDescriptor
+func (x *GetPoliciesReply) GetTotal() int32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
 
-const file_api_user_v1_permission_proto_rawDesc = "" +
+var File_user_v1_permission_proto protoreflect.FileDescriptor
+
+const file_user_v1_permission_proto_rawDesc = "" +
 	"\n" +
-	"\x1capi/user/v1/permission.proto\x12\vapi.user.v1\x1a\x1cgoogle/api/annotations.proto\"\x15\n" +
+	"\x18user/v1/permission.proto\x12\vapi.user.v1\x1a\x1cgoogle/api/annotations.proto\"\x15\n" +
 	"\x13ReloadPolicyRequest\"-\n" +
 	"\x11ReloadPolicyReply\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\"\xd3\x01\n" +
@@ -906,15 +930,18 @@ const file_api_user_v1_permission_proto_rawDesc = "" +
 	"\x06object\x18\x02 \x01(\tR\x06object\x12\x16\n" +
 	"\x06action\x18\x03 \x01(\tR\x06action\"-\n" +
 	"\x11DeletePolicyReply\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess\"\x14\n" +
-	"\x12GetPoliciesRequest\"V\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"E\n" +
+	"\x12GetPoliciesRequest\x12\x12\n" +
+	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\"V\n" +
 	"\n" +
 	"PolicyRule\x12\x18\n" +
 	"\asubject\x18\x01 \x01(\tR\asubject\x12\x16\n" +
 	"\x06object\x18\x02 \x01(\tR\x06object\x12\x16\n" +
-	"\x06action\x18\x03 \x01(\tR\x06action\"G\n" +
+	"\x06action\x18\x03 \x01(\tR\x06action\"]\n" +
 	"\x10GetPoliciesReply\x123\n" +
-	"\bpolicies\x18\x01 \x03(\v2\x17.api.user.v1.PolicyRuleR\bpolicies2\xc7\a\n" +
+	"\bpolicies\x18\x01 \x03(\v2\x17.api.user.v1.PolicyRuleR\bpolicies\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total2\xc7\a\n" +
 	"\n" +
 	"Permission\x12x\n" +
 	"\x0eAddRoleForUser\x12\".api.user.v1.AddRoleForUserRequest\x1a .api.user.v1.AddRoleForUserReply\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/permissions/roles\x12~\n" +
@@ -927,19 +954,19 @@ const file_api_user_v1_permission_proto_rawDesc = "" +
 	"\fUpdatePolicy\x12 .api.user.v1.UpdatePolicyRequest\x1a\x1e.api.user.v1.UpdatePolicyReply\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\x1a\x18/v1/permissions/policiesB\x1bZ\x19helloworld/api/user/v1;v1b\x06proto3"
 
 var (
-	file_api_user_v1_permission_proto_rawDescOnce sync.Once
-	file_api_user_v1_permission_proto_rawDescData []byte
+	file_user_v1_permission_proto_rawDescOnce sync.Once
+	file_user_v1_permission_proto_rawDescData []byte
 )
 
-func file_api_user_v1_permission_proto_rawDescGZIP() []byte {
-	file_api_user_v1_permission_proto_rawDescOnce.Do(func() {
-		file_api_user_v1_permission_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_api_user_v1_permission_proto_rawDesc), len(file_api_user_v1_permission_proto_rawDesc)))
+func file_user_v1_permission_proto_rawDescGZIP() []byte {
+	file_user_v1_permission_proto_rawDescOnce.Do(func() {
+		file_user_v1_permission_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_user_v1_permission_proto_rawDesc), len(file_user_v1_permission_proto_rawDesc)))
 	})
-	return file_api_user_v1_permission_proto_rawDescData
+	return file_user_v1_permission_proto_rawDescData
 }
 
-var file_api_user_v1_permission_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
-var file_api_user_v1_permission_proto_goTypes = []any{
+var file_user_v1_permission_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_user_v1_permission_proto_goTypes = []any{
 	(*ReloadPolicyRequest)(nil),      // 0: api.user.v1.ReloadPolicyRequest
 	(*ReloadPolicyReply)(nil),        // 1: api.user.v1.ReloadPolicyReply
 	(*UpdatePolicyRequest)(nil),      // 2: api.user.v1.UpdatePolicyRequest
@@ -958,7 +985,7 @@ var file_api_user_v1_permission_proto_goTypes = []any{
 	(*PolicyRule)(nil),               // 15: api.user.v1.PolicyRule
 	(*GetPoliciesReply)(nil),         // 16: api.user.v1.GetPoliciesReply
 }
-var file_api_user_v1_permission_proto_depIdxs = []int32{
+var file_user_v1_permission_proto_depIdxs = []int32{
 	15, // 0: api.user.v1.GetPoliciesReply.policies:type_name -> api.user.v1.PolicyRule
 	4,  // 1: api.user.v1.Permission.AddRoleForUser:input_type -> api.user.v1.AddRoleForUserRequest
 	6,  // 2: api.user.v1.Permission.DeleteRoleForUser:input_type -> api.user.v1.DeleteRoleForUserRequest
@@ -983,26 +1010,26 @@ var file_api_user_v1_permission_proto_depIdxs = []int32{
 	0,  // [0:1] is the sub-list for field type_name
 }
 
-func init() { file_api_user_v1_permission_proto_init() }
-func file_api_user_v1_permission_proto_init() {
-	if File_api_user_v1_permission_proto != nil {
+func init() { file_user_v1_permission_proto_init() }
+func file_user_v1_permission_proto_init() {
+	if File_user_v1_permission_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_user_v1_permission_proto_rawDesc), len(file_api_user_v1_permission_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_v1_permission_proto_rawDesc), len(file_user_v1_permission_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_api_user_v1_permission_proto_goTypes,
-		DependencyIndexes: file_api_user_v1_permission_proto_depIdxs,
-		MessageInfos:      file_api_user_v1_permission_proto_msgTypes,
+		GoTypes:           file_user_v1_permission_proto_goTypes,
+		DependencyIndexes: file_user_v1_permission_proto_depIdxs,
+		MessageInfos:      file_user_v1_permission_proto_msgTypes,
 	}.Build()
-	File_api_user_v1_permission_proto = out.File
-	file_api_user_v1_permission_proto_goTypes = nil
-	file_api_user_v1_permission_proto_depIdxs = nil
+	File_user_v1_permission_proto = out.File
+	file_user_v1_permission_proto_goTypes = nil
+	file_user_v1_permission_proto_depIdxs = nil
 }

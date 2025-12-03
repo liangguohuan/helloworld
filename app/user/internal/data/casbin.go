@@ -4,10 +4,16 @@ import (
 	"helloworld/app/user/internal/biz"
 	"helloworld/app/user/internal/conf"
 
+	_ "embed"
+
 	"github.com/casbin/casbin/v2"
+	"github.com/casbin/casbin/v2/model"
 	entadapter "github.com/casbin/ent-adapter"
 	"github.com/go-kratos/kratos/v2/log"
 )
+
+//go:embed rbac_model.conf
+var rbacModel string
 
 type casbinRepo struct {
 	data     *Data
@@ -23,8 +29,13 @@ func NewCasbinRepo(data *Data, c *conf.Data, logger log.Logger) (biz.CasbinRepo,
 		return nil, err
 	}
 
-	// Load model from file
-	enforcer, err := casbin.NewEnforcer("/Users/liangguohuan/go/src/helloworld/app/user/configs/casbin/rbac_model.conf", adapter)
+	// Load model from embedded string
+	m, err := model.NewModelFromString(rbacModel)
+	if err != nil {
+		return nil, err
+	}
+
+	enforcer, err := casbin.NewEnforcer(m, adapter)
 	if err != nil {
 		return nil, err
 	}

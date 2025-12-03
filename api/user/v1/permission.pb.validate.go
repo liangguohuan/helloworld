@@ -35,6 +35,430 @@ var (
 	_ = sort.Sort
 )
 
+// Validate checks the field values on ReloadPolicyRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *ReloadPolicyRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ReloadPolicyRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ReloadPolicyRequestMultiError, or nil if none found.
+func (m *ReloadPolicyRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ReloadPolicyRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	if len(errors) > 0 {
+		return ReloadPolicyRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// ReloadPolicyRequestMultiError is an error wrapping multiple validation
+// errors returned by ReloadPolicyRequest.ValidateAll() if the designated
+// constraints aren't met.
+type ReloadPolicyRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ReloadPolicyRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ReloadPolicyRequestMultiError) AllErrors() []error { return m }
+
+// ReloadPolicyRequestValidationError is the validation error returned by
+// ReloadPolicyRequest.Validate if the designated constraints aren't met.
+type ReloadPolicyRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ReloadPolicyRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ReloadPolicyRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ReloadPolicyRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ReloadPolicyRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ReloadPolicyRequestValidationError) ErrorName() string {
+	return "ReloadPolicyRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ReloadPolicyRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sReloadPolicyRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ReloadPolicyRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ReloadPolicyRequestValidationError{}
+
+// Validate checks the field values on ReloadPolicyReply with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *ReloadPolicyReply) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ReloadPolicyReply with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// ReloadPolicyReplyMultiError, or nil if none found.
+func (m *ReloadPolicyReply) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ReloadPolicyReply) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Success
+
+	if len(errors) > 0 {
+		return ReloadPolicyReplyMultiError(errors)
+	}
+
+	return nil
+}
+
+// ReloadPolicyReplyMultiError is an error wrapping multiple validation errors
+// returned by ReloadPolicyReply.ValidateAll() if the designated constraints
+// aren't met.
+type ReloadPolicyReplyMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ReloadPolicyReplyMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ReloadPolicyReplyMultiError) AllErrors() []error { return m }
+
+// ReloadPolicyReplyValidationError is the validation error returned by
+// ReloadPolicyReply.Validate if the designated constraints aren't met.
+type ReloadPolicyReplyValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ReloadPolicyReplyValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ReloadPolicyReplyValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ReloadPolicyReplyValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ReloadPolicyReplyValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ReloadPolicyReplyValidationError) ErrorName() string {
+	return "ReloadPolicyReplyValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ReloadPolicyReplyValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sReloadPolicyReply.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ReloadPolicyReplyValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ReloadPolicyReplyValidationError{}
+
+// Validate checks the field values on UpdatePolicyRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the first error encountered is returned, or nil if there are no violations.
+func (m *UpdatePolicyRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UpdatePolicyRequest with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UpdatePolicyRequestMultiError, or nil if none found.
+func (m *UpdatePolicyRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UpdatePolicyRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for OldSubject
+
+	// no validation rules for OldObject
+
+	// no validation rules for OldAction
+
+	// no validation rules for NewSubject
+
+	// no validation rules for NewObject
+
+	// no validation rules for NewAction
+
+	if len(errors) > 0 {
+		return UpdatePolicyRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// UpdatePolicyRequestMultiError is an error wrapping multiple validation
+// errors returned by UpdatePolicyRequest.ValidateAll() if the designated
+// constraints aren't met.
+type UpdatePolicyRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UpdatePolicyRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UpdatePolicyRequestMultiError) AllErrors() []error { return m }
+
+// UpdatePolicyRequestValidationError is the validation error returned by
+// UpdatePolicyRequest.Validate if the designated constraints aren't met.
+type UpdatePolicyRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UpdatePolicyRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UpdatePolicyRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UpdatePolicyRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UpdatePolicyRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UpdatePolicyRequestValidationError) ErrorName() string {
+	return "UpdatePolicyRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UpdatePolicyRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUpdatePolicyRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UpdatePolicyRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UpdatePolicyRequestValidationError{}
+
+// Validate checks the field values on UpdatePolicyReply with the rules defined
+// in the proto definition for this message. If any rules are violated, the
+// first error encountered is returned, or nil if there are no violations.
+func (m *UpdatePolicyReply) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on UpdatePolicyReply with the rules
+// defined in the proto definition for this message. If any rules are
+// violated, the result is a list of violation errors wrapped in
+// UpdatePolicyReplyMultiError, or nil if none found.
+func (m *UpdatePolicyReply) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *UpdatePolicyReply) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for Success
+
+	if len(errors) > 0 {
+		return UpdatePolicyReplyMultiError(errors)
+	}
+
+	return nil
+}
+
+// UpdatePolicyReplyMultiError is an error wrapping multiple validation errors
+// returned by UpdatePolicyReply.ValidateAll() if the designated constraints
+// aren't met.
+type UpdatePolicyReplyMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m UpdatePolicyReplyMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m UpdatePolicyReplyMultiError) AllErrors() []error { return m }
+
+// UpdatePolicyReplyValidationError is the validation error returned by
+// UpdatePolicyReply.Validate if the designated constraints aren't met.
+type UpdatePolicyReplyValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e UpdatePolicyReplyValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e UpdatePolicyReplyValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e UpdatePolicyReplyValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e UpdatePolicyReplyValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e UpdatePolicyReplyValidationError) ErrorName() string {
+	return "UpdatePolicyReplyValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e UpdatePolicyReplyValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sUpdatePolicyReply.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = UpdatePolicyReplyValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = UpdatePolicyReplyValidationError{}
+
 // Validate checks the field values on AddRoleForUserRequest with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.
@@ -1103,6 +1527,10 @@ func (m *GetPoliciesRequest) validate(all bool) error {
 
 	var errors []error
 
+	// no validation rules for Page
+
+	// no validation rules for PageSize
+
 	if len(errors) > 0 {
 		return GetPoliciesRequestMultiError(errors)
 	}
@@ -1343,6 +1771,8 @@ func (m *GetPoliciesReply) validate(all bool) error {
 		}
 
 	}
+
+	// no validation rules for Total
 
 	if len(errors) > 0 {
 		return GetPoliciesReplyMultiError(errors)

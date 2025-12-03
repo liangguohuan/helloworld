@@ -35,8 +35,17 @@ func Casbin(uc *biz.CasbinUsecase) middleware.Middleware {
 				return nil, errors.Unauthorized("UNAUTHORIZED", "missing user_id in JWT")
 			}
 
-			// Convert user_id to string
-			userIDStr := fmt.Sprintf("%v", userID)
+			// Convert user_id to string with strict type assertion
+			var userIDStr string
+			switch v := userID.(type) {
+			case string:
+				userIDStr = v
+			case float64:
+				// JWT numeric values are often float64
+				userIDStr = fmt.Sprintf("%.0f", v)
+			default:
+				return nil, errors.Unauthorized("UNAUTHORIZED", fmt.Sprintf("invalid user_id type in JWT: %T", userID))
+			}
 
 			// Get operation from context (set by Kratos transport)
 			var operation string

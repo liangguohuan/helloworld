@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-http v2.8.4
 // - protoc             v5.29.3
-// source: api/user/v1/permission.proto
+// source: user/v1/permission.proto
 
 package v1
 
