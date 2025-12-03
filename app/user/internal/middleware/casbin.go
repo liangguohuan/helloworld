@@ -69,7 +69,7 @@ func Casbin(uc *biz.CasbinUsecase) middleware.Middleware {
 
 			// Enforce Casbin policy
 			// Format: user_id, resource (operation), action (method)
-			allowed, err := uc.Enforce(userIDStr, operation, action)
+			allowed, err := uc.Enforce(ctx, userIDStr, operation, action)
 			if err != nil {
 				log.Errorf("Casbin Enforce error for user %s on operation %s: %v", userIDStr, operation, err)
 				return nil, errors.InternalServer("CASBIN_ERROR", err.Error())

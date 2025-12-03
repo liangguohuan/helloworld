@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"helloworld/app/user/internal/data/ent/casbinrule"
 	"helloworld/app/user/internal/data/ent/company"
+	"helloworld/app/user/internal/data/ent/role"
 	"helloworld/app/user/internal/data/ent/user"
 	"reflect"
 	"sync"
@@ -77,6 +78,7 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			casbinrule.Table: casbinrule.ValidColumn,
 			company.Table:    company.ValidColumn,
+			role.Table:       role.ValidColumn,
 			user.Table:       user.ValidColumn,
 		})
 	})

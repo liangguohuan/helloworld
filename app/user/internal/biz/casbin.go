@@ -1,22 +1,25 @@
 package biz
 
 import (
+	"context"
+
 	"github.com/casbin/casbin/v2"
 	"github.com/go-kratos/kratos/v2/log"
 )
 
 // CasbinRepo is the interface for Casbin operations
 type CasbinRepo interface {
-	Enforce(sub, obj, act string) (bool, error)
-	AddRoleForUser(user, role string) (bool, error)
-	DeleteRoleForUser(user, role string) (bool, error)
-	GetRolesForUser(user string) ([]string, error)
-	AddPolicy(sub, obj, act string) (bool, error)
-	DeletePolicy(sub, obj, act string) (bool, error)
-	GetPolicy() ([][]string, error)
+	Enforce(ctx context.Context, sub, obj, act string) (bool, error)
+	AddRoleForUser(ctx context.Context, user, role string) (bool, error)
+	DeleteRoleForUser(ctx context.Context, user, role string) (bool, error)
+	GetRolesForUser(ctx context.Context, user string) ([]string, error)
+	AddPolicy(ctx context.Context, sub, obj, act string) (bool, error)
+	DeletePolicy(ctx context.Context, sub, obj, act string) (bool, error)
+	GetPolicy(ctx context.Context) ([][]string, error)
 	GetEnforcer() *casbin.Enforcer
-	ReloadPolicy() error
-	UpdatePolicy(oldSub, oldObj, oldAct, newSub, newObj, newAct string) (bool, error)
+	ReloadPolicy(ctx context.Context) error
+	UpdatePolicy(ctx context.Context, oldSub, oldObj, oldAct, newSub, newObj, newAct string) (bool, error)
+	DeleteRole(ctx context.Context, role string) (bool, error)
 }
 
 // CasbinUsecase manages Casbin operations
@@ -33,32 +36,32 @@ func NewCasbinUsecase(repo CasbinRepo, logger log.Logger) *CasbinUsecase {
 	}
 }
 
-func (uc *CasbinUsecase) Enforce(sub, obj, act string) (bool, error) {
-	return uc.repo.Enforce(sub, obj, act)
+func (uc *CasbinUsecase) Enforce(ctx context.Context, sub, obj, act string) (bool, error) {
+	return uc.repo.Enforce(ctx, sub, obj, act)
 }
 
-func (uc *CasbinUsecase) AddRoleForUser(user, role string) (bool, error) {
-	return uc.repo.AddRoleForUser(user, role)
+func (uc *CasbinUsecase) AddRoleForUser(ctx context.Context, user, role string) (bool, error) {
+	return uc.repo.AddRoleForUser(ctx, user, role)
 }
 
-func (uc *CasbinUsecase) DeleteRoleForUser(user, role string) (bool, error) {
-	return uc.repo.DeleteRoleForUser(user, role)
+func (uc *CasbinUsecase) DeleteRoleForUser(ctx context.Context, user, role string) (bool, error) {
+	return uc.repo.DeleteRoleForUser(ctx, user, role)
 }
 
-func (uc *CasbinUsecase) GetRolesForUser(user string) ([]string, error) {
-	return uc.repo.GetRolesForUser(user)
+func (uc *CasbinUsecase) GetRolesForUser(ctx context.Context, user string) ([]string, error) {
+	return uc.repo.GetRolesForUser(ctx, user)
 }
 
-func (uc *CasbinUsecase) AddPolicy(sub, obj, act string) (bool, error) {
-	return uc.repo.AddPolicy(sub, obj, act)
+func (uc *CasbinUsecase) AddPolicy(ctx context.Context, sub, obj, act string) (bool, error) {
+	return uc.repo.AddPolicy(ctx, sub, obj, act)
 }
 
-func (uc *CasbinUsecase) DeletePolicy(sub, obj, act string) (bool, error) {
-	return uc.repo.DeletePolicy(sub, obj, act)
+func (uc *CasbinUsecase) DeletePolicy(ctx context.Context, sub, obj, act string) (bool, error) {
+	return uc.repo.DeletePolicy(ctx, sub, obj, act)
 }
 
-func (uc *CasbinUsecase) GetPolicy(page, pageSize int32) ([][]string, int32, error) {
-	policies, err := uc.repo.GetPolicy()
+func (uc *CasbinUsecase) GetPolicy(ctx context.Context, page, pageSize int32) ([][]string, int32, error) {
+	policies, err := uc.repo.GetPolicy(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -88,10 +91,10 @@ func (uc *CasbinUsecase) GetPolicy(page, pageSize int32) ([][]string, int32, err
 	return policies[start:end], total, nil
 }
 
-func (uc *CasbinUsecase) ReloadPolicy() error {
-	return uc.repo.ReloadPolicy()
+func (uc *CasbinUsecase) ReloadPolicy(ctx context.Context) error {
+	return uc.repo.ReloadPolicy(ctx)
 }
 
-func (uc *CasbinUsecase) UpdatePolicy(oldSub, oldObj, oldAct, newSub, newObj, newAct string) (bool, error) {
-	return uc.repo.UpdatePolicy(oldSub, oldObj, oldAct, newSub, newObj, newAct)
+func (uc *CasbinUsecase) UpdatePolicy(ctx context.Context, oldSub, oldObj, oldAct, newSub, newObj, newAct string) (bool, error) {
+	return uc.repo.UpdatePolicy(ctx, oldSub, oldObj, oldAct, newSub, newObj, newAct)
 }

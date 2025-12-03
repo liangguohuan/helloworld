@@ -40,7 +40,9 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logg
 		return nil, nil, err
 	}
 	casbinUsecase := biz.NewCasbinUsecase(casbinRepo, logger)
-	permissionService := service.NewPermissionService(casbinUsecase)
+	roleRepo := data.NewRoleRepo(dataData, logger)
+	roleUsecase := biz.NewRoleUsecase(roleRepo, casbinRepo, logger)
+	permissionService := service.NewPermissionService(casbinUsecase, roleUsecase)
 	grpcServer := server.NewGRPCServer(confServer, auth, userService, companyService, permissionService, casbinUsecase, logger)
 	httpServer := server.NewHTTPServer(confServer, auth, userService, companyService, permissionService, casbinUsecase, logger)
 	app := newApp(logger, grpcServer, httpServer)

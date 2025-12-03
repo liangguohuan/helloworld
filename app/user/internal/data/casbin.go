@@ -1,6 +1,7 @@
 package data
 
 import (
+	"context"
 	"helloworld/app/user/internal/biz"
 	"helloworld/app/user/internal/conf"
 
@@ -52,11 +53,11 @@ func NewCasbinRepo(data *Data, c *conf.Data, logger log.Logger) (biz.CasbinRepo,
 	}, nil
 }
 
-func (r *casbinRepo) Enforce(sub, obj, act string) (bool, error) {
+func (r *casbinRepo) Enforce(ctx context.Context, sub, obj, act string) (bool, error) {
 	return r.enforcer.Enforce(sub, obj, act)
 }
 
-func (r *casbinRepo) AddRoleForUser(user, role string) (bool, error) {
+func (r *casbinRepo) AddRoleForUser(ctx context.Context, user, role string) (bool, error) {
 	added, err := r.enforcer.AddRoleForUser(user, role)
 	if err != nil {
 		return false, err
@@ -69,7 +70,7 @@ func (r *casbinRepo) AddRoleForUser(user, role string) (bool, error) {
 	return added, nil
 }
 
-func (r *casbinRepo) DeleteRoleForUser(user, role string) (bool, error) {
+func (r *casbinRepo) DeleteRoleForUser(ctx context.Context, user, role string) (bool, error) {
 	deleted, err := r.enforcer.DeleteRoleForUser(user, role)
 	if err != nil {
 		return false, err
@@ -82,11 +83,11 @@ func (r *casbinRepo) DeleteRoleForUser(user, role string) (bool, error) {
 	return deleted, nil
 }
 
-func (r *casbinRepo) GetRolesForUser(user string) ([]string, error) {
+func (r *casbinRepo) GetRolesForUser(ctx context.Context, user string) ([]string, error) {
 	return r.enforcer.GetRolesForUser(user)
 }
 
-func (r *casbinRepo) AddPolicy(sub, obj, act string) (bool, error) {
+func (r *casbinRepo) AddPolicy(ctx context.Context, sub, obj, act string) (bool, error) {
 	added, err := r.enforcer.AddPolicy(sub, obj, act)
 	if err != nil {
 		return false, err
@@ -99,7 +100,7 @@ func (r *casbinRepo) AddPolicy(sub, obj, act string) (bool, error) {
 	return added, nil
 }
 
-func (r *casbinRepo) DeletePolicy(sub, obj, act string) (bool, error) {
+func (r *casbinRepo) DeletePolicy(ctx context.Context, sub, obj, act string) (bool, error) {
 	deleted, err := r.enforcer.RemovePolicy(sub, obj, act)
 	if err != nil {
 		return false, err
@@ -112,7 +113,7 @@ func (r *casbinRepo) DeletePolicy(sub, obj, act string) (bool, error) {
 	return deleted, nil
 }
 
-func (r *casbinRepo) GetPolicy() ([][]string, error) {
+func (r *casbinRepo) GetPolicy(ctx context.Context) ([][]string, error) {
 	return r.enforcer.GetPolicy()
 }
 
@@ -120,11 +121,11 @@ func (r *casbinRepo) GetEnforcer() *casbin.Enforcer {
 	return r.enforcer
 }
 
-func (r *casbinRepo) ReloadPolicy() error {
+func (r *casbinRepo) ReloadPolicy(ctx context.Context) error {
 	return r.enforcer.LoadPolicy()
 }
 
-func (r *casbinRepo) UpdatePolicy(oldSub, oldObj, oldAct, newSub, newObj, newAct string) (bool, error) {
+func (r *casbinRepo) UpdatePolicy(ctx context.Context, oldSub, oldObj, oldAct, newSub, newObj, newAct string) (bool, error) {
 	updated, err := r.enforcer.UpdatePolicy(
 		[]string{oldSub, oldObj, oldAct},
 		[]string{newSub, newObj, newAct},
@@ -138,4 +139,17 @@ func (r *casbinRepo) UpdatePolicy(oldSub, oldObj, oldAct, newSub, newObj, newAct
 		}
 	}
 	return updated, nil
+}
+
+func (r *casbinRepo) DeleteRole(ctx context.Context, role string) (bool, error) {
+	deleted, err := r.enforcer.DeleteRole(role)
+	if err != nil {
+		return false, err
+	}
+	if deleted {
+		if err := r.enforcer.SavePolicy(); err != nil {
+			return false, err
+		}
+	}
+	return deleted, nil
 }

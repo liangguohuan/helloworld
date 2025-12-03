@@ -275,6 +275,94 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.user.v1.GetRolesForUserReply'
+    /v1/roles:
+        get:
+            tags:
+                - Permission
+            description: Role Management
+            operationId: Permission_ListRoles
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: search
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.ListRolesReply'
+        post:
+            tags:
+                - Permission
+            operationId: Permission_CreateRole
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.user.v1.CreateRoleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.CreateRoleReply'
+    /v1/roles/{id}:
+        put:
+            tags:
+                - Permission
+            operationId: Permission_UpdateRole
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.user.v1.UpdateRoleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.UpdateRoleReply'
+        delete:
+            tags:
+                - Permission
+            operationId: Permission_DeleteRole
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.DeleteRoleReply'
     /v1/users:
         get:
             tags:
@@ -426,6 +514,18 @@ components:
             properties:
                 name:
                     type: string
+        api.user.v1.CreateRoleReply:
+            type: object
+            properties:
+                role:
+                    $ref: '#/components/schemas/api.user.v1.RoleInfo'
+        api.user.v1.CreateRoleRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
         api.user.v1.CreateUserReply:
             type: object
             properties:
@@ -449,6 +549,11 @@ components:
                 success:
                     type: boolean
         api.user.v1.DeleteRoleForUserReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        api.user.v1.DeleteRoleReply:
             type: object
             properties:
                 success:
@@ -492,6 +597,16 @@ components:
                         $ref: '#/components/schemas/api.user.v1.CompanyInfo'
                 total:
                     type: string
+        api.user.v1.ListRolesReply:
+            type: object
+            properties:
+                roles:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.user.v1.RoleInfo'
+                total:
+                    type: integer
+                    format: int32
         api.user.v1.ListUserReply:
             type: object
             properties:
@@ -527,6 +642,20 @@ components:
             properties:
                 success:
                     type: boolean
+        api.user.v1.RoleInfo:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+                description:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
         api.user.v1.UpdateCompanyReply:
             type: object
             properties:
@@ -558,6 +687,21 @@ components:
                 newObject:
                     type: string
                 newAction:
+                    type: string
+        api.user.v1.UpdateRoleReply:
+            type: object
+            properties:
+                role:
+                    $ref: '#/components/schemas/api.user.v1.RoleInfo'
+        api.user.v1.UpdateRoleRequest:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+                description:
                     type: string
         api.user.v1.UpdateUserReply:
             type: object

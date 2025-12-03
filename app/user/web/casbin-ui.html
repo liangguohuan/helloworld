@@ -447,6 +447,74 @@
             }
         }
 
+        .searchable-dropdown {
+            position: relative;
+            width: 100%;
+        }
+
+        .dropdown-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(40, 44, 52, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            margin-top: 5px;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .dropdown-list.active {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .dropdown-item .primary-text {
+            font-weight: 600;
+            display: block;
+        }
+
+        .dropdown-item .secondary-text {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
         @media (max-width: 768px) {
             h1 {
                 font-size: 2rem;
@@ -495,6 +563,9 @@
                 <div class="tab" onclick="switchTab('policies')">
                     📋 Policies
                 </div>
+                <div class="tab" onclick="switchTab('roles')">
+                    🎭 Roles
+                </div>
             </div>
 
             <div id="alertContainer"></div>
@@ -540,8 +611,16 @@
                 <div class="card">
                     <h3>Add Role to User</h3>
                     <div class="form-row">
-                        <input type="text" id="addRoleUserId" placeholder="User ID">
-                        <input type="text" id="addRoleRole" placeholder="Role Name">
+                        <div class="searchable-dropdown" id="userDropdownContainer">
+                            <input type="text" id="addRoleUserId" class="dropdown-input"
+                                placeholder="Search User (ID/Name/Email)" autocomplete="off">
+                            <div class="dropdown-list" id="userDropdownList"></div>
+                        </div>
+                        <input type="text" id="addRoleRole" list="rolesList" placeholder="Select or type role name"
+                            oninput="filterRoles(this.value)">
+                        <datalist id="rolesList">
+                            <!-- Roles will be populated here -->
+                        </datalist>
                         <button onclick="addRoleForUser()">➕ Add Role</button>
                     </div>
                 </div>
@@ -595,6 +674,72 @@
                     </p>
                 </div>
             </div>
+
+            <!-- Roles Tab -->
+            <div id="rolesTab" class="tab-content">
+                <div class="card">
+                    <h3>Role Management</h3>
+                    <button onclick="loadRoles()">🔄 Refresh</button>
+                    <button onclick="openCreateRoleModal()" style="margin-left: 10px;">➕ Create Role</button>
+
+                    <div id="rolesLoading" class="loading hidden">Loading roles...</div>
+                    <div class="table-container">
+                        <table id="rolesTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Created At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rolesTableBody">
+                                <!-- Roles will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Role Pagination Controls -->
+                    <div class="pagination-controls"
+                        style="margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 15px;">
+                        <button id="prevRolePageBtn" onclick="changeRolePage(-1)" disabled>Previous</button>
+                        <span id="rolePageInfo">Page 1</span>
+                        <button id="nextRolePageBtn" onclick="changeRolePage(1)" disabled>Next</button>
+                        <select id="rolePageSizeSelect" onchange="changeRolePageSize()"
+                            style="padding: 8px; border-radius: 4px;">
+                            <option value="10">10 / page</option>
+                            <option value="20" selected>20 / page</option>
+                            <option value="50">50 / page</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create/Edit Role Modal -->
+            <div id="roleModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="roleModalTitle">➕ Create Role</h3>
+                        <button class="modal-close" onclick="closeRoleModal()">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="roleId">
+                        <div class="modal-form-group">
+                            <label>Role Name *</label>
+                            <input type="text" id="roleName" placeholder="e.g., admin, editor, viewer">
+                        </div>
+                        <div class="modal-form-group">
+                            <label>Description</label>
+                            <textarea id="roleDescription" rows="3" placeholder="Describe the role's purpose"
+                                style="width: 100%; padding: 12px; border-radius: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); color: #fff; resize: vertical;"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="secondary" onclick="closeRoleModal()">Cancel</button>
+                        <button onclick="saveRole()">Save</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Edit Policy Modal -->
@@ -641,7 +786,11 @@
                 <div class="modal-body">
                     <div class="modal-form-group">
                         <label>Subject (Role)</label>
-                        <input type="text" id="addPolicySubjectInput" placeholder="e.g., admin, normal, editor">
+                        <div class="searchable-dropdown" id="roleDropdownContainer">
+                            <input type="text" id="addPolicySubjectInput" class="dropdown-input"
+                                placeholder="Search Role (Name)" autocomplete="off">
+                            <div class="dropdown-list" id="roleDropdownList"></div>
+                        </div>
                     </div>
                     <div class="modal-form-group">
                         <label>Objects (Resources) and Actions - Select APIs</label>
@@ -797,7 +946,143 @@
             showAlert('Token set successfully! Loading data...', 'success');
             loadUsers();
             loadPolicies();
+            loadRoles();
+
+            // Initialize searchable dropdowns
+            initializeSearchableDropdowns();
         }
+
+        // Searchable Dropdown Utility Functions
+        let searchDebounceTimer = null;
+
+        function setupSearchableDropdown(inputId, listId, fetchFunction, renderFunction, selectCallback) {
+            const input = document.getElementById(inputId);
+            const list = document.getElementById(listId);
+
+            if (!input || !list) return;
+
+            // Handle input changes with debouncing
+            input.addEventListener('input', function () {
+                const query = this.value.trim();
+
+                clearTimeout(searchDebounceTimer);
+
+                if (query.length === 0) {
+                    list.classList.remove('active');
+                    return;
+                }
+
+                searchDebounceTimer = setTimeout(async () => {
+                    try {
+                        const items = await fetchFunction(query);
+                        renderDropdownList(list, items, renderFunction, (item) => {
+                            selectCallback(input, item);
+                            list.classList.remove('active');
+                        });
+                        list.classList.add('active');
+                    } catch (error) {
+                        console.error('Error fetching dropdown data:', error);
+                        list.classList.remove('active');
+                    }
+                }, 300);
+            });
+
+            // Handle focus
+            input.addEventListener('focus', function () {
+                if (this.value.trim().length > 0) {
+                    list.classList.add('active');
+                }
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function (e) {
+                if (!input.contains(e.target) && !list.contains(e.target)) {
+                    list.classList.remove('active');
+                }
+            });
+        }
+
+        function renderDropdownList(listElement, items, renderFunction, onSelect) {
+            listElement.innerHTML = '';
+
+            if (items.length === 0) {
+                listElement.innerHTML = '<div class="dropdown-item" style="opacity: 0.6; cursor: default;">No results found</div>';
+                return;
+            }
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'dropdown-item';
+                div.innerHTML = renderFunction(item);
+                div.addEventListener('click', () => onSelect(item));
+                listElement.appendChild(div);
+            });
+        }
+
+        // Fetch users with search
+        async function fetchUsers(query) {
+            try {
+                const response = await apiCall(`/v1/users?page=1&page_size=20&name=${encodeURIComponent(query)}`);
+                return response.data?.results || [];
+            } catch (error) {
+                console.error('Error fetching users:', error);
+                return [];
+            }
+        }
+
+        // Fetch roles with search
+        async function fetchRolesForDropdown(query) {
+            try {
+                const response = await apiCall(`/v1/roles?page=1&page_size=20&search=${encodeURIComponent(query)}`);
+                return response.data?.roles || [];
+            } catch (error) {
+                console.error('Error fetching roles:', error);
+                return [];
+            }
+        }
+
+        // Render user item
+        function renderUserItem(user) {
+            return `
+                <span class="primary-text">${user.name} (ID: ${user.id})</span>
+                <span class="secondary-text">${user.email}</span>
+            `;
+        }
+
+        // Render role item
+        function renderRoleItem(role) {
+            return `
+                <span class="primary-text">${role.name}</span>
+                ${role.description ? `<span class="secondary-text">${role.description}</span>` : ''}
+            `;
+        }
+
+        // Initialize all searchable dropdowns
+        function initializeSearchableDropdowns() {
+            // User dropdown for "Add Role to User"
+            setupSearchableDropdown(
+                'addRoleUserId',
+                'userDropdownList',
+                fetchUsers,
+                renderUserItem,
+                (input, user) => {
+                    input.value = user.id;
+                    input.setAttribute('data-user-name', user.name);
+                }
+            );
+
+            // Role dropdown for "Add Policies"
+            setupSearchableDropdown(
+                'addPolicySubjectInput',
+                'roleDropdownList',
+                fetchRolesForDropdown,
+                renderRoleItem,
+                (input, role) => {
+                    input.value = role.name;
+                }
+            );
+        }
+
 
         function switchTab(tabName) {
             // Update tab buttons
@@ -930,6 +1215,209 @@
             currentUserPage = 1; // Reset to first page
             loadUsers();
         }
+
+        // Role Management
+        let currentRolePage = 1;
+        let currentRolePageSize = 20;
+        let totalRoles = 0;
+        let allRoles = []; // Cache for dropdown
+
+        async function loadRoles() {
+            const loading = document.getElementById('rolesLoading');
+            const table = document.getElementById('rolesTable');
+            const tbody = document.getElementById('rolesTableBody');
+
+            loading.classList.remove('hidden');
+            table.classList.add('hidden');
+            tbody.innerHTML = '';
+
+            try {
+                const response = await apiCall(`/v1/roles?page=${currentRolePage}&page_size=${currentRolePageSize}`);
+                const roles = response.data.roles || [];
+                totalRoles = response.data.total || 0;
+
+                // Cache all roles for dropdown (fetch all if needed)
+                if (allRoles.length === 0 || allRoles.length !== totalRoles) {
+                    const allResponse = await apiCall(`/v1/roles?page=1&page_size=1000`);
+                    allRoles = allResponse.data.roles || [];
+                    populateRolesDropdown();
+                }
+
+                // Update pagination controls
+                const maxPage = Math.ceil(totalRoles / currentRolePageSize) || 1;
+                document.getElementById('rolePageInfo').textContent = `Page ${currentRolePage} of ${maxPage}`;
+                document.getElementById('prevRolePageBtn').disabled = currentRolePage <= 1;
+                document.getElementById('nextRolePageBtn').disabled = currentRolePage >= maxPage;
+
+                if (roles.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No roles found</td></tr>';
+                } else {
+                    roles.forEach(role => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${role.id}</td>
+                            <td><span class="role-badge">${role.name}</span></td>
+                            <td>${role.description || 'N/A'}</td>
+                            <td>${new Date(role.created_at).toLocaleDateString()}</td>
+                            <td>
+                                <button class="secondary" onclick="openEditRoleModal(${role.id})" style="padding: 6px 12px; font-size: 0.85rem; margin-right: 5px;">
+                                    ✏️ Edit
+                                </button>
+                                <button class="danger" onclick="deleteRoleById(this, ${role.id})" style="padding: 6px 12px; font-size: 0.85rem;">
+                                    🗑️ Delete
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+                table.classList.remove('hidden');
+            } catch (error) {
+                console.error('Error loading roles:', error);
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #ff6b6b;">Error loading roles: ${error.message}</td></tr>`;
+                table.classList.remove('hidden');
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        function changeRolePage(delta) {
+            const maxPage = Math.ceil(totalRoles / currentRolePageSize) || 1;
+            const newPage = currentRolePage + delta;
+            if (newPage >= 1 && newPage <= maxPage) {
+                currentRolePage = newPage;
+                loadRoles();
+            }
+        }
+
+        function changeRolePageSize() {
+            const select = document.getElementById('rolePageSizeSelect');
+            currentRolePageSize = parseInt(select.value);
+            currentRolePage = 1;
+            loadRoles();
+        }
+
+        function openCreateRoleModal() {
+            document.getElementById('roleModalTitle').textContent = '➕ Create Role';
+            document.getElementById('roleId').value = '';
+            document.getElementById('roleName').value = '';
+            document.getElementById('roleDescription').value = '';
+            document.getElementById('roleModal').classList.add('active');
+        }
+
+        async function openEditRoleModal(id) {
+            try {
+                const role = allRoles.find(r => r.id === id);
+                if (!role) {
+                    showAlert('Role not found', 'error');
+                    return;
+                }
+
+                document.getElementById('roleModalTitle').textContent = '✏️ Edit Role';
+                document.getElementById('roleId').value = role.id;
+                document.getElementById('roleName').value = role.name;
+                document.getElementById('roleDescription').value = role.description || '';
+                document.getElementById('roleModal').classList.add('active');
+            } catch (error) {
+                console.error('Error opening edit modal:', error);
+                showAlert('Error loading role details', 'error');
+            }
+        }
+
+        function closeRoleModal() {
+            document.getElementById('roleModal').classList.remove('active');
+        }
+
+        async function saveRole() {
+            const id = document.getElementById('roleId').value;
+            const name = document.getElementById('roleName').value.trim();
+            const description = document.getElementById('roleDescription').value.trim();
+
+            if (!name) {
+                showAlert('Role name is required', 'error');
+                return;
+            }
+
+            try {
+                if (id) {
+                    // Update existing role
+                    await apiCall(`/v1/roles/${id}`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ id: parseInt(id), name, description })
+                    });
+                    showAlert(`Role "${name}" updated successfully`, 'success');
+                } else {
+                    // Create new role
+                    await apiCall('/v1/roles', {
+                        method: 'POST',
+                        body: JSON.stringify({ name, description })
+                    });
+                    showAlert(`Role "${name}" created successfully`, 'success');
+                }
+
+                closeRoleModal();
+                loadRoles();
+            } catch (error) {
+                console.error('Error saving role:', error);
+                showAlert(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function deleteRoleById(btn, id) {
+            const role = allRoles.find(r => r.id === id);
+            if (!role) {
+                showAlert('Role not found', 'error');
+                return;
+            }
+
+            if (!confirm(`Delete role "${role.name}"?\n\nWarning: This will also delete all policies associated with this role.`)) return;
+
+            let originalText = '';
+            if (btn) {
+                originalText = btn.textContent;
+                btn.textContent = 'Deleting...';
+                btn.disabled = true;
+            }
+
+            try {
+                await apiCall(`/v1/roles/${id}`, {
+                    method: 'DELETE'
+                });
+
+                showAlert(`Role "${role.name}" deleted successfully`, 'success');
+                loadRoles();
+            } catch (error) {
+                console.error('Error deleting role:', error);
+                showAlert(`Error: ${error.message}`, 'error');
+                if (btn) {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }
+            }
+        }
+
+        // Populate roles dropdown
+        function populateRolesDropdown() {
+            const datalist = document.getElementById('rolesList');
+            if (!datalist) return;
+            datalist.innerHTML = '';
+
+            allRoles.forEach(role => {
+                const option = document.createElement('option');
+                option.value = role.name;
+                option.textContent = `${role.name}${role.description ? ' - ' + role.description : ''}`;
+                datalist.appendChild(option);
+            });
+        }
+
+        function filterRoles(searchTerm) {
+            // Datalist automatically filters, but we can enhance this if needed
+            // For now, just ensure the dropdown is populated
+            if (allRoles.length === 0) {
+                loadRoles();
+            }
+        }
+
 
         // Pagination State
         let currentPolicyPage = 1;

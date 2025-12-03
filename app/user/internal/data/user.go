@@ -70,9 +70,9 @@ func (r *userRepo) GetUser(ctx context.Context, id int64) (*biz.User, error) {
 func (r *userRepo) ListUser(ctx context.Context, params *biz.ListUserParams) ([]*biz.User, int64, error) {
 	query := r.data.db.User.Query()
 
-	// Apply name filter if provided
+	// Apply name filter if provided (case-insensitive)
 	if params.Name != "" {
-		query = query.Where(user.NameContains(params.Name))
+		query = query.Where(user.NameContainsFold(params.Name))
 	}
 
 	// Get total count

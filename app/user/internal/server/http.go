@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	nethttp "net/http"
 	"reflect"
 
 	userV1 "helloworld/api/user/v1"
@@ -95,6 +96,12 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, user *service.UserService, com
 		opts = append(opts, http.Timeout(c.Http.Timeout.AsDuration()))
 	}
 	srv := http.NewServer(opts...)
+
+	// Register Casbin UI handler
+	srv.HandleFunc("/casbin", func(w http.ResponseWriter, r *http.Request) {
+		nethttp.ServeFile(w, r, "app/user/web/casbin-ui.html")
+	})
+
 	userV1.RegisterUserHTTPServer(srv, user)
 	userV1.RegisterCompanyHTTPServer(srv, company)
 	userV1.RegisterPermissionHTTPServer(srv, permission)

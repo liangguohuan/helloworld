@@ -13,7 +13,7 @@ import (
 )
 
 // ProviderSet is data providers.
-var ProviderSet = wire.NewSet(NewData, NewUserRepo, NewCompanyRepo, NewCasbinRepo)
+var ProviderSet = wire.NewSet(NewData, NewUserRepo, NewCompanyRepo, NewCasbinRepo, NewRoleRepo)
 
 // Data .
 type Data struct {
@@ -26,6 +26,10 @@ func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 	if err != nil {
 		return nil, nil, err
 	}
+
+	// Enable SQL query logging
+	client = client.Debug()
+
 	// Run the auto migration tool with options to handle existing schema
 	if err := client.Schema.Create(
 		context.Background(),

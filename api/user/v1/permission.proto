@@ -50,6 +50,29 @@ service Permission {
 			body: "*"
 		};
 	}
+	// Role Management
+	rpc ListRoles (ListRolesRequest) returns (ListRolesReply) {
+		option (google.api.http) = {
+			get: "/v1/roles"
+		};
+	}
+	rpc CreateRole (CreateRoleRequest) returns (CreateRoleReply) {
+		option (google.api.http) = {
+			post: "/v1/roles"
+			body: "*"
+		};
+	}
+	rpc UpdateRole (UpdateRoleRequest) returns (UpdateRoleReply) {
+		option (google.api.http) = {
+			put: "/v1/roles/{id}"
+			body: "*"
+		};
+	}
+	rpc DeleteRole (DeleteRoleRequest) returns (DeleteRoleReply) {
+		option (google.api.http) = {
+			delete: "/v1/roles/{id}"
+		};
+	}
 }
 
 message ReloadPolicyRequest {}
@@ -132,3 +155,51 @@ message GetPoliciesReply {
 	repeated PolicyRule policies = 1;
 	int32 total = 2;
 }
+
+// Role Management Messages
+message ListRolesRequest {
+	int32 page = 1;
+	int32 page_size = 2;
+	string search = 3; // Optional search/filter by name
+}
+
+message RoleInfo {
+	int32 id = 1;
+	string name = 2;
+	string description = 3;
+	string created_at = 4;
+	string updated_at = 5;
+}
+
+message ListRolesReply {
+	repeated RoleInfo roles = 1;
+	int32 total = 2;
+}
+
+message CreateRoleRequest {
+	string name = 1;
+	string description = 2;
+}
+
+message CreateRoleReply {
+	RoleInfo role = 1;
+}
+
+message UpdateRoleRequest {
+	int32 id = 1;
+	string name = 2;
+	string description = 3;
+}
+
+message UpdateRoleReply {
+	RoleInfo role = 1;
+}
+
+message DeleteRoleRequest {
+	int32 id = 1;
+}
+
+message DeleteRoleReply {
+	bool success = 1;
+}
+

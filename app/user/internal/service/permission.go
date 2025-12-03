@@ -11,11 +11,15 @@ import (
 
 type PermissionService struct {
 	pb.UnimplementedPermissionServer
-	uc *biz.CasbinUsecase
+	uc     *biz.CasbinUsecase
+	roleUc *biz.RoleUsecase
 }
 
-func NewPermissionService(uc *biz.CasbinUsecase) *PermissionService {
-	return &PermissionService{uc: uc}
+func NewPermissionService(uc *biz.CasbinUsecase, roleUc *biz.RoleUsecase) *PermissionService {
+	return &PermissionService{
+		uc:     uc,
+		roleUc: roleUc,
+	}
 }
 
 func (s *PermissionService) AddRoleForUser(ctx context.Context, req *pb.AddRoleForUserRequest) (*pb.AddRoleForUserReply, error) {
@@ -25,7 +29,7 @@ func (s *PermissionService) AddRoleForUser(ctx context.Context, req *pb.AddRoleF
 	if err := biz.ValidatePolicyItem(req.Role, biz.TypeObject); err != nil {
 		return nil, errors.BadRequest("INVALID_INPUT", err.Error())
 	}
-	success, err := s.uc.AddRoleForUser(req.UserId, req.Role)
+	success, err := s.uc.AddRoleForUser(ctx, req.UserId, req.Role)
 	if err != nil {
 		return nil, errors.InternalServer("ADD_ROLE_FAILED", err.Error())
 	}
@@ -42,7 +46,7 @@ func (s *PermissionService) DeleteRoleForUser(ctx context.Context, req *pb.Delet
 	if err := biz.ValidatePolicyItem(req.Role, biz.TypeObject); err != nil {
 		return nil, errors.BadRequest("INVALID_INPUT", err.Error())
 	}
-	success, err := s.uc.DeleteRoleForUser(req.UserId, req.Role)
+	success, err := s.uc.DeleteRoleForUser(ctx, req.UserId, req.Role)
 	if err != nil {
 		return nil, errors.InternalServer("DELETE_ROLE_FAILED", err.Error())
 	}
@@ -53,7 +57,7 @@ func (s *PermissionService) DeleteRoleForUser(ctx context.Context, req *pb.Delet
 }
 
 func (s *PermissionService) GetRolesForUser(ctx context.Context, req *pb.GetRolesForUserRequest) (*pb.GetRolesForUserReply, error) {
-	roles, err := s.uc.GetRolesForUser(req.UserId)
+	roles, err := s.uc.GetRolesForUser(ctx, req.UserId)
 	if err != nil {
 		return nil, errors.InternalServer("GET_ROLES_FAILED", err.Error())
 	}
@@ -70,7 +74,7 @@ func (s *PermissionService) AddPolicy(ctx context.Context, req *pb.AddPolicyRequ
 	if err := biz.ValidatePolicyItem(req.Action, biz.TypeAction); err != nil {
 		return nil, errors.BadRequest("INVALID_INPUT", err.Error())
 	}
-	success, err := s.uc.AddPolicy(req.Subject, req.Object, req.Action)
+	success, err := s.uc.AddPolicy(ctx, req.Subject, req.Object, req.Action)
 	if err != nil {
 		return nil, errors.InternalServer("ADD_POLICY_FAILED", err.Error())
 	}
@@ -90,7 +94,7 @@ func (s *PermissionService) DeletePolicy(ctx context.Context, req *pb.DeletePoli
 	if err := biz.ValidatePolicyItem(req.Action, biz.TypeAction); err != nil {
 		return nil, errors.BadRequest("INVALID_INPUT", err.Error())
 	}
-	success, err := s.uc.DeletePolicy(req.Subject, req.Object, req.Action)
+	success, err := s.uc.DeletePolicy(ctx, req.Subject, req.Object, req.Action)
 	if err != nil {
 		return nil, errors.InternalServer("DELETE_POLICY_FAILED", err.Error())
 	}
@@ -101,7 +105,7 @@ func (s *PermissionService) DeletePolicy(ctx context.Context, req *pb.DeletePoli
 }
 
 func (s *PermissionService) GetPolicies(ctx context.Context, req *pb.GetPoliciesRequest) (*pb.GetPoliciesReply, error) {
-	policies, total, err := s.uc.GetPolicy(req.Page, req.PageSize)
+	policies, total, err := s.uc.GetPolicy(ctx, req.Page, req.PageSize)
 	if err != nil {
 		return nil, errors.InternalServer("GET_POLICIES_FAILED", err.Error())
 	}
@@ -122,7 +126,7 @@ func (s *PermissionService) GetPolicies(ctx context.Context, req *pb.GetPolicies
 }
 
 func (s *PermissionService) ReloadPolicy(ctx context.Context, req *pb.ReloadPolicyRequest) (*pb.ReloadPolicyReply, error) {
-	err := s.uc.ReloadPolicy()
+	err := s.uc.ReloadPolicy(ctx)
 	if err != nil {
 		return nil, errors.InternalServer("RELOAD_POLICY_FAILED", err.Error())
 	}
@@ -150,7 +154,7 @@ func (s *PermissionService) UpdatePolicy(ctx context.Context, req *pb.UpdatePoli
 	if err := biz.ValidatePolicyItem(req.NewAction, biz.TypeAction); err != nil {
 		return nil, errors.BadRequest("INVALID_INPUT", err.Error())
 	}
-	success, err := s.uc.UpdatePolicy(req.OldSubject, req.OldObject, req.OldAction, req.NewSubject, req.NewObject, req.NewAction)
+	success, err := s.uc.UpdatePolicy(ctx, req.OldSubject, req.OldObject, req.OldAction, req.NewSubject, req.NewObject, req.NewAction)
 	if err != nil {
 		return nil, errors.InternalServer("UPDATE_POLICY_FAILED", err.Error())
 	}
@@ -158,4 +162,76 @@ func (s *PermissionService) UpdatePolicy(ctx context.Context, req *pb.UpdatePoli
 		return nil, errors.NotFound("POLICY_NOT_FOUND", "old policy rule not found")
 	}
 	return &pb.UpdatePolicyReply{Success: success}, nil
+}
+
+func (s *PermissionService) ListRoles(ctx context.Context, req *pb.ListRolesRequest) (*pb.ListRolesReply, error) {
+	roles, total, err := s.roleUc.List(ctx, &biz.ListRoleParams{
+		Page:     int(req.Page),
+		PageSize: int(req.PageSize),
+		Search:   req.Search,
+	})
+	if err != nil {
+		return nil, err
+	}
+	list := make([]*pb.RoleInfo, 0)
+	for _, v := range roles {
+		list = append(list, &pb.RoleInfo{
+			Id:          int32(v.ID),
+			Name:        v.Name,
+			Description: v.Description,
+			CreatedAt:   v.CreatedAt.Format("2006-01-02 15:04:05"),
+			UpdatedAt:   v.UpdatedAt.Format("2006-01-02 15:04:05"),
+		})
+	}
+	return &pb.ListRolesReply{
+		Roles: list,
+		Total: int32(total),
+	}, nil
+}
+
+func (s *PermissionService) CreateRole(ctx context.Context, req *pb.CreateRoleRequest) (*pb.CreateRoleReply, error) {
+	role, err := s.roleUc.Create(ctx, &biz.Role{
+		Name:        req.Name,
+		Description: req.Description,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &pb.CreateRoleReply{
+		Role: &pb.RoleInfo{
+			Id:          int32(role.ID),
+			Name:        role.Name,
+			Description: role.Description,
+			CreatedAt:   role.CreatedAt.Format("2006-01-02 15:04:05"),
+			UpdatedAt:   role.UpdatedAt.Format("2006-01-02 15:04:05"),
+		},
+	}, nil
+}
+
+func (s *PermissionService) UpdateRole(ctx context.Context, req *pb.UpdateRoleRequest) (*pb.UpdateRoleReply, error) {
+	role, err := s.roleUc.Update(ctx, &biz.Role{
+		ID:          int(req.Id),
+		Name:        req.Name,
+		Description: req.Description,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &pb.UpdateRoleReply{
+		Role: &pb.RoleInfo{
+			Id:          int32(role.ID),
+			Name:        role.Name,
+			Description: role.Description,
+			CreatedAt:   role.CreatedAt.Format("2006-01-02 15:04:05"),
+			UpdatedAt:   role.UpdatedAt.Format("2006-01-02 15:04:05"),
+		},
+	}, nil
+}
+
+func (s *PermissionService) DeleteRole(ctx context.Context, req *pb.DeleteRoleRequest) (*pb.DeleteRoleReply, error) {
+	err := s.roleUc.Delete(ctx, int(req.Id))
+	if err != nil {
+		return nil, err
+	}
+	return &pb.DeleteRoleReply{Success: true}, nil
 }
