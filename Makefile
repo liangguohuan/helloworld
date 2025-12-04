@@ -64,6 +64,12 @@ all:
 	make config;
 	make generate;
 
+.PHONY: restart
+# restart
+restart:
+	lsof -i :8000 -t | xargs kill -9 
+	kratos run
+
 # show help
 help:
 	@echo ''
