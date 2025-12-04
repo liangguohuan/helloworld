@@ -3,7 +3,9 @@ package server
 import (
 	"context"
 	nethttp "net/http"
+	"path/filepath"
 	"reflect"
+	"runtime"
 
 	userV1 "helloworld/api/user/v1"
 	"helloworld/app/user/internal/biz"
@@ -32,7 +34,7 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, user *service.UserService, com
 				casbinMiddleware.Casbin(casbinUc),
 			).Match(func(ctx context.Context, operation string) bool {
 				log.Infof("HTTP Operation: %s", operation)
-				if operation == "/api.user.v1.User/Login" || operation == "/api.user.v1.User/CreateUser" {
+				if operation == "/api.user.v1.User/Login" || operation == "/api.user.v1.User/CreateUser" || operation == "/casbin" {
 					return false
 				}
 				return true
@@ -97,9 +99,20 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, user *service.UserService, com
 	}
 	srv := http.NewServer(opts...)
 
+	// Register default index handler
+	srv.HandleFunc("/", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		w.Write([]byte("hello world"))
+	})
+
 	// Register Casbin UI handler
-	srv.HandleFunc("/casbin", func(w http.ResponseWriter, r *http.Request) {
-		nethttp.ServeFile(w, r, "app/user/web/casbin-ui.html")
+	srv.HandleFunc("/casbin", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		_, filename, _, _ := runtime.Caller(0)
+		root := filepath.Dir(filepath.Dir(filename))
+
+		relativePath := "../web/casbin-ui.html"
+		filePath := filepath.Join(root, relativePath)
+
+		nethttp.ServeFile(w, r, filePath)
 	})
 
 	userV1.RegisterUserHTTPServer(srv, user)

@@ -409,7 +409,7 @@
             padding: 12px 16px;
             border: 1px solid rgba(255, 255, 255, 0.3);
             border-radius: 8px;
-            background: rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
             color: #fff;
             font-size: 0.95rem;
             transition: all 0.3s ease;
@@ -419,12 +419,21 @@
         select:focus {
             outline: none;
             border-color: rgba(255, 255, 255, 0.6);
-            background: rgba(255, 255, 255, 0.15);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.4) 0%, rgba(118, 75, 162, 0.4) 100%);
         }
 
         select option {
-            background: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: #fff;
+            padding: 8px;
+        }
+
+        /* Compact pagination selects */
+        .pagination-controls select {
+            width: auto;
+            min-width: 100px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
         }
 
         .select-all-btn {
@@ -457,16 +466,21 @@
             padding: 12px 16px;
             border: 1px solid rgba(255, 255, 255, 0.3);
             border-radius: 8px;
-            background: rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
             color: #fff;
             font-size: 0.95rem;
             transition: all 0.3s ease;
         }
 
+        .dropdown-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
         .dropdown-input:focus {
             outline: none;
             border-color: rgba(255, 255, 255, 0.6);
-            background: rgba(255, 255, 255, 0.15);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
         }
 
         .dropdown-list {
@@ -474,27 +488,28 @@
             top: 100%;
             left: 0;
             width: 100%;
-            max-height: 200px;
+            max-height: 250px;
             overflow-y: auto;
-            background: rgba(40, 44, 52, 0.95);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
             border-radius: 8px;
             margin-top: 5px;
             z-index: 1000;
             display: none;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
         }
 
         .dropdown-list.active {
             display: block;
+            animation: fadeIn 0.2s ease;
         }
 
         .dropdown-item {
-            padding: 10px 15px;
+            padding: 12px 15px;
             cursor: pointer;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            transition: background 0.2s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.2s ease;
         }
 
         .dropdown-item:last-child {
@@ -502,17 +517,47 @@
         }
 
         .dropdown-item:hover {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(3px);
+        }
+
+        .dropdown-item.focused {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateX(3px);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
         }
 
         .dropdown-item .primary-text {
             font-weight: 600;
             display: block;
+            color: #fff;
         }
 
         .dropdown-item .secondary-text {
-            font-size: 0.8rem;
-            opacity: 0.7;
+            font-size: 0.85rem;
+            opacity: 0.8;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 2px;
+            display: block;
+        }
+
+        /* Custom scrollbar for dropdown */
+        .dropdown-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .dropdown-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .dropdown-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        .dropdown-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
         }
 
         @media (max-width: 768px) {
@@ -616,11 +661,11 @@
                                 placeholder="Search User (ID/Name/Email)" autocomplete="off">
                             <div class="dropdown-list" id="userDropdownList"></div>
                         </div>
-                        <input type="text" id="addRoleRole" list="rolesList" placeholder="Select or type role name"
-                            oninput="filterRoles(this.value)">
-                        <datalist id="rolesList">
-                            <!-- Roles will be populated here -->
-                        </datalist>
+                        <div class="searchable-dropdown" id="roleDropdownContainer2">
+                            <input type="text" id="addRoleRole" class="dropdown-input" placeholder="Search Role (Name)"
+                                autocomplete="off">
+                            <div class="dropdown-list" id="roleDropdownList2"></div>
+                        </div>
                         <button onclick="addRoleForUser()">➕ Add Role</button>
                     </div>
                 </div>
@@ -961,6 +1006,8 @@
 
             if (!input || !list) return;
 
+            let currentFocusIndex = -1;
+
             // Handle input changes with debouncing
             input.addEventListener('input', function () {
                 const query = this.value.trim();
@@ -969,6 +1016,7 @@
 
                 if (query.length === 0) {
                     list.classList.remove('active');
+                    currentFocusIndex = -1;
                     return;
                 }
 
@@ -978,13 +1026,52 @@
                         renderDropdownList(list, items, renderFunction, (item) => {
                             selectCallback(input, item);
                             list.classList.remove('active');
+                            currentFocusIndex = -1;
                         });
                         list.classList.add('active');
+                        currentFocusIndex = -1;
                     } catch (error) {
                         console.error('Error fetching dropdown data:', error);
                         list.classList.remove('active');
+                        currentFocusIndex = -1;
                     }
                 }, 300);
+            });
+
+            // Handle keyboard navigation
+            input.addEventListener('keydown', function (e) {
+                const items = list.querySelectorAll('.dropdown-item');
+
+                if (!list.classList.contains('active') || items.length === 0) {
+                    return;
+                }
+
+                switch (e.key) {
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        currentFocusIndex = (currentFocusIndex + 1) % items.length;
+                        updateFocus(items, currentFocusIndex);
+                        break;
+
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        currentFocusIndex = currentFocusIndex <= 0 ? items.length - 1 : currentFocusIndex - 1;
+                        updateFocus(items, currentFocusIndex);
+                        break;
+
+                    case 'Enter':
+                        e.preventDefault();
+                        if (currentFocusIndex >= 0 && currentFocusIndex < items.length) {
+                            items[currentFocusIndex].click();
+                        }
+                        break;
+
+                    case 'Escape':
+                        e.preventDefault();
+                        list.classList.remove('active');
+                        currentFocusIndex = -1;
+                        break;
+                }
             });
 
             // Handle focus
@@ -998,6 +1085,19 @@
             document.addEventListener('click', function (e) {
                 if (!input.contains(e.target) && !list.contains(e.target)) {
                     list.classList.remove('active');
+                    currentFocusIndex = -1;
+                }
+            });
+        }
+
+        // Helper function to update focus styling
+        function updateFocus(items, index) {
+            items.forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('focused');
+                    item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                } else {
+                    item.classList.remove('focused');
                 }
             });
         }
@@ -1068,6 +1168,17 @@
                 (input, user) => {
                     input.value = user.id;
                     input.setAttribute('data-user-name', user.name);
+                }
+            );
+
+            // Role dropdown for "Add Role to User"
+            setupSearchableDropdown(
+                'addRoleRole',
+                'roleDropdownList2',
+                fetchRolesForDropdown,
+                renderRoleItem,
+                (input, role) => {
+                    input.value = role.name;
                 }
             );
 
