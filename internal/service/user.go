@@ -1,0 +1,167 @@
+package service
+
+import (
+	"context"
+	"time"
+
+	pb "helloworld/api/user/v1"
+	"helloworld/internal/biz"
+	"helloworld/internal/data/ent"
+
+	"github.com/go-kratos/kratos/v2/errors"
+	"github.com/go-kratos/kratos/v2/log"
+)
+
+type UserService struct {
+	pb.UnimplementedUserServer
+
+	uc  *biz.UserUsecase
+	log *log.Helper
+}
+
+func NewUserService(uc *biz.UserUsecase, logger log.Logger) *UserService {
+	return &UserService{
+		uc:  uc,
+		log: log.NewHelper(logger),
+	}
+}
+
+func (s *UserService) CreateUser(ctx context.Context, req *pb.CreateUserRequest) (*pb.CreateUserReply, error) {
+	if err := req.Validate(); err != nil {
+		return nil, errors.BadRequest("INVALID_ARGUMENT", err.Error())
+	}
+	u := &biz.User{
+		Name:     req.Name,
+		Email:    req.Email,
+		Password: req.Password,
+	}
+	res, err := s.uc.Create(ctx, u)
+	if err != nil {
+		return nil, err
+	}
+	var phone string
+	if res.Phone != nil {
+		phone = *res.Phone
+	}
+	return &pb.CreateUserReply{
+		User: &pb.UserInfo{
+			Id:        res.ID,
+			Name:      res.Name,
+			Email:     res.Email,
+			Phone:     phone,
+			CreatedAt: res.CreatedAt.Format(time.RFC3339),
+			UpdatedAt: res.UpdatedAt.Format(time.RFC3339),
+		},
+	}, nil
+}
+func (s *UserService) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest) (*pb.UpdateUserReply, error) {
+	if err := req.Validate(); err != nil {
+		return nil, errors.BadRequest("INVALID_ARGUMENT", err.Error())
+	}
+	u := &biz.User{
+		ID:    req.Id,
+		Name:  req.Name,
+		Email: req.Email,
+	}
+	res, err := s.uc.Update(ctx, u)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, errors.NotFound("USER_NOT_FOUND", "user not found")
+		}
+		return nil, err
+	}
+	var phone string
+	if res.Phone != nil {
+		phone = *res.Phone
+	}
+	return &pb.UpdateUserReply{
+		User: &pb.UserInfo{
+			Id:        res.ID,
+			Name:      res.Name,
+			Email:     res.Email,
+			Phone:     phone,
+			CreatedAt: res.CreatedAt.Format(time.RFC3339),
+			UpdatedAt: res.UpdatedAt.Format(time.RFC3339),
+		},
+	}, nil
+}
+func (s *UserService) DeleteUser(ctx context.Context, req *pb.DeleteUserRequest) (*pb.DeleteUserReply, error) {
+	err := s.uc.Delete(ctx, req.Id)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, errors.NotFound("USER_NOT_FOUND", "user not found")
+		}
+		return nil, err
+	}
+	return &pb.DeleteUserReply{}, nil
+}
+func (s *UserService) GetUser(ctx context.Context, req *pb.GetUserRequest) (*pb.GetUserReply, error) {
+	u, err := s.uc.Get(ctx, req.Id)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, errors.NotFound("USER_NOT_FOUND", "user not found")
+		}
+		return nil, err
+	}
+	var phone string
+	if u.Phone != nil {
+		phone = *u.Phone
+	}
+	return &pb.GetUserReply{
+		User: &pb.UserInfo{
+			Id:        u.ID,
+			Name:      u.Name,
+			Email:     u.Email,
+			Phone:     phone,
+			CreatedAt: u.CreatedAt.Format(time.RFC3339),
+			UpdatedAt: u.UpdatedAt.Format(time.RFC3339),
+		},
+	}, nil
+}
+
+func (s *UserService) ListUser(ctx context.Context, req *pb.ListUserRequest) (*pb.ListUserReply, error) {
+	params := &biz.ListUserParams{
+		ListParams: biz.ListParams{
+			Page:     req.Page,
+			PageSize: req.PageSize,
+		},
+		Name: req.Name,
+	}
+	params.SetDefaults()
+	users, total, err := s.uc.List(ctx, params)
+	if err != nil {
+		return nil, err
+	}
+	results := make([]*pb.UserInfo, 0, len(users))
+	for _, u := range users {
+		var phone string
+		if u.Phone != nil {
+			phone = *u.Phone
+		}
+		results = append(results, &pb.UserInfo{
+			Id:        u.ID,
+			Name:      u.Name,
+			Email:     u.Email,
+			Phone:     phone,
+			CreatedAt: u.CreatedAt.Format(time.RFC3339),
+			UpdatedAt: u.UpdatedAt.Format(time.RFC3339),
+		})
+	}
+	return &pb.ListUserReply{
+		Results: results,
+		Total:   total,
+	}, nil
+}
+
+func (s *UserService) Login(ctx context.Context, req *pb.LoginRequest) (*pb.LoginReply, error) {
+	if err := req.Validate(); err != nil {
+		return nil, errors.BadRequest("INVALID_ARGUMENT", err.Error())
+	}
+	token, err := s.uc.Login(ctx, req.Email, req.Password)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.LoginReply{
+		Token: token,
+	}, nil
+}
