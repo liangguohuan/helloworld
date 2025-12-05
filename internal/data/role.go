@@ -26,7 +26,12 @@ func (r *roleRepo) List(ctx context.Context, params *biz.ListRoleParams) ([]*biz
 	query := r.data.db.Role.Query()
 
 	if params.Search != "" {
-		query.Where(role.NameContains(params.Search))
+		query = query.Where(
+			role.Or(
+				role.NameContains(params.Search),
+				role.DescriptionContains(params.Search),
+			),
+		)
 	}
 
 	total, err := query.Count(ctx)

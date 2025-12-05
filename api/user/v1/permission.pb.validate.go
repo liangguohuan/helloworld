@@ -1531,6 +1531,8 @@ func (m *GetPoliciesRequest) validate(all bool) error {
 
 	// no validation rules for PageSize
 
+	// no validation rules for Search
+
 	if len(errors) > 0 {
 		return GetPoliciesRequestMultiError(errors)
 	}

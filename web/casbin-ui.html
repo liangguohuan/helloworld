@@ -619,7 +619,11 @@
             <div id="usersTab" class="tab-content active">
                 <div class="card">
                     <h3>Users & Role Assignments</h3>
-                    <button onclick="loadUsers()">🔄 Refresh</button>
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px; align-items: center;">
+                        <input type="text" id="userSearchInput" placeholder="🔍 Search by ID, Name, or Email"
+                            style="flex: 1; padding: 10px;" oninput="searchUsers()">
+                        <button onclick="loadUsers()">🔄 Refresh</button>
+                    </div>
 
                     <div id="usersLoading" class="loading hidden">Loading users...</div>
                     <div class="table-container">
@@ -675,9 +679,12 @@
             <div id="policiesTab" class="tab-content">
                 <div class="card">
                     <h3>Access Policies</h3>
-                    <button onclick="loadPolicies()">🔄 Refresh List</button>
-                    <button onclick="reloadPolicy()" style="background: #48bb78; margin-left: 10px;">⚡ Reload from
-                        DB</button>
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px; align-items: center;">
+                        <input type="text" id="policySearchInput" placeholder="🔍 Search by Subject, Object, or Action"
+                            style="flex: 1; padding: 10px;" oninput="searchPolicies()">
+                        <button onclick="loadPolicies()">🔄 Refresh List</button>
+                        <button onclick="reloadPolicy()" style="background: #48bb78;">⚡ Reload from DB</button>
+                    </div>
 
                     <div id="policiesLoading" class="loading hidden">Loading policies...</div>
                     <div class="table-container">
@@ -724,8 +731,12 @@
             <div id="rolesTab" class="tab-content">
                 <div class="card">
                     <h3>Role Management</h3>
-                    <button onclick="loadRoles()">🔄 Refresh</button>
-                    <button onclick="openCreateRoleModal()" style="margin-left: 10px;">➕ Create Role</button>
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px; align-items: center;">
+                        <input type="text" id="roleSearchInput" placeholder="🔍 Search by Name or Description"
+                            style="flex: 1; padding: 10px;" oninput="searchRoles()">
+                        <button onclick="loadRoles()">🔄 Refresh</button>
+                        <button onclick="openCreateRoleModal()">➕ Create Role</button>
+                    </div>
 
                     <div id="rolesLoading" class="loading hidden">Loading roles...</div>
                     <div class="table-container">
@@ -972,6 +983,11 @@
         let token = localStorage.getItem('jwt_token'); // Initialize token from localStorage
         let currentUser = null;
         let currentBatchEditPolicies = [];
+        // Search state variables
+        let currentUserSearch = '';
+        let currentPolicySearch = '';
+        let currentRoleSearch = '';
+        let searchDebounceTimer = null;
 
         function setToken() {
             const urlInput = document.getElementById('apiUrl').value.trim();
@@ -998,7 +1014,6 @@
         }
 
         // Searchable Dropdown Utility Functions
-        let searchDebounceTimer = null;
 
         function setupSearchableDropdown(inputId, listId, fetchFunction, renderFunction, selectCallback) {
             const input = document.getElementById(inputId);
@@ -1258,7 +1273,8 @@
             tbody.innerHTML = '';
 
             try {
-                const response = await apiCall(`/v1/users?page=${currentUserPage}&page_size=${currentUserPageSize}`);
+                const searchParam = currentUserSearch ? `&name=${encodeURIComponent(currentUserSearch)}` : '';
+                const response = await apiCall(`/v1/users?page=${currentUserPage}&page_size=${currentUserPageSize}${searchParam}`);
                 const users = response.data.results || [];
                 totalUsers = response.data.total || 0;
 
@@ -1343,13 +1359,14 @@
             tbody.innerHTML = '';
 
             try {
-                const response = await apiCall(`/v1/roles?page=${currentRolePage}&page_size=${currentRolePageSize}`);
+                const searchParam = currentRoleSearch ? `&search=${encodeURIComponent(currentRoleSearch)}` : '';
+                const response = await apiCall(`/v1/roles?page=${currentRolePage}&page_size=${currentRolePageSize}${searchParam}`);
                 const roles = response.data.roles || [];
                 totalRoles = response.data.total || 0;
 
                 // Cache all roles for dropdown (fetch all if needed)
                 if (allRoles.length === 0 || allRoles.length !== totalRoles) {
-                    const allResponse = await apiCall(`/v1/roles?page=1&page_size=1000`);
+                    const allResponse = await apiCall(`/v1/roles?page=1&page_size=1000${searchParam}`);
                     allRoles = allResponse.data.roles || [];
                     populateRolesDropdown();
                 }
@@ -1467,6 +1484,7 @@
                 }
 
                 closeRoleModal();
+                allRoles = []; // Invalidate cache to force reload
                 loadRoles();
             } catch (error) {
                 console.error('Error saving role:', error);
@@ -1545,7 +1563,8 @@
             tbody.innerHTML = '';
 
             try {
-                const response = await apiCall(`/v1/permissions/policies?page=${currentPolicyPage}&page_size=${currentPolicyPageSize}`);
+                const searchParam = currentPolicySearch ? `&search=${encodeURIComponent(currentPolicySearch)}` : '';
+                const response = await apiCall(`/v1/permissions/policies?page=${currentPolicyPage}&page_size=${currentPolicyPageSize}${searchParam}`);
                 const policies = response.data.policies || [];
                 totalPolicies = response.data.total || 0;
 
@@ -1561,7 +1580,7 @@
                     policies.forEach(policy => {
                         const tr = document.createElement('tr');
                         tr.innerHTML = `
-                            <td><span class="role-badge">${policy.subject}</span></td>
+                            <td><span class="role-badge" onclick="batchEditSubject('${policy.subject}')" style="cursor: pointer; text-decoration: underline;" title="Click to batch edit policies for this role">${policy.subject}</span></td>
                             <td>${policy.object}</td>
                             <td><span class="action-badge action-${policy.action}">${policy.action}</span></td>
                             <td>
@@ -2347,6 +2366,49 @@
                 closeBatchEditPoliciesModal();
             }
         });
+
+
+        // Search functionality for Users table (server-side with debouncing)
+        function searchUsers() {
+            const searchInput = document.getElementById('userSearchInput');
+            const query = searchInput.value.trim();
+
+            clearTimeout(searchDebounceTimer);
+
+            searchDebounceTimer = setTimeout(() => {
+                currentUserSearch = query;
+                currentUserPage = 1; // Reset to first page
+                loadUsers();
+            }, 300);
+        }
+
+        // Search functionality for Policies table (server-side with debouncing)
+        function searchPolicies() {
+            const searchInput = document.getElementById('policySearchInput');
+            const query = searchInput.value.trim();
+
+            clearTimeout(searchDebounceTimer);
+
+            searchDebounceTimer = setTimeout(() => {
+                currentPolicySearch = query;
+                currentPolicyPage = 1; // Reset to first page
+                loadPolicies();
+            }, 300);
+        }
+
+        // Search functionality for Roles table (server-side with debouncing)
+        function searchRoles() {
+            const searchInput = document.getElementById('roleSearchInput');
+            const query = searchInput.value.trim();
+
+            clearTimeout(searchDebounceTimer);
+
+            searchDebounceTimer = setTimeout(() => {
+                currentRoleSearch = query;
+                currentRolePage = 1; // Reset to first page
+                loadRoles();
+            }, 300);
+        }
     </script>
 </body>
 

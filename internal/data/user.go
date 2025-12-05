@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"helloworld/internal/biz"
@@ -70,9 +71,19 @@ func (r *userRepo) GetUser(ctx context.Context, id int64) (*biz.User, error) {
 func (r *userRepo) ListUser(ctx context.Context, params *biz.ListUserParams) ([]*biz.User, int64, error) {
 	query := r.data.db.User.Query()
 
-	// Apply name filter if provided (case-insensitive)
+	// Apply multi-field search if provided (searches ID, Name, or Email)
 	if params.Name != "" {
-		query = query.Where(user.NameContainsFold(params.Name))
+		// Convert to int64 for ID search, ignore error if not a number
+		var idSearch int64
+		_, _ = fmt.Sscanf(params.Name, "%d", &idSearch)
+
+		query = query.Where(
+			user.Or(
+				user.IDEQ(idSearch),                 // Search by ID
+				user.NameContainsFold(params.Name),  // Search by Name (case-insensitive)
+				user.EmailContainsFold(params.Name), // Search by Email (case-insensitive)
+			),
+		)
 	}
 
 	// Get total count

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"strings"
 
 	pb "helloworld/api/user/v1"
 	"helloworld/internal/biz"
@@ -105,13 +106,32 @@ func (s *PermissionService) DeletePolicy(ctx context.Context, req *pb.DeletePoli
 }
 
 func (s *PermissionService) GetPolicies(ctx context.Context, req *pb.GetPoliciesRequest) (*pb.GetPoliciesReply, error) {
-	policies, total, err := s.uc.GetPolicy(ctx, req.Page, req.PageSize)
+	policies, _, err := s.uc.GetPolicy(ctx, req.Page, req.PageSize)
 	if err != nil {
 		return nil, errors.InternalServer("GET_POLICIES_FAILED", err.Error())
 	}
+
 	var result []*pb.PolicyRule
+	searchLower := ""
+	if req.Search != "" {
+		searchLower = strings.ToLower(req.Search)
+	}
+
 	for _, policy := range policies {
 		if len(policy) >= 3 {
+			// Apply search filter if provided (searches subject, object, or action)
+			if searchLower != "" {
+				subject := strings.ToLower(policy[0])
+				object := strings.ToLower(policy[1])
+				action := strings.ToLower(policy[2])
+
+				if !strings.Contains(subject, searchLower) &&
+					!strings.Contains(object, searchLower) &&
+					!strings.Contains(action, searchLower) {
+					continue
+				}
+			}
+
 			result = append(result, &pb.PolicyRule{
 				Subject: policy[0],
 				Object:  policy[1],
@@ -119,9 +139,10 @@ func (s *PermissionService) GetPolicies(ctx context.Context, req *pb.GetPolicies
 			})
 		}
 	}
+
 	return &pb.GetPoliciesReply{
 		Policies: result,
-		Total:    total,
+		Total:    int32(len(result)), // Update total to reflect filtered count
 	}, nil
 }
 

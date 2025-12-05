@@ -143,6 +143,7 @@ message DeletePolicyReply {
 message GetPoliciesRequest {
 	int32 page = 1;
 	int32 page_size = 2;
+	string search = 3;  // Search across subject, object, and action
 }
 
 message PolicyRule {
