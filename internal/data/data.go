@@ -5,6 +5,8 @@ import (
 	"helloworld/internal/conf"
 	"helloworld/internal/data/ent"
 	"helloworld/internal/data/ent/migrate"
+	"helloworld/internal/data/sqllogger"
+	stdlog "log"
 
 	"github.com/go-kratos/kratos/v2/log"
 	"github.com/google/wire"
@@ -27,7 +29,9 @@ func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 		return nil, nil, err
 	}
 
-	// Enable SQL query logging
+	// Enable SQL query logging to files (logs/sql/sql-YYYY-MM-DD.log)
+	logDir := "logs/sql"
+	stdlog.SetOutput(sqllogger.NewWriter(logDir))
 	client = client.Debug()
 
 	// Run the auto migration tool with options to handle existing schema
