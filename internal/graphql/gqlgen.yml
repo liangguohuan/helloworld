@@ -1,0 +1,28 @@
+schema:
+  - "internal/graphql/schema/*.graphqls"
+
+exec:
+  filename: internal/graphql/generated/generated.go
+  package: generated
+
+resolver:
+  layout: follow-schema
+  dir: internal/graphql/resolver
+  package: resolver
+  filename_template: "{name}.resolvers.go"
+
+# gqlgen uses autobind to match types with ent generated types.
+autobind:
+  - helloworld/internal/data/ent
+
+models:
+  ID:
+    model:
+      - github.com/99designs/gqlgen/graphql.Int64
+  Int:
+    model:
+      - github.com/99designs/gqlgen/graphql.Int
+      - github.com/99designs/gqlgen/graphql.Int64
+  Node:
+    model:
+      - helloworld/internal/data/ent.Noder

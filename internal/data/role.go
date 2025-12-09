@@ -60,7 +60,7 @@ func (r *roleRepo) List(ctx context.Context, params *biz.ListRoleParams) ([]*biz
 	return rv, total, nil
 }
 
-func (r *roleRepo) Get(ctx context.Context, id int) (*biz.Role, error) {
+func (r *roleRepo) Get(ctx context.Context, id int64) (*biz.Role, error) {
 	v, err := r.data.db.Role.Get(ctx, id)
 	if err != nil {
 		return nil, err
@@ -108,7 +108,7 @@ func (r *roleRepo) Update(ctx context.Context, role *biz.Role) (*biz.Role, error
 	}, nil
 }
 
-func (r *roleRepo) Delete(ctx context.Context, id int) error {
+func (r *roleRepo) Delete(ctx context.Context, id int64) error {
 	return r.data.db.Role.DeleteOneID(id).Exec(ctx)
 }
 

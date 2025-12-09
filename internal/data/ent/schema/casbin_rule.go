@@ -1,7 +1,9 @@
 package schema
 
 import (
+	"entgo.io/contrib/entgql"
 	"entgo.io/ent"
+	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 )
@@ -41,5 +43,13 @@ func (CasbinRule) Fields() []ent.Field {
 func (CasbinRule) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("ptype", "v0", "v1", "v2", "v3", "v4", "v5"),
+	}
+}
+
+// Annotations of CasbinRule.
+func (CasbinRule) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		// Skip CasbinRule from GraphQL (internal use only)
+		entgql.Skip(entgql.SkipAll),
 	}
 }

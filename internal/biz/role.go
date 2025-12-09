@@ -13,7 +13,7 @@ var (
 )
 
 type Role struct {
-	ID          int
+	ID          int64
 	Name        string
 	Description string
 	CreatedAt   time.Time
@@ -28,10 +28,10 @@ type ListRoleParams struct {
 
 type RoleRepo interface {
 	List(ctx context.Context, params *ListRoleParams) ([]*Role, int, error)
-	Get(ctx context.Context, id int) (*Role, error)
+	Get(ctx context.Context, id int64) (*Role, error)
 	Create(ctx context.Context, role *Role) (*Role, error)
 	Update(ctx context.Context, role *Role) (*Role, error)
-	Delete(ctx context.Context, id int) error
+	Delete(ctx context.Context, id int64) error
 	FindByName(ctx context.Context, name string) (*Role, error)
 }
 
@@ -105,7 +105,7 @@ func (uc *RoleUsecase) Update(ctx context.Context, role *Role) (*Role, error) {
 	return updated, nil
 }
 
-func (uc *RoleUsecase) Delete(ctx context.Context, id int) error {
+func (uc *RoleUsecase) Delete(ctx context.Context, id int64) error {
 	role, err := uc.repo.Get(ctx, id)
 	if err != nil {
 		return err

@@ -3,7 +3,9 @@ package schema
 import (
 	"time"
 
+	"entgo.io/contrib/entgql"
 	"entgo.io/ent"
+	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 )
@@ -16,6 +18,7 @@ type Role struct {
 // Fields of the Role.
 func (Role) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int64("id"),
 		field.String("name").
 			Unique().
 			NotEmpty().
@@ -38,5 +41,14 @@ func (Role) Fields() []ent.Field {
 func (Role) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("name").Unique(),
+	}
+}
+
+// Annotations of the Role.
+func (Role) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entgql.QueryField(),
+		entgql.Mutations(entgql.MutationCreate(), entgql.MutationUpdate()),
+		entgql.RelayConnection(),
 	}
 }

@@ -10,6 +10,8 @@ import (
 	userV1 "helloworld/api/user/v1"
 	"helloworld/internal/biz"
 	"helloworld/internal/conf"
+	"helloworld/internal/data"
+	"helloworld/internal/graphql"
 	casbinMiddleware "helloworld/internal/middleware"
 	"helloworld/internal/service"
 
@@ -22,7 +24,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, ac *conf.Auth, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *http.Server {
+func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *http.Server {
 	var opts = []http.ServerOption{
 		http.Filter(CORSFilter()),
 		http.Middleware(
@@ -34,7 +36,7 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, user *service.UserService, com
 				casbinMiddleware.Casbin(casbinUc),
 			).Match(func(ctx context.Context, operation string) bool {
 				log.Infof("HTTP Operation: %s", operation)
-				if operation == "/api.user.v1.User/Login" || operation == "/api.user.v1.User/CreateUser" || operation == "/casbin" {
+				if operation == "/api.user.v1.User/Login" || operation == "/api.user.v1.User/CreateUser" || operation == "/casbin" || operation == "/query" || operation == "/graphql" {
 					return false
 				}
 				return true
@@ -113,6 +115,15 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, user *service.UserService, com
 		filePath := filepath.Join(root, relativePath)
 
 		nethttp.ServeFile(w, r, filePath)
+	})
+
+	// Register GraphQL handlers
+	gqlHandler := graphql.NewHandler(dataLayer.EntClient())
+	srv.HandleFunc("/query", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		gqlHandler.ServeHTTP(w, r)
+	})
+	srv.HandleFunc("/graphql", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		graphql.NewPlaygroundHandler("GraphQL Playground", "/query").ServeHTTP(w, r)
 	})
 
 	userV1.RegisterUserHTTPServer(srv, user)

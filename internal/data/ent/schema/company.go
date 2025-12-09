@@ -3,7 +3,9 @@ package schema
 import (
 	"time"
 
+	"entgo.io/contrib/entgql"
 	"entgo.io/ent"
+	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 )
 
@@ -25,4 +27,13 @@ func (Company) Fields() []ent.Field {
 // Edges of the Company.
 func (Company) Edges() []ent.Edge {
 	return nil
+}
+
+// Annotations of the Company.
+func (Company) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entgql.QueryField(),
+		entgql.Mutations(entgql.MutationCreate(), entgql.MutationUpdate()),
+		entgql.RelayConnection(),
+	}
 }

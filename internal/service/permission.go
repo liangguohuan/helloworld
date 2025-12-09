@@ -231,7 +231,7 @@ func (s *PermissionService) CreateRole(ctx context.Context, req *pb.CreateRoleRe
 
 func (s *PermissionService) UpdateRole(ctx context.Context, req *pb.UpdateRoleRequest) (*pb.UpdateRoleReply, error) {
 	role, err := s.roleUc.Update(ctx, &biz.Role{
-		ID:          int(req.Id),
+		ID:          int64(req.Id),
 		Name:        req.Name,
 		Description: req.Description,
 	})
@@ -250,7 +250,7 @@ func (s *PermissionService) UpdateRole(ctx context.Context, req *pb.UpdateRoleRe
 }
 
 func (s *PermissionService) DeleteRole(ctx context.Context, req *pb.DeleteRoleRequest) (*pb.DeleteRoleReply, error) {
-	err := s.roleUc.Delete(ctx, int(req.Id))
+	err := s.roleUc.Delete(ctx, int64(req.Id))
 	if err != nil {
 		return nil, err
 	}

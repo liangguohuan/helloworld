@@ -22,6 +22,11 @@ type Data struct {
 	db *ent.Client
 }
 
+// EntClient returns the ent client for GraphQL integration.
+func (d *Data) EntClient() *ent.Client {
+	return d.db
+}
+
 // NewData .
 func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 	client, err := ent.Open(c.Database.Driver, c.Database.Source)
