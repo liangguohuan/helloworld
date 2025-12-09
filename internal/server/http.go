@@ -36,7 +36,9 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 				casbinMiddleware.Casbin(casbinUc),
 			).Match(func(ctx context.Context, operation string) bool {
 				log.Infof("HTTP Operation: %s", operation)
-				if operation == "/api.user.v1.User/Login" || operation == "/api.user.v1.User/CreateUser" || operation == "/casbin" || operation == "/query" || operation == "/graphql" {
+				// Whitelist: Login and CreateUser don't require authentication
+				// Note: /casbin, /graphql use HandleFunc and don't go through middleware
+				if operation == "/api.user.v1.User/Login" || operation == "/api.user.v1.User/CreateUser" {
 					return false
 				}
 				return true
@@ -118,10 +120,13 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 	})
 
 	// Register GraphQL handlers
-	gqlHandler := graphql.NewHandler(dataLayer.EntClient())
+	// /query endpoint - requires JWT authentication
+	gqlHandler := graphql.NewAuthHandler(dataLayer.EntClient(), ac.Key)
 	srv.HandleFunc("/query", func(w nethttp.ResponseWriter, r *nethttp.Request) {
 		gqlHandler.ServeHTTP(w, r)
 	})
+
+	// /graphql playground - no auth required
 	srv.HandleFunc("/graphql", func(w nethttp.ResponseWriter, r *nethttp.Request) {
 		graphql.NewPlaygroundHandler("GraphQL Playground", "/query").ServeHTTP(w, r)
 	})
