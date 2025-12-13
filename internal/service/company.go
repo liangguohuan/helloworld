@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	pb "helloworld/api/user/v1"
+	pb "helloworld/api/base/v1"
 	"helloworld/internal/biz"
 	"helloworld/internal/data/ent"
 

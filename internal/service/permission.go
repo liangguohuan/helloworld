@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	pb "helloworld/api/user/v1"
+	pb "helloworld/api/auth/v1"
 	"helloworld/internal/biz"
 
 	"github.com/go-kratos/kratos/v2/errors"

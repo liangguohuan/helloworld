@@ -32,7 +32,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.ListCompanyReply'
+                                $ref: '#/components/schemas/api.base.v1.ListCompanyReply'
         post:
             tags:
                 - Company
@@ -41,7 +41,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.CreateCompanyRequest'
+                            $ref: '#/components/schemas/api.base.v1.CreateCompanyRequest'
                 required: true
             responses:
                 "200":
@@ -49,7 +49,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.CreateCompanyReply'
+                                $ref: '#/components/schemas/api.base.v1.CreateCompanyReply'
     /v1/companies/{id}:
         get:
             tags:
@@ -67,7 +67,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.GetCompanyReply'
+                                $ref: '#/components/schemas/api.base.v1.GetCompanyReply'
         put:
             tags:
                 - Company
@@ -82,7 +82,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.UpdateCompanyRequest'
+                            $ref: '#/components/schemas/api.base.v1.UpdateCompanyRequest'
                 required: true
             responses:
                 "200":
@@ -90,7 +90,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.UpdateCompanyReply'
+                                $ref: '#/components/schemas/api.base.v1.UpdateCompanyReply'
         delete:
             tags:
                 - Company
@@ -107,7 +107,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.DeleteCompanyReply'
+                                $ref: '#/components/schemas/api.base.v1.DeleteCompanyReply'
     /v1/login:
         post:
             tags:
@@ -117,7 +117,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.LoginRequest'
+                            $ref: '#/components/schemas/api.auth.v1.LoginRequest'
                 required: true
             responses:
                 "200":
@@ -125,7 +125,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.LoginReply'
+                                $ref: '#/components/schemas/api.auth.v1.LoginReply'
     /v1/permissions/policies:
         get:
             tags:
@@ -152,7 +152,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.GetPoliciesReply'
+                                $ref: '#/components/schemas/api.auth.v1.GetPoliciesReply'
         put:
             tags:
                 - Permission
@@ -161,7 +161,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.UpdatePolicyRequest'
+                            $ref: '#/components/schemas/api.auth.v1.UpdatePolicyRequest'
                 required: true
             responses:
                 "200":
@@ -169,7 +169,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.UpdatePolicyReply'
+                                $ref: '#/components/schemas/api.auth.v1.UpdatePolicyReply'
         post:
             tags:
                 - Permission
@@ -178,7 +178,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.AddPolicyRequest'
+                            $ref: '#/components/schemas/api.auth.v1.AddPolicyRequest'
                 required: true
             responses:
                 "200":
@@ -186,7 +186,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.AddPolicyReply'
+                                $ref: '#/components/schemas/api.auth.v1.AddPolicyReply'
         delete:
             tags:
                 - Permission
@@ -210,7 +210,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.DeletePolicyReply'
+                                $ref: '#/components/schemas/api.auth.v1.DeletePolicyReply'
     /v1/permissions/reload:
         post:
             tags:
@@ -222,7 +222,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.ReloadPolicyReply'
+                                $ref: '#/components/schemas/api.auth.v1.ReloadPolicyReply'
     /v1/permissions/roles:
         post:
             tags:
@@ -232,7 +232,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.AddRoleForUserRequest'
+                            $ref: '#/components/schemas/api.auth.v1.AddRoleForUserRequest'
                 required: true
             responses:
                 "200":
@@ -240,7 +240,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.AddRoleForUserReply'
+                                $ref: '#/components/schemas/api.auth.v1.AddRoleForUserReply'
         delete:
             tags:
                 - Permission
@@ -260,7 +260,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.DeleteRoleForUserReply'
+                                $ref: '#/components/schemas/api.auth.v1.DeleteRoleForUserReply'
     /v1/permissions/roles/{userId}:
         get:
             tags:
@@ -278,7 +278,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.GetRolesForUserReply'
+                                $ref: '#/components/schemas/api.auth.v1.GetRolesForUserReply'
     /v1/roles:
         get:
             tags:
@@ -306,7 +306,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.ListRolesReply'
+                                $ref: '#/components/schemas/api.auth.v1.ListRolesReply'
         post:
             tags:
                 - Permission
@@ -315,7 +315,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.CreateRoleRequest'
+                            $ref: '#/components/schemas/api.auth.v1.CreateRoleRequest'
                 required: true
             responses:
                 "200":
@@ -323,7 +323,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.CreateRoleReply'
+                                $ref: '#/components/schemas/api.auth.v1.CreateRoleReply'
     /v1/roles/{id}:
         put:
             tags:
@@ -340,7 +340,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.UpdateRoleRequest'
+                            $ref: '#/components/schemas/api.auth.v1.UpdateRoleRequest'
                 required: true
             responses:
                 "200":
@@ -348,7 +348,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.UpdateRoleReply'
+                                $ref: '#/components/schemas/api.auth.v1.UpdateRoleReply'
         delete:
             tags:
                 - Permission
@@ -366,7 +366,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.DeleteRoleReply'
+                                $ref: '#/components/schemas/api.auth.v1.DeleteRoleReply'
     /v1/users:
         get:
             tags:
@@ -393,7 +393,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.ListUserReply'
+                                $ref: '#/components/schemas/api.auth.v1.ListUserReply'
         post:
             tags:
                 - User
@@ -402,7 +402,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.CreateUserRequest'
+                            $ref: '#/components/schemas/api.auth.v1.CreateUserRequest'
                 required: true
             responses:
                 "200":
@@ -410,7 +410,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.CreateUserReply'
+                                $ref: '#/components/schemas/api.auth.v1.CreateUserReply'
     /v1/users/{id}:
         get:
             tags:
@@ -428,7 +428,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.GetUserReply'
+                                $ref: '#/components/schemas/api.auth.v1.GetUserReply'
         put:
             tags:
                 - User
@@ -443,7 +443,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.user.v1.UpdateUserRequest'
+                            $ref: '#/components/schemas/api.auth.v1.UpdateUserRequest'
                 required: true
             responses:
                 "200":
@@ -451,7 +451,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.UpdateUserReply'
+                                $ref: '#/components/schemas/api.auth.v1.UpdateUserReply'
         delete:
             tags:
                 - User
@@ -468,15 +468,15 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.user.v1.DeleteUserReply'
+                                $ref: '#/components/schemas/api.auth.v1.DeleteUserReply'
 components:
     schemas:
-        api.user.v1.AddPolicyReply:
+        api.auth.v1.AddPolicyReply:
             type: object
             properties:
                 success:
                     type: boolean
-        api.user.v1.AddPolicyRequest:
+        api.auth.v1.AddPolicyRequest:
             type: object
             properties:
                 subject:
@@ -485,57 +485,36 @@ components:
                     type: string
                 action:
                     type: string
-        api.user.v1.AddRoleForUserReply:
+        api.auth.v1.AddRoleForUserReply:
             type: object
             properties:
                 success:
                     type: boolean
-        api.user.v1.AddRoleForUserRequest:
+        api.auth.v1.AddRoleForUserRequest:
             type: object
             properties:
                 userId:
                     type: string
                 role:
                     type: string
-        api.user.v1.CompanyInfo:
-            type: object
-            properties:
-                id:
-                    type: string
-                name:
-                    type: string
-                created_at:
-                    type: string
-                updated_at:
-                    type: string
-        api.user.v1.CreateCompanyReply:
-            type: object
-            properties:
-                company:
-                    $ref: '#/components/schemas/api.user.v1.CompanyInfo'
-        api.user.v1.CreateCompanyRequest:
-            type: object
-            properties:
-                name:
-                    type: string
-        api.user.v1.CreateRoleReply:
+        api.auth.v1.CreateRoleReply:
             type: object
             properties:
                 role:
-                    $ref: '#/components/schemas/api.user.v1.RoleInfo'
-        api.user.v1.CreateRoleRequest:
+                    $ref: '#/components/schemas/api.auth.v1.RoleInfo'
+        api.auth.v1.CreateRoleRequest:
             type: object
             properties:
                 name:
                     type: string
                 description:
                     type: string
-        api.user.v1.CreateUserReply:
+        api.auth.v1.CreateUserReply:
             type: object
             properties:
                 user:
-                    $ref: '#/components/schemas/api.user.v1.UserInfo'
-        api.user.v1.CreateUserRequest:
+                    $ref: '#/components/schemas/api.auth.v1.UserInfo'
+        api.auth.v1.CreateUserRequest:
             type: object
             properties:
                 name:
@@ -544,95 +523,78 @@ components:
                     type: string
                 password:
                     type: string
-        api.user.v1.DeleteCompanyReply:
+        api.auth.v1.DeletePolicyReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        api.auth.v1.DeleteRoleForUserReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        api.auth.v1.DeleteRoleReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+        api.auth.v1.DeleteUserReply:
             type: object
             properties: {}
-        api.user.v1.DeletePolicyReply:
-            type: object
-            properties:
-                success:
-                    type: boolean
-        api.user.v1.DeleteRoleForUserReply:
-            type: object
-            properties:
-                success:
-                    type: boolean
-        api.user.v1.DeleteRoleReply:
-            type: object
-            properties:
-                success:
-                    type: boolean
-        api.user.v1.DeleteUserReply:
-            type: object
-            properties: {}
-        api.user.v1.GetCompanyReply:
-            type: object
-            properties:
-                company:
-                    $ref: '#/components/schemas/api.user.v1.CompanyInfo'
-        api.user.v1.GetPoliciesReply:
+        api.auth.v1.GetPoliciesReply:
             type: object
             properties:
                 policies:
                     type: array
                     items:
-                        $ref: '#/components/schemas/api.user.v1.PolicyRule'
+                        $ref: '#/components/schemas/api.auth.v1.PolicyRule'
                 total:
                     type: integer
                     format: int32
-        api.user.v1.GetRolesForUserReply:
+        api.auth.v1.GetRolesForUserReply:
             type: object
             properties:
                 roles:
                     type: array
                     items:
                         type: string
-        api.user.v1.GetUserReply:
+        api.auth.v1.GetUserReply:
             type: object
             properties:
                 user:
-                    $ref: '#/components/schemas/api.user.v1.UserInfo'
-        api.user.v1.ListCompanyReply:
-            type: object
-            properties:
-                results:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/api.user.v1.CompanyInfo'
-                total:
-                    type: string
-        api.user.v1.ListRolesReply:
+                    $ref: '#/components/schemas/api.auth.v1.UserInfo'
+        api.auth.v1.ListRolesReply:
             type: object
             properties:
                 roles:
                     type: array
                     items:
-                        $ref: '#/components/schemas/api.user.v1.RoleInfo'
+                        $ref: '#/components/schemas/api.auth.v1.RoleInfo'
                 total:
                     type: integer
                     format: int32
-        api.user.v1.ListUserReply:
+        api.auth.v1.ListUserReply:
             type: object
             properties:
                 results:
                     type: array
                     items:
-                        $ref: '#/components/schemas/api.user.v1.UserInfo'
+                        $ref: '#/components/schemas/api.auth.v1.UserInfo'
                 total:
                     type: string
-        api.user.v1.LoginReply:
+        api.auth.v1.LoginReply:
             type: object
             properties:
                 token:
                     type: string
-        api.user.v1.LoginRequest:
+        api.auth.v1.LoginRequest:
             type: object
             properties:
                 email:
                     type: string
                 password:
                     type: string
-        api.user.v1.PolicyRule:
+        api.auth.v1.PolicyRule:
             type: object
             properties:
                 subject:
@@ -641,12 +603,12 @@ components:
                     type: string
                 action:
                     type: string
-        api.user.v1.ReloadPolicyReply:
+        api.auth.v1.ReloadPolicyReply:
             type: object
             properties:
                 success:
                     type: boolean
-        api.user.v1.RoleInfo:
+        api.auth.v1.RoleInfo:
             type: object
             properties:
                 id:
@@ -660,24 +622,12 @@ components:
                     type: string
                 updatedAt:
                     type: string
-        api.user.v1.UpdateCompanyReply:
-            type: object
-            properties:
-                company:
-                    $ref: '#/components/schemas/api.user.v1.CompanyInfo'
-        api.user.v1.UpdateCompanyRequest:
-            type: object
-            properties:
-                id:
-                    type: string
-                name:
-                    type: string
-        api.user.v1.UpdatePolicyReply:
+        api.auth.v1.UpdatePolicyReply:
             type: object
             properties:
                 success:
                     type: boolean
-        api.user.v1.UpdatePolicyRequest:
+        api.auth.v1.UpdatePolicyRequest:
             type: object
             properties:
                 oldSubject:
@@ -692,12 +642,12 @@ components:
                     type: string
                 newAction:
                     type: string
-        api.user.v1.UpdateRoleReply:
+        api.auth.v1.UpdateRoleReply:
             type: object
             properties:
                 role:
-                    $ref: '#/components/schemas/api.user.v1.RoleInfo'
-        api.user.v1.UpdateRoleRequest:
+                    $ref: '#/components/schemas/api.auth.v1.RoleInfo'
+        api.auth.v1.UpdateRoleRequest:
             type: object
             properties:
                 id:
@@ -707,12 +657,12 @@ components:
                     type: string
                 description:
                     type: string
-        api.user.v1.UpdateUserReply:
+        api.auth.v1.UpdateUserReply:
             type: object
             properties:
                 user:
-                    $ref: '#/components/schemas/api.user.v1.UserInfo'
-        api.user.v1.UpdateUserRequest:
+                    $ref: '#/components/schemas/api.auth.v1.UserInfo'
+        api.auth.v1.UpdateUserRequest:
             type: object
             properties:
                 id:
@@ -721,7 +671,7 @@ components:
                     type: string
                 email:
                     type: string
-        api.user.v1.UserInfo:
+        api.auth.v1.UserInfo:
             type: object
             properties:
                 id:
@@ -735,6 +685,56 @@ components:
                 created_at:
                     type: string
                 updated_at:
+                    type: string
+        api.base.v1.CompanyInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                created_at:
+                    type: string
+                updated_at:
+                    type: string
+        api.base.v1.CreateCompanyReply:
+            type: object
+            properties:
+                company:
+                    $ref: '#/components/schemas/api.base.v1.CompanyInfo'
+        api.base.v1.CreateCompanyRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+        api.base.v1.DeleteCompanyReply:
+            type: object
+            properties: {}
+        api.base.v1.GetCompanyReply:
+            type: object
+            properties:
+                company:
+                    $ref: '#/components/schemas/api.base.v1.CompanyInfo'
+        api.base.v1.ListCompanyReply:
+            type: object
+            properties:
+                results:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.base.v1.CompanyInfo'
+                total:
+                    type: string
+        api.base.v1.UpdateCompanyReply:
+            type: object
+            properties:
+                company:
+                    $ref: '#/components/schemas/api.base.v1.CompanyInfo'
+        api.base.v1.UpdateCompanyRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
                     type: string
 tags:
     - name: Company

@@ -1,4 +1,5 @@
 # GraphQL schema for mutations - ent.graphqls auto-generates Query and types
+scalar Time
 
 type Mutation {
   createUser(input: CreateUserInput!): User! @auth(policy: "/users", act: "create")

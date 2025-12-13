@@ -7,7 +7,8 @@ import (
 	"reflect"
 	"runtime"
 
-	userV1 "helloworld/api/user/v1"
+	authV1 "helloworld/api/auth/v1"
+	baseV1 "helloworld/api/base/v1"
 	"helloworld/internal/biz"
 	"helloworld/internal/conf"
 	"helloworld/internal/data"
@@ -38,7 +39,7 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 				log.Infof("HTTP Operation: %s", operation)
 				// Whitelist: Login and CreateUser don't require authentication
 				// Note: /casbin, /graphql use HandleFunc and don't go through middleware
-				if operation == "/api.user.v1.User/Login" || operation == "/api.user.v1.User/CreateUser" {
+				if operation == "/api.auth.v1.User/Login" || operation == "/api.auth.v1.User/CreateUser" {
 					return false
 				}
 				return true
@@ -131,8 +132,8 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 		graphql.NewPlaygroundHandler("GraphQL Playground", "/query").ServeHTTP(w, r)
 	})
 
-	userV1.RegisterUserHTTPServer(srv, user)
-	userV1.RegisterCompanyHTTPServer(srv, company)
-	userV1.RegisterPermissionHTTPServer(srv, permission)
+	authV1.RegisterUserHTTPServer(srv, user)
+	authV1.RegisterPermissionHTTPServer(srv, permission)
+	baseV1.RegisterCompanyHTTPServer(srv, company)
 	return srv
 }

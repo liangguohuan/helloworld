@@ -2,7 +2,8 @@ package server
 
 import (
 	"context"
-	userV1 "helloworld/api/user/v1"
+	authV1 "helloworld/api/auth/v1"
+	baseV1 "helloworld/api/base/v1"
 	"helloworld/internal/biz"
 	"helloworld/internal/conf"
 	casbinMiddleware "helloworld/internal/middleware"
@@ -45,8 +46,8 @@ func NewGRPCServer(c *conf.Server, ac *conf.Auth, user *service.UserService, com
 		opts = append(opts, grpc.Timeout(c.Grpc.Timeout.AsDuration()))
 	}
 	srv := grpc.NewServer(opts...)
-	userV1.RegisterUserServer(srv, user)
-	userV1.RegisterCompanyServer(srv, company)
-	userV1.RegisterPermissionServer(srv, permission)
+	authV1.RegisterUserServer(srv, user)
+	authV1.RegisterPermissionServer(srv, permission)
+	baseV1.RegisterCompanyServer(srv, company)
 	return srv
 }
