@@ -233,7 +233,7 @@ type Query {
     Filtering options for Companies returned from the connection.
     """
     where: CompanyWhereInput
-  ): CompanyConnection!
+  ): CompanyConnection! @auth(policy: "/companies", act: "read")
   roles(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -259,7 +259,7 @@ type Query {
     Filtering options for Roles returned from the connection.
     """
     where: RoleWhereInput
-  ): RoleConnection!
+  ): RoleConnection! @auth(policy: "/roles", act: "read")
   users(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -285,7 +285,7 @@ type Query {
     Filtering options for Users returned from the connection.
     """
     where: UserWhereInput
-  ): UserConnection!
+  ): UserConnection! @auth(policy: "/users", act: "read")
 }
 type Role implements Node {
   id: ID!

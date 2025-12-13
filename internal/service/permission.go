@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	pb "helloworld/api/user/v1"
@@ -147,10 +148,13 @@ func (s *PermissionService) GetPolicies(ctx context.Context, req *pb.GetPolicies
 }
 
 func (s *PermissionService) ReloadPolicy(ctx context.Context, req *pb.ReloadPolicyRequest) (*pb.ReloadPolicyReply, error) {
+	fmt.Println("DEBUG: ReloadPolicy called")
 	err := s.uc.ReloadPolicy(ctx)
 	if err != nil {
+		fmt.Printf("DEBUG: ReloadPolicy failed: %v\n", err)
 		return nil, errors.InternalServer("RELOAD_POLICY_FAILED", err.Error())
 	}
+	fmt.Println("DEBUG: ReloadPolicy success")
 	return &pb.ReloadPolicyReply{Success: true}, nil
 }
 

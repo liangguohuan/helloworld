@@ -121,7 +121,7 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 
 	// Register GraphQL handlers
 	// /query endpoint - requires JWT authentication
-	gqlHandler := graphql.NewAuthHandler(dataLayer.EntClient(), ac.Key)
+	gqlHandler := graphql.NewAuthHandler(dataLayer.EntClient(), ac.Key, casbinUc)
 	srv.HandleFunc("/query", func(w nethttp.ResponseWriter, r *nethttp.Request) {
 		gqlHandler.ServeHTTP(w, r)
 	})

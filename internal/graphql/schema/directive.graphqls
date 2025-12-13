@@ -1,0 +1,4 @@
+directive @auth(
+  policy: String!
+  act: String!
+) on FIELD_DEFINITION

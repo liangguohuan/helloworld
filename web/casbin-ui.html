@@ -720,9 +720,12 @@
 
                 <div class="card">
                     <h3>Add New Policies</h3>
-                    <button onclick="openAddPolicyModal()" style="width: auto;">➕ Add Policies (Batch)</button>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <button onclick="openAddSinglePolicyModal()" style="width: auto;">➕ Add Policies</button>
+                        <button onclick="openAddPolicyModal()" style="width: auto;">➕ Add Policies (Batch)</button>
+                    </div>
                     <p style="font-size: 0.9rem; opacity: 0.8; margin-top: 10px;">
-                        💡 Click to add policies with batch selection of APIs and actions
+                        💡 Click to add a single policy or batch selection of APIs and actions
                     </p>
                 </div>
             </div>
@@ -818,6 +821,8 @@
                         <label>Action</label>
                         <select id="editAction">
                             <option value="*">ALL (*)</option>
+                            <option value="read">read</option>
+                            <option value="write">write</option>
                             <option value="GET">GET</option>
                             <option value="POST">POST</option>
                             <option value="PUT">PUT</option>
@@ -860,6 +865,46 @@
                 <div class="modal-footer">
                     <button class="secondary" onclick="closeAddPolicyModal()">Cancel</button>
                     <button onclick="saveBatchPolicies()">💾 Add Policies</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Single Policy Modal -->
+        <div id="addSinglePolicyModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>➕ Add Policy</h3>
+                    <button class="modal-close" onclick="closeAddSinglePolicyModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-form-group">
+                        <label>Subject (Role)</label>
+                        <div class="searchable-dropdown" id="singlePolicyRoleDropdownContainer">
+                            <input type="text" id="addSinglePolicySubject" class="dropdown-input"
+                                placeholder="Search Role (Name)" autocomplete="off">
+                            <div class="dropdown-list" id="singlePolicyRoleDropdownList"></div>
+                        </div>
+                    </div>
+                    <div class="modal-form-group">
+                        <label>Object (Resource)</label>
+                        <input type="text" id="addSinglePolicyObject" placeholder="e.g., /api.user.v1.User/*">
+                    </div>
+                    <div class="modal-form-group">
+                        <label>Action</label>
+                        <select id="addSinglePolicyAction">
+                            <option value="*">ALL (*)</option>
+                            <option value="read">read</option>
+                            <option value="write">write</option>
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="secondary" onclick="closeAddSinglePolicyModal()">Cancel</button>
+                    <button onclick="saveSinglePolicy()">💾 Add Policy</button>
                 </div>
             </div>
         </div>
@@ -1207,6 +1252,17 @@
                     input.value = role.name;
                 }
             );
+
+            // Role dropdown for "Add Single Policy"
+            setupSearchableDropdown(
+                'addSinglePolicySubject',
+                'singlePolicyRoleDropdownList',
+                fetchRolesForDropdown,
+                renderRoleItem,
+                (input, role) => {
+                    input.value = role.name;
+                }
+            );
         }
 
 
@@ -1242,7 +1298,8 @@
             try {
                 const response = await fetch(`${apiUrl}${endpoint}`, {
                     ...options,
-                    headers
+                    headers,
+                    cache: 'no-store'
                 });
 
                 const data = await response.json();
@@ -1989,6 +2046,46 @@
             document.getElementById('addPolicyModal').classList.remove('active');
         }
 
+        function openAddSinglePolicyModal() {
+            // Reset form
+            document.getElementById('addSinglePolicySubject').value = '';
+            document.getElementById('addSinglePolicyObject').value = '';
+            document.getElementById('addSinglePolicyAction').value = '*';
+            
+            // Show modal
+            document.getElementById('addSinglePolicyModal').classList.add('active');
+        }
+
+        function closeAddSinglePolicyModal() {
+            document.getElementById('addSinglePolicyModal').classList.remove('active');
+        }
+
+        async function saveSinglePolicy() {
+            const subject = document.getElementById('addSinglePolicySubject').value.trim();
+            const object = document.getElementById('addSinglePolicyObject').value.trim();
+            const action = document.getElementById('addSinglePolicyAction').value.trim();
+
+            if (!subject || !object || !action) {
+                showAlert('Please fill in all policy fields', 'error');
+                return; // Keep modal open
+            }
+
+            try {
+                await apiCall('/v1/permissions/policies', {
+                    method: 'POST',
+                    body: JSON.stringify({ subject, object, action })
+                });
+
+                showAlert(`Policy added: ${subject} -> ${object} (${action})`, 'success');
+                closeAddSinglePolicyModal();
+                loadPolicies();
+            } catch (error) {
+                console.error('Error adding policy:', error);
+                showAlert(`Error: ${error.message}`, 'error');
+                // Keep modal open on error
+            }
+        }
+
         function toggleSelectAllObjects() {
             const checkboxes = document.querySelectorAll('#objectCheckboxGroup input[type="checkbox"]');
             const allChecked = Array.from(checkboxes).every(cb => cb.checked);
@@ -2066,12 +2163,21 @@
             }
         });
 
+        // Close add single policy modal when clicking outside
+        document.addEventListener('click', function (event) {
+            const modal = document.getElementById('addSinglePolicyModal');
+            if (event.target === modal) {
+                closeAddSinglePolicyModal();
+            }
+        });
+
         // Update Escape key handler to close all modals
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
                 closeEditModal();
                 closeEditRoleModal();
                 closeAddPolicyModal();
+                closeAddSinglePolicyModal();
                 closeBatchEditPoliciesModal();
             }
         });

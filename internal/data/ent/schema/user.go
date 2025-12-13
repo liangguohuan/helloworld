@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
+	"github.com/vektah/gqlparser/v2/ast"
 )
 
 // User holds the schema definition for the User entity.
@@ -37,7 +38,10 @@ func (User) Edges() []ent.Edge {
 // Annotations of the User.
 func (User) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entgql.QueryField(),
+		entgql.QueryField().Directives(entgql.NewDirective("auth",
+			&ast.Argument{Name: "policy", Value: &ast.Value{Raw: "/users", Kind: ast.StringValue}},
+			&ast.Argument{Name: "act", Value: &ast.Value{Raw: "read", Kind: ast.StringValue}},
+		)),
 		entgql.Mutations(entgql.MutationCreate(), entgql.MutationUpdate()),
 		entgql.RelayConnection(),
 	}

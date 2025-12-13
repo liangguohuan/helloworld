@@ -45,6 +45,7 @@ type ResolverRoot interface {
 }
 
 type DirectiveRoot struct {
+	Auth func(ctx context.Context, obj any, next graphql.Resolver, policy string, act string) (res any, err error)
 }
 
 type ComplexityRoot struct {
@@ -662,6 +663,11 @@ func (ec *executionContext) introspectType(name string) (*introspection.Type, er
 }
 
 var sources = []*ast.Source{
+	{Name: "../schema/directive.graphqls", Input: `directive @auth(
+  policy: String!
+  act: String!
+) on FIELD_DEFINITION
+`, BuiltIn: false},
 	{Name: "../schema/ent.graphqls", Input: `directive @goField(forceResolver: Boolean, name: String, omittable: Boolean) on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
 directive @goModel(model: String, models: [String!], forceGenerate: Boolean) on OBJECT | INPUT_OBJECT | SCALAR | ENUM | INTERFACE | UNION
 type Company implements Node {
@@ -897,7 +903,7 @@ type Query {
     Filtering options for Companies returned from the connection.
     """
     where: CompanyWhereInput
-  ): CompanyConnection!
+  ): CompanyConnection! @auth(policy: "/companies", act: "read")
   roles(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -923,7 +929,7 @@ type Query {
     Filtering options for Roles returned from the connection.
     """
     where: RoleWhereInput
-  ): RoleConnection!
+  ): RoleConnection! @auth(policy: "/roles", act: "read")
   users(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -949,7 +955,7 @@ type Query {
     Filtering options for Users returned from the connection.
     """
     where: UserWhereInput
-  ): UserConnection!
+  ): UserConnection! @auth(policy: "/users", act: "read")
 }
 type Role implements Node {
   id: ID!
@@ -1273,17 +1279,17 @@ input UserWhereInput {
 	{Name: "../schema/schema.graphqls", Input: `# GraphQL schema for mutations - ent.graphqls auto-generates Query and types
 
 type Mutation {
-  createUser(input: CreateUserInput!): User!
-  updateUser(id: ID!, input: UpdateUserInput!): User!
-  deleteUser(id: ID!): Boolean!
+  createUser(input: CreateUserInput!): User! @auth(policy: "/users", act: "create")
+  updateUser(id: ID!, input: UpdateUserInput!): User! @auth(policy: "/users", act: "update")
+  deleteUser(id: ID!): Boolean! @auth(policy: "/users", act: "delete")
   
-  createCompany(input: CreateCompanyInput!): Company!
-  updateCompany(id: ID!, input: UpdateCompanyInput!): Company!
-  deleteCompany(id: ID!): Boolean!
+  createCompany(input: CreateCompanyInput!): Company! @auth(policy: "/companies", act: "create")
+  updateCompany(id: ID!, input: UpdateCompanyInput!): Company! @auth(policy: "/companies", act: "update")
+  deleteCompany(id: ID!): Boolean! @auth(policy: "/companies", act: "delete")
   
-  createRole(input: CreateRoleInput!): Role!
-  updateRole(id: ID!, input: UpdateRoleInput!): Role!
-  deleteRole(id: ID!): Boolean!
+  createRole(input: CreateRoleInput!): Role! @auth(policy: "/roles", act: "create")
+  updateRole(id: ID!, input: UpdateRoleInput!): Role! @auth(policy: "/roles", act: "update")
+  deleteRole(id: ID!): Boolean! @auth(policy: "/roles", act: "delete")
 }
 `, BuiltIn: false},
 }
@@ -1292,6 +1298,22 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 // endregion ************************** generated!.gotpl **************************
 
 // region    ***************************** args.gotpl *****************************
+
+func (ec *executionContext) dir_auth_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "policy", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["policy"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "act", ec.unmarshalNString2string)
+	if err != nil {
+		return nil, err
+	}
+	args["act"] = arg1
+	return args, nil
+}
 
 func (ec *executionContext) field_Mutation_createCompany_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
@@ -1882,7 +1904,30 @@ func (ec *executionContext) _Mutation_createUser(ctx context.Context, field grap
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Mutation().CreateUser(ctx, fc.Args["input"].(ent.CreateUserInput))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/users")
+				if err != nil {
+					var zeroVal *ent.User
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "create")
+				if err != nil {
+					var zeroVal *ent.User
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal *ent.User
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNUser2ᚖhelloworldᚋinternalᚋdataᚋentᚐUser,
 		true,
 		true,
@@ -1939,7 +1984,30 @@ func (ec *executionContext) _Mutation_updateUser(ctx context.Context, field grap
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Mutation().UpdateUser(ctx, fc.Args["id"].(int64), fc.Args["input"].(ent.UpdateUserInput))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/users")
+				if err != nil {
+					var zeroVal *ent.User
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "update")
+				if err != nil {
+					var zeroVal *ent.User
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal *ent.User
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNUser2ᚖhelloworldᚋinternalᚋdataᚋentᚐUser,
 		true,
 		true,
@@ -1996,7 +2064,30 @@ func (ec *executionContext) _Mutation_deleteUser(ctx context.Context, field grap
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Mutation().DeleteUser(ctx, fc.Args["id"].(int64))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/users")
+				if err != nil {
+					var zeroVal bool
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "delete")
+				if err != nil {
+					var zeroVal bool
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal bool
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNBoolean2bool,
 		true,
 		true,
@@ -2037,7 +2128,30 @@ func (ec *executionContext) _Mutation_createCompany(ctx context.Context, field g
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Mutation().CreateCompany(ctx, fc.Args["input"].(ent.CreateCompanyInput))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/companies")
+				if err != nil {
+					var zeroVal *ent.Company
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "create")
+				if err != nil {
+					var zeroVal *ent.Company
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal *ent.Company
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNCompany2ᚖhelloworldᚋinternalᚋdataᚋentᚐCompany,
 		true,
 		true,
@@ -2088,7 +2202,30 @@ func (ec *executionContext) _Mutation_updateCompany(ctx context.Context, field g
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Mutation().UpdateCompany(ctx, fc.Args["id"].(int64), fc.Args["input"].(ent.UpdateCompanyInput))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/companies")
+				if err != nil {
+					var zeroVal *ent.Company
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "update")
+				if err != nil {
+					var zeroVal *ent.Company
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal *ent.Company
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNCompany2ᚖhelloworldᚋinternalᚋdataᚋentᚐCompany,
 		true,
 		true,
@@ -2139,7 +2276,30 @@ func (ec *executionContext) _Mutation_deleteCompany(ctx context.Context, field g
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Mutation().DeleteCompany(ctx, fc.Args["id"].(int64))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/companies")
+				if err != nil {
+					var zeroVal bool
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "delete")
+				if err != nil {
+					var zeroVal bool
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal bool
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNBoolean2bool,
 		true,
 		true,
@@ -2180,7 +2340,30 @@ func (ec *executionContext) _Mutation_createRole(ctx context.Context, field grap
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Mutation().CreateRole(ctx, fc.Args["input"].(ent.CreateRoleInput))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/roles")
+				if err != nil {
+					var zeroVal *ent.Role
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "create")
+				if err != nil {
+					var zeroVal *ent.Role
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal *ent.Role
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNRole2ᚖhelloworldᚋinternalᚋdataᚋentᚐRole,
 		true,
 		true,
@@ -2233,7 +2416,30 @@ func (ec *executionContext) _Mutation_updateRole(ctx context.Context, field grap
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Mutation().UpdateRole(ctx, fc.Args["id"].(int64), fc.Args["input"].(ent.UpdateRoleInput))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/roles")
+				if err != nil {
+					var zeroVal *ent.Role
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "update")
+				if err != nil {
+					var zeroVal *ent.Role
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal *ent.Role
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNRole2ᚖhelloworldᚋinternalᚋdataᚋentᚐRole,
 		true,
 		true,
@@ -2286,7 +2492,30 @@ func (ec *executionContext) _Mutation_deleteRole(ctx context.Context, field grap
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Mutation().DeleteRole(ctx, fc.Args["id"].(int64))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/roles")
+				if err != nil {
+					var zeroVal bool
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "delete")
+				if err != nil {
+					var zeroVal bool
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal bool
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNBoolean2bool,
 		true,
 		true,
@@ -2525,7 +2754,30 @@ func (ec *executionContext) _Query_companies(ctx context.Context, field graphql.
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Query().Companies(ctx, fc.Args["after"].(*entgql.Cursor[int64]), fc.Args["first"].(*int), fc.Args["before"].(*entgql.Cursor[int64]), fc.Args["last"].(*int), fc.Args["where"].(*ent.CompanyWhereInput))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/companies")
+				if err != nil {
+					var zeroVal *ent.CompanyConnection
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "read")
+				if err != nil {
+					var zeroVal *ent.CompanyConnection
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal *ent.CompanyConnection
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNCompanyConnection2ᚖhelloworldᚋinternalᚋdataᚋentᚐCompanyConnection,
 		true,
 		true,
@@ -2574,7 +2826,30 @@ func (ec *executionContext) _Query_roles(ctx context.Context, field graphql.Coll
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Query().Roles(ctx, fc.Args["after"].(*entgql.Cursor[int64]), fc.Args["first"].(*int), fc.Args["before"].(*entgql.Cursor[int64]), fc.Args["last"].(*int), fc.Args["where"].(*ent.RoleWhereInput))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/roles")
+				if err != nil {
+					var zeroVal *ent.RoleConnection
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "read")
+				if err != nil {
+					var zeroVal *ent.RoleConnection
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal *ent.RoleConnection
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNRoleConnection2ᚖhelloworldᚋinternalᚋdataᚋentᚐRoleConnection,
 		true,
 		true,
@@ -2623,7 +2898,30 @@ func (ec *executionContext) _Query_users(ctx context.Context, field graphql.Coll
 			fc := graphql.GetFieldContext(ctx)
 			return ec.resolvers.Query().Users(ctx, fc.Args["after"].(*entgql.Cursor[int64]), fc.Args["first"].(*int), fc.Args["before"].(*entgql.Cursor[int64]), fc.Args["last"].(*int), fc.Args["where"].(*ent.UserWhereInput))
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/users")
+				if err != nil {
+					var zeroVal *ent.UserConnection
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "read")
+				if err != nil {
+					var zeroVal *ent.UserConnection
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal *ent.UserConnection
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
 		ec.marshalNUserConnection2ᚖhelloworldᚋinternalᚋdataᚋentᚐUserConnection,
 		true,
 		true,

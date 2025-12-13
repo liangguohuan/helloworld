@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
+	"github.com/vektah/gqlparser/v2/ast"
 )
 
 // Company holds the schema definition for the Company entity.
@@ -32,7 +33,10 @@ func (Company) Edges() []ent.Edge {
 // Annotations of the Company.
 func (Company) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entgql.QueryField(),
+		entgql.QueryField().Directives(entgql.NewDirective("auth",
+			&ast.Argument{Name: "policy", Value: &ast.Value{Raw: "/companies", Kind: ast.StringValue}},
+			&ast.Argument{Name: "act", Value: &ast.Value{Raw: "read", Kind: ast.StringValue}},
+		)),
 		entgql.Mutations(entgql.MutationCreate(), entgql.MutationUpdate()),
 		entgql.RelayConnection(),
 	}

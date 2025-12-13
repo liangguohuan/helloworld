@@ -14,6 +14,7 @@ require (
 	github.com/google/wire v0.7.0
 	github.com/hashicorp/go-multierror v1.1.1
 	github.com/lib/pq v1.10.9
+	github.com/urfave/cli/v3 v3.6.1
 	github.com/vektah/gqlparser/v2 v2.5.31
 	go.uber.org/automaxprocs v1.5.1
 	golang.org/x/crypto v0.45.0

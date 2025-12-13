@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"github.com/vektah/gqlparser/v2/ast"
 )
 
 // Role holds the schema definition for the Role entity.
@@ -47,7 +48,10 @@ func (Role) Indexes() []ent.Index {
 // Annotations of the Role.
 func (Role) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entgql.QueryField(),
+		entgql.QueryField().Directives(entgql.NewDirective("auth",
+			&ast.Argument{Name: "policy", Value: &ast.Value{Raw: "/roles", Kind: ast.StringValue}},
+			&ast.Argument{Name: "act", Value: &ast.Value{Raw: "read", Kind: ast.StringValue}},
+		)),
 		entgql.Mutations(entgql.MutationCreate(), entgql.MutationUpdate()),
 		entgql.RelayConnection(),
 	}
