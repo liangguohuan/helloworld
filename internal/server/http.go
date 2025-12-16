@@ -14,7 +14,7 @@ import (
 	"helloworld/internal/biz"
 	"helloworld/internal/conf"
 	"helloworld/internal/data"
-	"helloworld/internal/graphql"
+	graphqlHandler "helloworld/internal/graphql/handler"
 	casbinMiddleware "helloworld/internal/middleware"
 	"helloworld/internal/service"
 
@@ -145,14 +145,14 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 
 	// Register GraphQL handlers
 	// /query endpoint - requires JWT authentication
-	gqlHandler := graphql.NewAuthHandler(dataLayer.EntClient(), ac.Key, casbinUc)
+	gqlHandler := graphqlHandler.NewAuthHandler(dataLayer.EntClient(), ac.Key, casbinUc)
 	srv.HandleFunc("/query", func(w nethttp.ResponseWriter, r *nethttp.Request) {
 		gqlHandler.ServeHTTP(w, r)
 	})
 
 	// /graphql playground - no auth required
 	srv.HandleFunc("/graphql", func(w nethttp.ResponseWriter, r *nethttp.Request) {
-		graphql.NewPlaygroundHandler("GraphQL Playground", "/query").ServeHTTP(w, r)
+		graphqlHandler.NewPlaygroundHandler("GraphQL Playground", "/query").ServeHTTP(w, r)
 	})
 
 	authV1.RegisterUserHTTPServer(srv, user)

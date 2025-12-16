@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"helloworld/internal/data/ent"
+	graphql1 "helloworld/internal/graphql"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -80,12 +81,13 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		Companies    func(childComplexity int, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.CompanyWhereInput) int
-		GetUserRoles func(childComplexity int, userID string) int
-		Node         func(childComplexity int, id int64) int
-		Nodes        func(childComplexity int, ids []int64) int
-		Roles        func(childComplexity int, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.RoleWhereInput) int
-		Users        func(childComplexity int, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.UserWhereInput) int
+		Companies     func(childComplexity int, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.CompanyWhereInput) int
+		GetUserRoles  func(childComplexity int, userID string) int
+		GetUsersRoles func(childComplexity int, userIds []string) int
+		Node          func(childComplexity int, id int64) int
+		Nodes         func(childComplexity int, ids []int64) int
+		Roles         func(childComplexity int, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.RoleWhereInput) int
+		Users         func(childComplexity int, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.UserWhereInput) int
 	}
 
 	Role struct {
@@ -127,6 +129,11 @@ type ComplexityRoot struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
 	}
+
+	UserRoles struct {
+		Roles  func(childComplexity int) int
+		UserID func(childComplexity int) int
+	}
 }
 
 type MutationResolver interface {
@@ -140,6 +147,7 @@ type QueryResolver interface {
 	Roles(ctx context.Context, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.RoleWhereInput) (*ent.RoleConnection, error)
 	Users(ctx context.Context, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.UserWhereInput) (*ent.UserConnection, error)
 	GetUserRoles(ctx context.Context, userID string) ([]string, error)
+	GetUsersRoles(ctx context.Context, userIds []string) ([]*graphql1.UserRoles, error)
 }
 
 type executableSchema struct {
@@ -288,6 +296,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.Query.GetUserRoles(childComplexity, args["userId"].(string)), true
+	case "Query.getUsersRoles":
+		if e.complexity.Query.GetUsersRoles == nil {
+			break
+		}
+
+		args, err := ec.field_Query_getUsersRoles_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.GetUsersRoles(childComplexity, args["userIds"].([]string)), true
 	case "Query.node":
 		if e.complexity.Query.Node == nil {
 			break
@@ -470,6 +489,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.UserEdge.Node(childComplexity), true
+
+	case "UserRoles.roles":
+		if e.complexity.UserRoles.Roles == nil {
+			break
+		}
+
+		return e.complexity.UserRoles.Roles(childComplexity), true
+	case "UserRoles.userId":
+		if e.complexity.UserRoles.UserID == nil {
+			break
+		}
+
+		return e.complexity.UserRoles.UserID(childComplexity), true
 
 	}
 	return 0, false
@@ -1197,6 +1229,11 @@ input UserWhereInput {
 	{Name: "../schema/schema.graphqls", Input: `# GraphQL schema for mutations - ent.graphqls auto-generates Query and types
 scalar Time
 
+type UserRoles {
+  userId: String!
+  roles: [String!]!
+}
+
 extend type Mutation {
   # User-Role Management
   addUserRole(userId: String!, role: String!): Boolean! @auth(policy: "/permissions", act: "create")
@@ -1206,6 +1243,7 @@ extend type Mutation {
 extend type Query {
   # User-Role Management
   getUserRoles(userId: String!): [String!]! @auth(policy: "/permissions", act: "read")
+  getUsersRoles(userIds: [String!]!): [UserRoles!]! @auth(policy: "/permissions", act: "read")
 }
 `, BuiltIn: false},
 }
@@ -1313,6 +1351,17 @@ func (ec *executionContext) field_Query_getUserRoles_args(ctx context.Context, r
 		return nil, err
 	}
 	args["userId"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_getUsersRoles_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "userIds", ec.unmarshalNString2ᚕstringᚄ)
+	if err != nil {
+		return nil, err
+	}
+	args["userIds"] = arg0
 	return args, nil
 }
 
@@ -2345,6 +2394,76 @@ func (ec *executionContext) fieldContext_Query_getUserRoles(ctx context.Context,
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_getUsersRoles(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Query_getUsersRoles,
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.resolvers.Query().GetUsersRoles(ctx, fc.Args["userIds"].([]string))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				policy, err := ec.unmarshalNString2string(ctx, "/permissions")
+				if err != nil {
+					var zeroVal []*graphql1.UserRoles
+					return zeroVal, err
+				}
+				act, err := ec.unmarshalNString2string(ctx, "read")
+				if err != nil {
+					var zeroVal []*graphql1.UserRoles
+					return zeroVal, err
+				}
+				if ec.directives.Auth == nil {
+					var zeroVal []*graphql1.UserRoles
+					return zeroVal, errors.New("directive auth is not implemented")
+				}
+				return ec.directives.Auth(ctx, nil, directive0, policy, act)
+			}
+
+			next = directive1
+			return next
+		},
+		ec.marshalNUserRoles2ᚕᚖhelloworldᚋinternalᚋgraphqlᚐUserRolesᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Query_getUsersRoles(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "userId":
+				return ec.fieldContext_UserRoles_userId(ctx, field)
+			case "roles":
+				return ec.fieldContext_UserRoles_roles(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type UserRoles", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_getUsersRoles_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query___type(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -3146,6 +3265,64 @@ func (ec *executionContext) fieldContext_UserEdge_cursor(_ context.Context, fiel
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Cursor does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _UserRoles_userId(ctx context.Context, field graphql.CollectedField, obj *graphql1.UserRoles) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_UserRoles_userId,
+		func(ctx context.Context) (any, error) {
+			return obj.UserID, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_UserRoles_userId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "UserRoles",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _UserRoles_roles(ctx context.Context, field graphql.CollectedField, obj *graphql1.UserRoles) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_UserRoles_roles,
+		func(ctx context.Context) (any, error) {
+			return obj.Roles, nil
+		},
+		nil,
+		ec.marshalNString2ᚕstringᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_UserRoles_roles(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "UserRoles",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
 		},
 	}
 	return fc, nil
@@ -6644,6 +6821,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "getUsersRoles":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_getUsersRoles(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
@@ -6942,6 +7141,50 @@ func (ec *executionContext) _UserEdge(ctx context.Context, sel ast.SelectionSet,
 			out.Values[i] = ec._UserEdge_node(ctx, field, obj)
 		case "cursor":
 			out.Values[i] = ec._UserEdge_cursor(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var userRolesImplementors = []string{"UserRoles"}
+
+func (ec *executionContext) _UserRoles(ctx context.Context, sel ast.SelectionSet, obj *graphql1.UserRoles) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, userRolesImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("UserRoles")
+		case "userId":
+			out.Values[i] = ec._UserRoles_userId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "roles":
+			out.Values[i] = ec._UserRoles_roles(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -7545,6 +7788,60 @@ func (ec *executionContext) marshalNUserConnection2ᚖhelloworldᚋinternalᚋda
 		return graphql.Null
 	}
 	return ec._UserConnection(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNUserRoles2ᚕᚖhelloworldᚋinternalᚋgraphqlᚐUserRolesᚄ(ctx context.Context, sel ast.SelectionSet, v []*graphql1.UserRoles) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNUserRoles2ᚖhelloworldᚋinternalᚋgraphqlᚐUserRoles(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNUserRoles2ᚖhelloworldᚋinternalᚋgraphqlᚐUserRoles(ctx context.Context, sel ast.SelectionSet, v *graphql1.UserRoles) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._UserRoles(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNUserWhereInput2ᚖhelloworldᚋinternalᚋdataᚋentᚐUserWhereInput(ctx context.Context, v any) (*ent.UserWhereInput, error) {

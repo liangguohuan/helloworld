@@ -13,6 +13,7 @@ type CasbinRepo interface {
 	AddRoleForUser(ctx context.Context, user, role string) (bool, error)
 	DeleteRoleForUser(ctx context.Context, user, role string) (bool, error)
 	GetRolesForUser(ctx context.Context, user string) ([]string, error)
+	GetRolesForUsers(ctx context.Context, users []string) (map[string][]string, error)
 	AddPolicy(ctx context.Context, sub, obj, act string) (bool, error)
 	DeletePolicy(ctx context.Context, sub, obj, act string) (bool, error)
 	GetPolicy(ctx context.Context) ([][]string, error)
@@ -50,6 +51,10 @@ func (uc *CasbinUsecase) DeleteRoleForUser(ctx context.Context, user, role strin
 
 func (uc *CasbinUsecase) GetRolesForUser(ctx context.Context, user string) ([]string, error) {
 	return uc.repo.GetRolesForUser(ctx, user)
+}
+
+func (uc *CasbinUsecase) GetRolesForUsers(ctx context.Context, users []string) (map[string][]string, error) {
+	return uc.repo.GetRolesForUsers(ctx, users)
 }
 
 func (uc *CasbinUsecase) AddPolicy(ctx context.Context, sub, obj, act string) (bool, error) {

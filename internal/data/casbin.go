@@ -87,6 +87,18 @@ func (r *casbinRepo) GetRolesForUser(ctx context.Context, user string) ([]string
 	return r.enforcer.GetRolesForUser(user)
 }
 
+func (r *casbinRepo) GetRolesForUsers(ctx context.Context, users []string) (map[string][]string, error) {
+	result := make(map[string][]string, len(users))
+	for _, user := range users {
+		roles, err := r.enforcer.GetRolesForUser(user)
+		if err != nil {
+			return nil, err
+		}
+		result[user] = roles
+	}
+	return result, nil
+}
+
 func (r *casbinRepo) AddPolicy(ctx context.Context, sub, obj, act string) (bool, error) {
 	added, err := r.enforcer.AddPolicy(sub, obj, act)
 	if err != nil {

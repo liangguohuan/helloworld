@@ -7,6 +7,7 @@ package resolver
 
 import (
 	"context"
+	graphql1 "helloworld/internal/graphql"
 	"helloworld/internal/graphql/generated"
 )
 
@@ -35,6 +36,22 @@ func (r *queryResolver) GetUserRoles(ctx context.Context, userID string) ([]stri
 		return nil, err
 	}
 	return roles, nil
+}
+
+// GetUsersRoles is the resolver for the getUsersRoles field.
+func (r *queryResolver) GetUsersRoles(ctx context.Context, userIds []string) ([]*graphql1.UserRoles, error) {
+	rolesMap, err := r.uc.GetRolesForUsers(ctx, userIds)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*graphql1.UserRoles, 0, len(rolesMap))
+	for userID, roles := range rolesMap {
+		result = append(result, &graphql1.UserRoles{
+			UserID: userID,
+			Roles:  roles,
+		})
+	}
+	return result, nil
 }
 
 // Mutation returns generated.MutationResolver implementation.

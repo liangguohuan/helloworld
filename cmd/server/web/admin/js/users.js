@@ -130,7 +130,7 @@ const Users = {
             this.state.users = data.users?.edges?.map(edge => edge.node) || [];
             this.state.total = data.users?.totalCount || 0;
             
-            this.renderUsers();
+            await this.renderUsers();
             this.updatePagination();
             
         } catch (error) {
@@ -142,7 +142,7 @@ const Users = {
     },
 
     // 渲染用户表格
-    renderUsers() {
+    async renderUsers() {
         const tbody = document.getElementById('users-table-body');
         tbody.innerHTML = '';
         
@@ -157,11 +157,18 @@ const Users = {
             return;
         }
         
-        this.state.users.forEach(async (user) => {
+        // 批量获取用户角色
+        const userIds = this.state.users.map(user => user.id);
+        const rolesResults = await GraphQL.getUsersRoles(userIds);
+        const rolesMap = {};
+        rolesResults.forEach(item => {
+            rolesMap[item.userId] = item.roles;
+        });
+        
+        // 渲染每一行
+        this.state.users.forEach(user => {
             const tr = document.createElement('tr');
-            
-            // 获取用户角色
-            const roles = await GraphQL.getUserRoles(user.id);
+            const roles = rolesMap[user.id] || [];
             
             tr.innerHTML = `
                 <td>${user.id}</td>

@@ -1,6 +1,11 @@
 # GraphQL schema for mutations - ent.graphqls auto-generates Query and types
 scalar Time
 
+type UserRoles {
+  userId: String!
+  roles: [String!]!
+}
+
 extend type Mutation {
   # User-Role Management
   addUserRole(userId: String!, role: String!): Boolean! @auth(policy: "/permissions", act: "create")
@@ -10,4 +15,5 @@ extend type Mutation {
 extend type Query {
   # User-Role Management
   getUserRoles(userId: String!): [String!]! @auth(policy: "/permissions", act: "read")
+  getUsersRoles(userIds: [String!]!): [UserRoles!]! @auth(policy: "/permissions", act: "read")
 }

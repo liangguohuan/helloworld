@@ -345,6 +345,26 @@ const GraphQL = {
         }
     },
 
+    // 批量获取用户角色
+    async getUsersRoles(userIds) {
+        const query = `
+            query GetUsersRoles($userIds: [String!]!) {
+                getUsersRoles(userIds: $userIds) {
+                    userId
+                    roles
+                }
+            }
+        `;
+        
+        try {
+            const data = await this.query(query, { userIds });
+            return data.getUsersRoles || [];
+        } catch (error) {
+            console.error('批量获取用户角色错误:', error);
+            return [];
+        }
+    },
+
     // 添加用户角色
     async addUserRole(userId, role) {
         const mutation = `
