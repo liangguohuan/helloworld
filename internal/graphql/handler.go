@@ -24,7 +24,7 @@ const UserIDContextKey contextKey = "user_id"
 // NewHandler creates a new GraphQL handler with the given ent client.
 func NewHandler(client *ent.Client, casbinUc *biz.CasbinUsecase) http.Handler {
 	config := generated.Config{
-		Resolvers: resolver.NewResolver(client),
+		Resolvers: resolver.NewResolver(client, casbinUc),
 	}
 
 	config.Directives.Auth = func(ctx context.Context, obj interface{}, next graphql.Resolver, policy string, act string) (interface{}, error) {

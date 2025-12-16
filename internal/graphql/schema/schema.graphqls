@@ -1,16 +1,13 @@
 # GraphQL schema for mutations - ent.graphqls auto-generates Query and types
 scalar Time
 
-type Mutation {
-  createUser(input: CreateUserInput!): User! @auth(policy: "/users", act: "create")
-  updateUser(id: ID!, input: UpdateUserInput!): User! @auth(policy: "/users", act: "update")
-  deleteUser(id: ID!): Boolean! @auth(policy: "/users", act: "delete")
-  
-  createCompany(input: CreateCompanyInput!): Company! @auth(policy: "/companies", act: "create")
-  updateCompany(id: ID!, input: UpdateCompanyInput!): Company! @auth(policy: "/companies", act: "update")
-  deleteCompany(id: ID!): Boolean! @auth(policy: "/companies", act: "delete")
-  
-  createRole(input: CreateRoleInput!): Role! @auth(policy: "/roles", act: "create")
-  updateRole(id: ID!, input: UpdateRoleInput!): Role! @auth(policy: "/roles", act: "update")
-  deleteRole(id: ID!): Boolean! @auth(policy: "/roles", act: "delete")
+extend type Mutation {
+  # User-Role Management
+  addUserRole(userId: String!, role: String!): Boolean! @auth(policy: "/permissions", act: "create")
+  deleteUserRole(userId: String!, role: String!): Boolean! @auth(policy: "/permissions", act: "delete")
+}
+
+extend type Query {
+  # User-Role Management
+  getUserRoles(userId: String!): [String!]! @auth(policy: "/permissions", act: "read")
 }

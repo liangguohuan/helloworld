@@ -7,56 +7,34 @@ package resolver
 
 import (
 	"context"
-	"helloworld/internal/data/ent"
 	"helloworld/internal/graphql/generated"
 )
 
-// CreateUser is the resolver for the createUser field.
-func (r *mutationResolver) CreateUser(ctx context.Context, input ent.CreateUserInput) (*ent.User, error) {
-	return r.client.User.Create().SetInput(input).Save(ctx)
+// AddUserRole is the resolver for the addUserRole field.
+func (r *mutationResolver) AddUserRole(ctx context.Context, userID string, role string) (bool, error) {
+	success, err := r.uc.AddRoleForUser(ctx, userID, role)
+	if err != nil {
+		return false, err
+	}
+	return success, nil
 }
 
-// UpdateUser is the resolver for the updateUser field.
-func (r *mutationResolver) UpdateUser(ctx context.Context, id int64, input ent.UpdateUserInput) (*ent.User, error) {
-	return r.client.User.UpdateOneID(id).SetInput(input).Save(ctx)
+// DeleteUserRole is the resolver for the deleteUserRole field.
+func (r *mutationResolver) DeleteUserRole(ctx context.Context, userID string, role string) (bool, error) {
+	success, err := r.uc.DeleteRoleForUser(ctx, userID, role)
+	if err != nil {
+		return false, err
+	}
+	return success, nil
 }
 
-// DeleteUser is the resolver for the deleteUser field.
-func (r *mutationResolver) DeleteUser(ctx context.Context, id int64) (bool, error) {
-	err := r.client.User.DeleteOneID(id).Exec(ctx)
-	return err == nil, err
-}
-
-// CreateCompany is the resolver for the createCompany field.
-func (r *mutationResolver) CreateCompany(ctx context.Context, input ent.CreateCompanyInput) (*ent.Company, error) {
-	return r.client.Company.Create().SetInput(input).Save(ctx)
-}
-
-// UpdateCompany is the resolver for the updateCompany field.
-func (r *mutationResolver) UpdateCompany(ctx context.Context, id int64, input ent.UpdateCompanyInput) (*ent.Company, error) {
-	return r.client.Company.UpdateOneID(id).SetInput(input).Save(ctx)
-}
-
-// DeleteCompany is the resolver for the deleteCompany field.
-func (r *mutationResolver) DeleteCompany(ctx context.Context, id int64) (bool, error) {
-	err := r.client.Company.DeleteOneID(id).Exec(ctx)
-	return err == nil, err
-}
-
-// CreateRole is the resolver for the createRole field.
-func (r *mutationResolver) CreateRole(ctx context.Context, input ent.CreateRoleInput) (*ent.Role, error) {
-	return r.client.Role.Create().SetInput(input).Save(ctx)
-}
-
-// UpdateRole is the resolver for the updateRole field.
-func (r *mutationResolver) UpdateRole(ctx context.Context, id int64, input ent.UpdateRoleInput) (*ent.Role, error) {
-	return r.client.Role.UpdateOneID(id).SetInput(input).Save(ctx)
-}
-
-// DeleteRole is the resolver for the deleteRole field.
-func (r *mutationResolver) DeleteRole(ctx context.Context, id int64) (bool, error) {
-	err := r.client.Role.DeleteOneID(id).Exec(ctx)
-	return err == nil, err
+// GetUserRoles is the resolver for the getUserRoles field.
+func (r *queryResolver) GetUserRoles(ctx context.Context, userID string) ([]string, error) {
+	roles, err := r.uc.GetRolesForUser(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return roles, nil
 }
 
 // Mutation returns generated.MutationResolver implementation.

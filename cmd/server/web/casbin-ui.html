@@ -1034,6 +1034,56 @@
         let currentRoleSearch = '';
         let searchDebounceTimer = null;
 
+        // Check for token in URL parameters or localStorage on page load
+        function checkUrlToken() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlToken = urlParams.get('token');
+            const storedToken = localStorage.getItem('jwt_token');
+            
+            let tokenToUse = null;
+            let tokenSource = '';
+            
+            // Priority: URL token first, then stored token
+            if (urlToken) {
+                tokenToUse = urlToken;
+                tokenSource = 'URL';
+                
+                // Save URL token to localStorage
+                localStorage.setItem('jwt_token', urlToken);
+                
+                // Remove token from URL for security
+                const newUrl = window.location.pathname;
+                window.history.replaceState({}, document.title, newUrl);
+            } else if (storedToken) {
+                tokenToUse = storedToken;
+                tokenSource = 'localStorage';
+            }
+            
+            if (tokenToUse) {
+                token = tokenToUse;
+                
+                // Hide auth section and show main content
+                document.getElementById('authSection').classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('hidden');
+                
+                // Initialize pagination variables before loading data
+                if (typeof currentUserPage === 'undefined') {
+                    currentUserPage = 1;
+                    currentUserPageSize = 10;
+                    totalUsers = 0;
+                }
+                
+                // Load data
+                showAlert(`Token set from ${tokenSource}! Loading data...`, 'success');
+                loadUsers();
+                loadPolicies();
+                loadRoles();
+                
+                // Initialize searchable dropdowns
+                initializeSearchableDropdowns();
+            }
+        }
+
         function setToken() {
             const urlInput = document.getElementById('apiUrl').value.trim();
             const tokenInput = document.getElementById('tokenInput').value.trim();
@@ -1045,6 +1095,7 @@
 
             apiUrl = urlInput || 'http://localhost:8000';
             token = tokenInput;
+            localStorage.setItem('jwt_token', tokenInput);
 
             document.getElementById('authSection').classList.add('hidden');
             document.getElementById('mainContent').classList.remove('hidden');
@@ -1057,6 +1108,11 @@
             // Initialize searchable dropdowns
             initializeSearchableDropdowns();
         }
+        
+        // Call checkUrlToken after page is fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            checkUrlToken();
+        });
 
         // Searchable Dropdown Utility Functions
 

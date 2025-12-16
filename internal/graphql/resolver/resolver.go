@@ -1,6 +1,9 @@
 package resolver
 
-import "helloworld/internal/data/ent"
+import (
+	"helloworld/internal/biz"
+	"helloworld/internal/data/ent"
+)
 
 // This file will not be regenerated automatically.
 //
@@ -8,9 +11,10 @@ import "helloworld/internal/data/ent"
 
 type Resolver struct {
 	client *ent.Client
+	uc     *biz.CasbinUsecase
 }
 
 // NewResolver creates a new GraphQL resolver with the given ent client.
-func NewResolver(client *ent.Client) *Resolver {
-	return &Resolver{client: client}
+func NewResolver(client *ent.Client, uc *biz.CasbinUsecase) *Resolver {
+	return &Resolver{client: client, uc: uc}
 }

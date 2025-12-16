@@ -3,9 +3,11 @@ package server
 import (
 	"context"
 	nethttp "net/http"
+	"os"
+	netpath "path"
 	"path/filepath"
 	"reflect"
-	"runtime"
+	"strings"
 
 	authV1 "helloworld/api/auth/v1"
 	baseV1 "helloworld/api/base/v1"
@@ -20,15 +22,16 @@ import (
 	jwt "github.com/go-kratos/kratos/v2/middleware/auth/jwt"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
 	selector "github.com/go-kratos/kratos/v2/middleware/selector"
-	"github.com/go-kratos/kratos/v2/transport/http"
+	kratoshttp "github.com/go-kratos/kratos/v2/transport/http"
 	jwtv5 "github.com/golang-jwt/jwt/v5"
+	"github.com/gorilla/mux"
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *http.Server {
-	var opts = []http.ServerOption{
-		http.Filter(CORSFilter()),
-		http.Middleware(
+func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *kratoshttp.Server {
+	var opts = []kratoshttp.ServerOption{
+		kratoshttp.Filter(CORSFilter()),
+		kratoshttp.Middleware(
 			recovery.Recovery(),
 			selector.Server(
 				jwt.Server(func(token *jwtv5.Token) (interface{}, error) {
@@ -45,11 +48,11 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 				return true
 			}).Build(),
 		),
-		http.ResponseEncoder(func(w http.ResponseWriter, r *http.Request, v interface{}) error {
+		kratoshttp.ResponseEncoder(func(w kratoshttp.ResponseWriter, r *kratoshttp.Request, v interface{}) error {
 			if v == nil {
 				return nil
 			}
-			codec, _ := http.CodecForRequest(r, "Accept")
+			codec, _ := kratoshttp.CodecForRequest(r, "Accept")
 
 			// Unwrap if possible
 			// Check if v is a pointer to a struct
@@ -94,30 +97,50 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 		}),
 	}
 	if c.Http.Network != "" {
-		opts = append(opts, http.Network(c.Http.Network))
+		opts = append(opts, kratoshttp.Network(c.Http.Network))
 	}
 	if c.Http.Addr != "" {
-		opts = append(opts, http.Address(c.Http.Addr))
+		opts = append(opts, kratoshttp.Address(c.Http.Addr))
 	}
 	if c.Http.Timeout != nil {
-		opts = append(opts, http.Timeout(c.Http.Timeout.AsDuration()))
+		opts = append(opts, kratoshttp.Timeout(c.Http.Timeout.AsDuration()))
 	}
-	srv := http.NewServer(opts...)
+	srv := kratoshttp.NewServer(opts...)
 
 	// Register default index handler
 	srv.HandleFunc("/", func(w nethttp.ResponseWriter, r *nethttp.Request) {
 		w.Write([]byte("hello world"))
 	})
 
-	// Register Casbin UI handler
+	// Register static file routes
+	// Casbin UI (not a SPA)
 	srv.HandleFunc("/casbin", func(w nethttp.ResponseWriter, r *nethttp.Request) {
-		_, filename, _, _ := runtime.Caller(0)
-		root := filepath.Dir(filepath.Dir(filename))
+		nethttp.ServeFile(w, r, "web/casbin-ui.html")
+	})
 
-		relativePath := "../web/casbin-ui.html"
-		filePath := filepath.Join(root, relativePath)
+	// Admin UI (SPA)
+	srv.HandleFunc("/admin{path:.*}", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		vars := mux.Vars(r)
+		path := vars["path"]
 
-		nethttp.ServeFile(w, r, filePath)
+		// If path is empty or just a slash, it's the root of the admin app
+		if path == "" || path == "/" {
+			nethttp.ServeFile(w, r, "web/admin/index.html")
+			return
+		}
+
+		// Sanitize path to prevent directory traversal
+		cleanPath := netpath.Clean(strings.TrimPrefix(path, "/"))
+
+		// Try to serve a static file
+		staticFilePath := filepath.Join("web/admin", cleanPath)
+		if _, err := os.Stat(staticFilePath); err == nil {
+			nethttp.ServeFile(w, r, staticFilePath)
+			return
+		}
+
+		// If file not found, fallback to index.html for SPA routing
+		nethttp.ServeFile(w, r, "web/admin/index.html")
 	})
 
 	// Register GraphQL handlers
