@@ -77,6 +77,7 @@ const GraphQL = {
                             name
                             email
                             createdAt
+                            roles
                         }
                     }
                     pageInfo {

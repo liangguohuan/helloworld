@@ -157,18 +157,10 @@ const Users = {
             return;
         }
         
-        // 批量获取用户角色
-        const userIds = this.state.users.map(user => user.id);
-        const rolesResults = await GraphQL.getUsersRoles(userIds);
-        const rolesMap = {};
-        rolesResults.forEach(item => {
-            rolesMap[item.userId] = item.roles;
-        });
-        
         // 渲染每一行
         this.state.users.forEach(user => {
             const tr = document.createElement('tr');
-            const roles = rolesMap[user.id] || [];
+            const roles = user.roles || [];
             
             tr.innerHTML = `
                 <td>${user.id}</td>

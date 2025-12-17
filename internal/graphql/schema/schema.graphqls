@@ -6,6 +6,11 @@ type UserRoles {
   roles: [String!]!
 }
 
+extend type User {
+  # User roles from Casbin
+  roles: [String!]!
+}
+
 extend type Mutation {
   # User-Role Management
   addUserRole(userId: String!, role: String!): Boolean! @auth(policy: "/permissions", act: "create")
