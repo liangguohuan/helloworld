@@ -9,34 +9,41 @@ option go_package = "helloworld/api/auth/v1;v1";
 option java_multiple_files = true;
 option java_package = "api.auth.v1";
 
+// User service provides user management and authentication operations.
 service User {
+	// CreateUser creates a new user.
 	rpc CreateUser (CreateUserRequest) returns (CreateUserReply) {
 		option (google.api.http) = {
 			post: "/v1/users"
 			body: "*"
 		};
 	}
+	// UpdateUser updates an existing user's information.
 	rpc UpdateUser (UpdateUserRequest) returns (UpdateUserReply) {
 		option (google.api.http) = {
 			put: "/v1/users/{id}"
 			body: "*"
 		};
 	}
+	// DeleteUser deletes a user by ID.
 	rpc DeleteUser (DeleteUserRequest) returns (DeleteUserReply) {
 		option (google.api.http) = {
 			delete: "/v1/users/{id}"
 		};
 	}
+	// GetUser retrieves a user by ID.
 	rpc GetUser (GetUserRequest) returns (GetUserReply) {
 		option (google.api.http) = {
 			get: "/v1/users/{id}"
 		};
 	}
+	// ListUser retrieves a paginated list of users with optional name filtering.
 	rpc ListUser (ListUserRequest) returns (ListUserReply) {
 		option (google.api.http) = {
 			get: "/v1/users"
 		};
 	}
+	// Login authenticates a user and returns an access token.
 	rpc Login (LoginRequest) returns (LoginReply) {
 		option (google.api.http) = {
 			post: "/v1/login"

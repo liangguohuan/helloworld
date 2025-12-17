@@ -9,44 +9,53 @@ option go_package = "helloworld/api/auth/v1;v1";
 option java_multiple_files = true;
 option java_package = "api.auth.v1";
 
+// Permission service provides role-based access control (RBAC) and policy management.
 service Permission {
+	// AddRoleForUser assigns a role to a user.
 	rpc AddRoleForUser (AddRoleForUserRequest) returns (AddRoleForUserReply) {
 		option (google.api.http) = {
 			post: "/v1/permissions/roles"
 			body: "*"
 		};
 	}
+	// DeleteRoleForUser removes a role from a user.
 	rpc DeleteRoleForUser (DeleteRoleForUserRequest) returns (DeleteRoleForUserReply) {
 		option (google.api.http) = {
 			delete: "/v1/permissions/roles"
 		};
 	}
+	// GetRolesForUser retrieves all roles assigned to a user.
 	rpc GetRolesForUser (GetRolesForUserRequest) returns (GetRolesForUserReply) {
 		option (google.api.http) = {
 			get: "/v1/permissions/roles/{user_id}"
 		};
 	}
+	// AddPolicy creates a new policy rule (subject, object, action).
 	rpc AddPolicy (AddPolicyRequest) returns (AddPolicyReply) {
 		option (google.api.http) = {
 			post: "/v1/permissions/policies"
 			body: "*"
 		};
 	}
+	// DeletePolicy removes a policy rule.
 	rpc DeletePolicy (DeletePolicyRequest) returns (DeletePolicyReply) {
 		option (google.api.http) = {
 			delete: "/v1/permissions/policies"
 		};
 	}
+	// GetPolicies retrieves a paginated list of policies with optional search.
 	rpc GetPolicies (GetPoliciesRequest) returns (GetPoliciesReply) {
 		option (google.api.http) = {
 			get: "/v1/permissions/policies"
 		};
 	}
+	// ReloadPolicy reloads policies from storage.
 	rpc ReloadPolicy (ReloadPolicyRequest) returns (ReloadPolicyReply) {
 		option (google.api.http) = {
 			post: "/v1/permissions/reload"
 		};
 	}
+	// UpdatePolicy modifies an existing policy rule.
 	rpc UpdatePolicy (UpdatePolicyRequest) returns (UpdatePolicyReply) {
 		option (google.api.http) = {
 			put: "/v1/permissions/policies"
@@ -54,23 +63,27 @@ service Permission {
 		};
 	}
 	// Role Management
+	// ListRoles retrieves a paginated list of roles with optional search.
 	rpc ListRoles (ListRolesRequest) returns (ListRolesReply) {
 		option (google.api.http) = {
 			get: "/v1/roles"
 		};
 	}
+	// CreateRole creates a new role.
 	rpc CreateRole (CreateRoleRequest) returns (CreateRoleReply) {
 		option (google.api.http) = {
 			post: "/v1/roles"
 			body: "*"
 		};
 	}
+	// UpdateRole updates an existing role.
 	rpc UpdateRole (UpdateRoleRequest) returns (UpdateRoleReply) {
 		option (google.api.http) = {
 			put: "/v1/roles/{id}"
 			body: "*"
 		};
 	}
+	// DeleteRole removes a role.
 	rpc DeleteRole (DeleteRoleRequest) returns (DeleteRoleReply) {
 		option (google.api.http) = {
 			delete: "/v1/roles/{id}"
@@ -146,7 +159,7 @@ message DeletePolicyReply {
 message GetPoliciesRequest {
 	int32 page = 1;
 	int32 page_size = 2;
-	string search = 3;  // Search across subject, object, and action
+	string search = 3; // Search across subject, object, and action
 }
 
 message PolicyRule {
@@ -206,4 +219,3 @@ message DeleteRoleRequest {
 message DeleteRoleReply {
 	bool success = 1;
 }
-

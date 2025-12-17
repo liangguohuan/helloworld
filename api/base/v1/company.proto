@@ -9,29 +9,35 @@ option go_package = "helloworld/api/base/v1;v1";
 option java_multiple_files = true;
 option java_package = "api.base.v1";
 
+// Company service provides CRUD operations for company management.
 service Company {
+	// CreateCompany creates a new company.
 	rpc CreateCompany (CreateCompanyRequest) returns (CreateCompanyReply) {
 		option (google.api.http) = {
 			post: "/v1/companies"
 			body: "*"
 		};
 	}
+	// UpdateCompany updates an existing company.
 	rpc UpdateCompany (UpdateCompanyRequest) returns (UpdateCompanyReply) {
 		option (google.api.http) = {
 			put: "/v1/companies/{id}"
 			body: "*"
 		};
 	}
+	// DeleteCompany deletes a company.
 	rpc DeleteCompany (DeleteCompanyRequest) returns (DeleteCompanyReply) {
 		option (google.api.http) = {
 			delete: "/v1/companies/{id}"
 		};
 	}
+	// GetCompany retrieves a company by ID.
 	rpc GetCompany (GetCompanyRequest) returns (GetCompanyReply) {
 		option (google.api.http) = {
 			get: "/v1/companies/{id}"
 		};
 	}
+	// ListCompany retrieves a paginated list of companies with optional name filtering.
 	rpc ListCompany (ListCompanyRequest) returns (ListCompanyReply) {
 		option (google.api.http) = {
 			get: "/v1/companies"
