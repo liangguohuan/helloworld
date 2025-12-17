@@ -686,6 +686,10 @@ components:
                     type: string
                 updated_at:
                     type: string
+                roles:
+                    type: array
+                    items:
+                        type: string
         api.base.v1.CompanyInfo:
             type: object
             properties:

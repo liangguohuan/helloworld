@@ -1401,8 +1401,8 @@
                     tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No users found</td></tr>';
                 } else {
                     for (const user of users) {
-                        const rolesResponse = await apiCall(`/v1/permissions/roles/${user.id}`);
-                        const roles = rolesResponse.data.roles || [];
+                        // Get roles from user object (already included in the response)
+                        const roles = user.roles || [];
 
                         const row = document.createElement('tr');
                         row.innerHTML = `
@@ -2007,7 +2007,8 @@
                     showAlert(`Role "${newRole}" added to user ${userId}`, 'success');
                 } else {
                     // Step 1: Delete old role
-                    await apiCall(`/v1/permissions/roles/${userId}/${oldRole}`, {
+                    const params = new URLSearchParams({ user_id: userId, role: oldRole });
+                    await apiCall(`/v1/permissions/roles?${params.toString()}`, {
                         method: 'DELETE'
                     });
 

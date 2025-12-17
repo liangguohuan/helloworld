@@ -78,6 +78,7 @@ message UserInfo {
 	string phone = 4;
 	string created_at = 5 [json_name = "created_at"];
 	string updated_at = 6 [json_name = "updated_at"];
+	repeated string roles = 7;
 }
 
 message GetUserReply {

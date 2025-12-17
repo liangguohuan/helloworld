@@ -30,16 +30,16 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logg
 	}
 	userRepo := data.NewUserRepo(dataData, logger)
 	userUsecase := biz.NewUserUsecase(userRepo, auth, logger)
-	userService := service.NewUserService(userUsecase, logger)
-	companyRepo := data.NewCompanyRepo(dataData, logger)
-	companyUsecase := biz.NewCompanyUsecase(companyRepo, logger)
-	companyService := service.NewCompanyService(companyUsecase, logger)
 	casbinRepo, err := data.NewCasbinRepo(dataData, confData, logger)
 	if err != nil {
 		cleanup()
 		return nil, nil, err
 	}
 	casbinUsecase := biz.NewCasbinUsecase(casbinRepo, logger)
+	userService := service.NewUserService(userUsecase, casbinUsecase, logger)
+	companyRepo := data.NewCompanyRepo(dataData, logger)
+	companyUsecase := biz.NewCompanyUsecase(companyRepo, logger)
+	companyService := service.NewCompanyService(companyUsecase, logger)
 	roleRepo := data.NewRoleRepo(dataData, logger)
 	roleUsecase := biz.NewRoleUsecase(roleRepo, casbinRepo, logger)
 	permissionService := service.NewPermissionService(casbinUsecase, roleUsecase)

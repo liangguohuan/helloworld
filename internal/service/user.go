@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	pb "helloworld/api/auth/v1"
@@ -15,14 +16,16 @@ import (
 type UserService struct {
 	pb.UnimplementedUserServer
 
-	uc  *biz.UserUsecase
-	log *log.Helper
+	uc       *biz.UserUsecase
+	casbinUc *biz.CasbinUsecase
+	log      *log.Helper
 }
 
-func NewUserService(uc *biz.UserUsecase, logger log.Logger) *UserService {
+func NewUserService(uc *biz.UserUsecase, casbinUc *biz.CasbinUsecase, logger log.Logger) *UserService {
 	return &UserService{
-		uc:  uc,
-		log: log.NewHelper(logger),
+		uc:       uc,
+		casbinUc: casbinUc,
+		log:      log.NewHelper(logger),
 	}
 }
 
@@ -107,6 +110,15 @@ func (s *UserService) GetUser(ctx context.Context, req *pb.GetUserRequest) (*pb.
 	if u.Phone != nil {
 		phone = *u.Phone
 	}
+
+	// Get user roles
+	roles, err := s.casbinUc.GetRolesForUser(ctx, fmt.Sprintf("%d", u.ID))
+	if err != nil {
+		s.log.Errorf("Failed to get roles for user %d: %v", u.ID, err)
+		// Continue without roles rather than failing the request
+		roles = []string{}
+	}
+
 	return &pb.GetUserReply{
 		User: &pb.UserInfo{
 			Id:        u.ID,
@@ -115,6 +127,7 @@ func (s *UserService) GetUser(ctx context.Context, req *pb.GetUserRequest) (*pb.
 			Phone:     phone,
 			CreatedAt: u.CreatedAt.Format(time.RFC3339),
 			UpdatedAt: u.UpdatedAt.Format(time.RFC3339),
+			Roles:     roles,
 		},
 	}, nil
 }
@@ -132,12 +145,37 @@ func (s *UserService) ListUser(ctx context.Context, req *pb.ListUserRequest) (*p
 	if err != nil {
 		return nil, err
 	}
+
+	// Prepare user IDs for batch role fetching
+	userIDs := make([]string, 0, len(users))
+	for _, u := range users {
+		userIDs = append(userIDs, fmt.Sprintf("%d", u.ID))
+	}
+
+	// Batch get roles for all users
+	rolesMap := make(map[string][]string)
+	if len(userIDs) > 0 {
+		var err error
+		rolesMap, err = s.casbinUc.GetRolesForUsers(ctx, userIDs)
+		if err != nil {
+			s.log.Errorf("Failed to get roles for users: %v", err)
+			// Continue without roles rather than failing the request
+		}
+	}
+
 	results := make([]*pb.UserInfo, 0, len(users))
 	for _, u := range users {
 		var phone string
 		if u.Phone != nil {
 			phone = *u.Phone
 		}
+
+		userIDStr := fmt.Sprintf("%d", u.ID)
+		var roles []string
+		if r, ok := rolesMap[userIDStr]; ok {
+			roles = r
+		}
+
 		results = append(results, &pb.UserInfo{
 			Id:        u.ID,
 			Name:      u.Name,
@@ -145,6 +183,7 @@ func (s *UserService) ListUser(ctx context.Context, req *pb.ListUserRequest) (*p
 			Phone:     phone,
 			CreatedAt: u.CreatedAt.Format(time.RFC3339),
 			UpdatedAt: u.UpdatedAt.Format(time.RFC3339),
+			Roles:     roles,
 		})
 	}
 	return &pb.ListUserReply{
