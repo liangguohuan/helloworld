@@ -27,11 +27,17 @@ const OperationUserLogin = "/api.auth.v1.User/Login"
 const OperationUserUpdateUser = "/api.auth.v1.User/UpdateUser"
 
 type UserHTTPServer interface {
+	// CreateUser CreateUser creates a new user.
 	CreateUser(context.Context, *CreateUserRequest) (*CreateUserReply, error)
+	// DeleteUser DeleteUser deletes a user by ID.
 	DeleteUser(context.Context, *DeleteUserRequest) (*DeleteUserReply, error)
+	// GetUser GetUser retrieves a user by ID.
 	GetUser(context.Context, *GetUserRequest) (*GetUserReply, error)
+	// ListUser ListUser retrieves a paginated list of users with optional name filtering.
 	ListUser(context.Context, *ListUserRequest) (*ListUserReply, error)
+	// Login Login authenticates a user and returns an access token.
 	Login(context.Context, *LoginRequest) (*LoginReply, error)
+	// UpdateUser UpdateUser updates an existing user's information.
 	UpdateUser(context.Context, *UpdateUserRequest) (*UpdateUserReply, error)
 }
 
@@ -178,11 +184,17 @@ func _User_Login0_HTTP_Handler(srv UserHTTPServer) func(ctx http.Context) error 
 }
 
 type UserHTTPClient interface {
+	// CreateUser CreateUser creates a new user.
 	CreateUser(ctx context.Context, req *CreateUserRequest, opts ...http.CallOption) (rsp *CreateUserReply, err error)
+	// DeleteUser DeleteUser deletes a user by ID.
 	DeleteUser(ctx context.Context, req *DeleteUserRequest, opts ...http.CallOption) (rsp *DeleteUserReply, err error)
+	// GetUser GetUser retrieves a user by ID.
 	GetUser(ctx context.Context, req *GetUserRequest, opts ...http.CallOption) (rsp *GetUserReply, err error)
+	// ListUser ListUser retrieves a paginated list of users with optional name filtering.
 	ListUser(ctx context.Context, req *ListUserRequest, opts ...http.CallOption) (rsp *ListUserReply, err error)
+	// Login Login authenticates a user and returns an access token.
 	Login(ctx context.Context, req *LoginRequest, opts ...http.CallOption) (rsp *LoginReply, err error)
+	// UpdateUser UpdateUser updates an existing user's information.
 	UpdateUser(ctx context.Context, req *UpdateUserRequest, opts ...http.CallOption) (rsp *UpdateUserReply, err error)
 }
 
@@ -194,6 +206,7 @@ func NewUserHTTPClient(client *http.Client) UserHTTPClient {
 	return &UserHTTPClientImpl{client}
 }
 
+// CreateUser CreateUser creates a new user.
 func (c *UserHTTPClientImpl) CreateUser(ctx context.Context, in *CreateUserRequest, opts ...http.CallOption) (*CreateUserReply, error) {
 	var out CreateUserReply
 	pattern := "/v1/users"
@@ -207,6 +220,7 @@ func (c *UserHTTPClientImpl) CreateUser(ctx context.Context, in *CreateUserReque
 	return &out, nil
 }
 
+// DeleteUser DeleteUser deletes a user by ID.
 func (c *UserHTTPClientImpl) DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...http.CallOption) (*DeleteUserReply, error) {
 	var out DeleteUserReply
 	pattern := "/v1/users/{id}"
@@ -220,6 +234,7 @@ func (c *UserHTTPClientImpl) DeleteUser(ctx context.Context, in *DeleteUserReque
 	return &out, nil
 }
 
+// GetUser GetUser retrieves a user by ID.
 func (c *UserHTTPClientImpl) GetUser(ctx context.Context, in *GetUserRequest, opts ...http.CallOption) (*GetUserReply, error) {
 	var out GetUserReply
 	pattern := "/v1/users/{id}"
@@ -233,6 +248,7 @@ func (c *UserHTTPClientImpl) GetUser(ctx context.Context, in *GetUserRequest, op
 	return &out, nil
 }
 
+// ListUser ListUser retrieves a paginated list of users with optional name filtering.
 func (c *UserHTTPClientImpl) ListUser(ctx context.Context, in *ListUserRequest, opts ...http.CallOption) (*ListUserReply, error) {
 	var out ListUserReply
 	pattern := "/v1/users"
@@ -246,6 +262,7 @@ func (c *UserHTTPClientImpl) ListUser(ctx context.Context, in *ListUserRequest, 
 	return &out, nil
 }
 
+// Login Login authenticates a user and returns an access token.
 func (c *UserHTTPClientImpl) Login(ctx context.Context, in *LoginRequest, opts ...http.CallOption) (*LoginReply, error) {
 	var out LoginReply
 	pattern := "/v1/login"
@@ -259,6 +276,7 @@ func (c *UserHTTPClientImpl) Login(ctx context.Context, in *LoginRequest, opts .
 	return &out, nil
 }
 
+// UpdateUser UpdateUser updates an existing user's information.
 func (c *UserHTTPClientImpl) UpdateUser(ctx context.Context, in *UpdateUserRequest, opts ...http.CallOption) (*UpdateUserReply, error) {
 	var out UpdateUserReply
 	pattern := "/v1/users/{id}"

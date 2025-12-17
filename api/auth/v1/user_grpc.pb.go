@@ -30,12 +30,20 @@ const (
 // UserClient is the client API for User service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// User service provides user management and authentication operations.
 type UserClient interface {
+	// CreateUser creates a new user.
 	CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*CreateUserReply, error)
+	// UpdateUser updates an existing user's information.
 	UpdateUser(ctx context.Context, in *UpdateUserRequest, opts ...grpc.CallOption) (*UpdateUserReply, error)
+	// DeleteUser deletes a user by ID.
 	DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...grpc.CallOption) (*DeleteUserReply, error)
+	// GetUser retrieves a user by ID.
 	GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*GetUserReply, error)
+	// ListUser retrieves a paginated list of users with optional name filtering.
 	ListUser(ctx context.Context, in *ListUserRequest, opts ...grpc.CallOption) (*ListUserReply, error)
+	// Login authenticates a user and returns an access token.
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginReply, error)
 }
 
@@ -110,12 +118,20 @@ func (c *userClient) Login(ctx context.Context, in *LoginRequest, opts ...grpc.C
 // UserServer is the server API for User service.
 // All implementations must embed UnimplementedUserServer
 // for forward compatibility.
+//
+// User service provides user management and authentication operations.
 type UserServer interface {
+	// CreateUser creates a new user.
 	CreateUser(context.Context, *CreateUserRequest) (*CreateUserReply, error)
+	// UpdateUser updates an existing user's information.
 	UpdateUser(context.Context, *UpdateUserRequest) (*UpdateUserReply, error)
+	// DeleteUser deletes a user by ID.
 	DeleteUser(context.Context, *DeleteUserRequest) (*DeleteUserReply, error)
+	// GetUser retrieves a user by ID.
 	GetUser(context.Context, *GetUserRequest) (*GetUserReply, error)
+	// ListUser retrieves a paginated list of users with optional name filtering.
 	ListUser(context.Context, *ListUserRequest) (*ListUserReply, error)
+	// Login authenticates a user and returns an access token.
 	Login(context.Context, *LoginRequest) (*LoginReply, error)
 	mustEmbedUnimplementedUserServer()
 }

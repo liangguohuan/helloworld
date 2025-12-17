@@ -44,7 +44,8 @@ func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 		context.Background(),
 		migrate.WithDropIndex(false),
 		migrate.WithDropColumn(false),
-		migrate.WithGlobalUniqueID(false),
+		// Enable global unique ID for Relay Node interface
+		// migrate.WithGlobalUniqueID(false),
 	); err != nil {
 		log.NewHelper(logger).Errorf("failed creating schema resources: %v", err)
 	}

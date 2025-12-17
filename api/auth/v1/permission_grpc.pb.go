@@ -36,19 +36,33 @@ const (
 // PermissionClient is the client API for Permission service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// Permission service provides role-based access control (RBAC) and policy management.
 type PermissionClient interface {
+	// AddRoleForUser assigns a role to a user.
 	AddRoleForUser(ctx context.Context, in *AddRoleForUserRequest, opts ...grpc.CallOption) (*AddRoleForUserReply, error)
+	// DeleteRoleForUser removes a role from a user.
 	DeleteRoleForUser(ctx context.Context, in *DeleteRoleForUserRequest, opts ...grpc.CallOption) (*DeleteRoleForUserReply, error)
+	// GetRolesForUser retrieves all roles assigned to a user.
 	GetRolesForUser(ctx context.Context, in *GetRolesForUserRequest, opts ...grpc.CallOption) (*GetRolesForUserReply, error)
+	// AddPolicy creates a new policy rule (subject, object, action).
 	AddPolicy(ctx context.Context, in *AddPolicyRequest, opts ...grpc.CallOption) (*AddPolicyReply, error)
+	// DeletePolicy removes a policy rule.
 	DeletePolicy(ctx context.Context, in *DeletePolicyRequest, opts ...grpc.CallOption) (*DeletePolicyReply, error)
+	// GetPolicies retrieves a paginated list of policies with optional search.
 	GetPolicies(ctx context.Context, in *GetPoliciesRequest, opts ...grpc.CallOption) (*GetPoliciesReply, error)
+	// ReloadPolicy reloads policies from storage.
 	ReloadPolicy(ctx context.Context, in *ReloadPolicyRequest, opts ...grpc.CallOption) (*ReloadPolicyReply, error)
+	// UpdatePolicy modifies an existing policy rule.
 	UpdatePolicy(ctx context.Context, in *UpdatePolicyRequest, opts ...grpc.CallOption) (*UpdatePolicyReply, error)
 	// Role Management
+	// ListRoles retrieves a paginated list of roles with optional search.
 	ListRoles(ctx context.Context, in *ListRolesRequest, opts ...grpc.CallOption) (*ListRolesReply, error)
+	// CreateRole creates a new role.
 	CreateRole(ctx context.Context, in *CreateRoleRequest, opts ...grpc.CallOption) (*CreateRoleReply, error)
+	// UpdateRole updates an existing role.
 	UpdateRole(ctx context.Context, in *UpdateRoleRequest, opts ...grpc.CallOption) (*UpdateRoleReply, error)
+	// DeleteRole removes a role.
 	DeleteRole(ctx context.Context, in *DeleteRoleRequest, opts ...grpc.CallOption) (*DeleteRoleReply, error)
 }
 
@@ -183,19 +197,33 @@ func (c *permissionClient) DeleteRole(ctx context.Context, in *DeleteRoleRequest
 // PermissionServer is the server API for Permission service.
 // All implementations must embed UnimplementedPermissionServer
 // for forward compatibility.
+//
+// Permission service provides role-based access control (RBAC) and policy management.
 type PermissionServer interface {
+	// AddRoleForUser assigns a role to a user.
 	AddRoleForUser(context.Context, *AddRoleForUserRequest) (*AddRoleForUserReply, error)
+	// DeleteRoleForUser removes a role from a user.
 	DeleteRoleForUser(context.Context, *DeleteRoleForUserRequest) (*DeleteRoleForUserReply, error)
+	// GetRolesForUser retrieves all roles assigned to a user.
 	GetRolesForUser(context.Context, *GetRolesForUserRequest) (*GetRolesForUserReply, error)
+	// AddPolicy creates a new policy rule (subject, object, action).
 	AddPolicy(context.Context, *AddPolicyRequest) (*AddPolicyReply, error)
+	// DeletePolicy removes a policy rule.
 	DeletePolicy(context.Context, *DeletePolicyRequest) (*DeletePolicyReply, error)
+	// GetPolicies retrieves a paginated list of policies with optional search.
 	GetPolicies(context.Context, *GetPoliciesRequest) (*GetPoliciesReply, error)
+	// ReloadPolicy reloads policies from storage.
 	ReloadPolicy(context.Context, *ReloadPolicyRequest) (*ReloadPolicyReply, error)
+	// UpdatePolicy modifies an existing policy rule.
 	UpdatePolicy(context.Context, *UpdatePolicyRequest) (*UpdatePolicyReply, error)
 	// Role Management
+	// ListRoles retrieves a paginated list of roles with optional search.
 	ListRoles(context.Context, *ListRolesRequest) (*ListRolesReply, error)
+	// CreateRole creates a new role.
 	CreateRole(context.Context, *CreateRoleRequest) (*CreateRoleReply, error)
+	// UpdateRole updates an existing role.
 	UpdateRole(context.Context, *UpdateRoleRequest) (*UpdateRoleReply, error)
+	// DeleteRole removes a role.
 	DeleteRole(context.Context, *DeleteRoleRequest) (*DeleteRoleReply, error)
 	mustEmbedUnimplementedPermissionServer()
 }

@@ -10,6 +10,7 @@ paths:
         get:
             tags:
                 - Company
+            description: ListCompany retrieves a paginated list of companies with optional name filtering.
             operationId: Company_ListCompany
             parameters:
                 - name: page
@@ -36,6 +37,7 @@ paths:
         post:
             tags:
                 - Company
+            description: CreateCompany creates a new company.
             operationId: Company_CreateCompany
             requestBody:
                 content:
@@ -54,6 +56,7 @@ paths:
         get:
             tags:
                 - Company
+            description: GetCompany retrieves a company by ID.
             operationId: Company_GetCompany
             parameters:
                 - name: id
@@ -71,6 +74,7 @@ paths:
         put:
             tags:
                 - Company
+            description: UpdateCompany updates an existing company.
             operationId: Company_UpdateCompany
             parameters:
                 - name: id
@@ -94,6 +98,7 @@ paths:
         delete:
             tags:
                 - Company
+            description: DeleteCompany deletes a company.
             operationId: Company_DeleteCompany
             parameters:
                 - name: id
@@ -112,6 +117,7 @@ paths:
         post:
             tags:
                 - User
+            description: Login authenticates a user and returns an access token.
             operationId: User_Login
             requestBody:
                 content:
@@ -130,6 +136,7 @@ paths:
         get:
             tags:
                 - Permission
+            description: GetPolicies retrieves a paginated list of policies with optional search.
             operationId: Permission_GetPolicies
             parameters:
                 - name: page
@@ -156,6 +163,7 @@ paths:
         put:
             tags:
                 - Permission
+            description: UpdatePolicy modifies an existing policy rule.
             operationId: Permission_UpdatePolicy
             requestBody:
                 content:
@@ -173,6 +181,7 @@ paths:
         post:
             tags:
                 - Permission
+            description: AddPolicy creates a new policy rule (subject, object, action).
             operationId: Permission_AddPolicy
             requestBody:
                 content:
@@ -190,6 +199,7 @@ paths:
         delete:
             tags:
                 - Permission
+            description: DeletePolicy removes a policy rule.
             operationId: Permission_DeletePolicy
             parameters:
                 - name: subject
@@ -215,6 +225,7 @@ paths:
         post:
             tags:
                 - Permission
+            description: ReloadPolicy reloads policies from storage.
             operationId: Permission_ReloadPolicy
             responses:
                 "200":
@@ -227,6 +238,7 @@ paths:
         post:
             tags:
                 - Permission
+            description: AddRoleForUser assigns a role to a user.
             operationId: Permission_AddRoleForUser
             requestBody:
                 content:
@@ -244,6 +256,7 @@ paths:
         delete:
             tags:
                 - Permission
+            description: DeleteRoleForUser removes a role from a user.
             operationId: Permission_DeleteRoleForUser
             parameters:
                 - name: userId
@@ -265,6 +278,7 @@ paths:
         get:
             tags:
                 - Permission
+            description: GetRolesForUser retrieves all roles assigned to a user.
             operationId: Permission_GetRolesForUser
             parameters:
                 - name: userId
@@ -283,7 +297,9 @@ paths:
         get:
             tags:
                 - Permission
-            description: Role Management
+            description: |-
+                Role Management
+                 ListRoles retrieves a paginated list of roles with optional search.
             operationId: Permission_ListRoles
             parameters:
                 - name: page
@@ -310,6 +326,7 @@ paths:
         post:
             tags:
                 - Permission
+            description: CreateRole creates a new role.
             operationId: Permission_CreateRole
             requestBody:
                 content:
@@ -328,6 +345,7 @@ paths:
         put:
             tags:
                 - Permission
+            description: UpdateRole updates an existing role.
             operationId: Permission_UpdateRole
             parameters:
                 - name: id
@@ -352,6 +370,7 @@ paths:
         delete:
             tags:
                 - Permission
+            description: DeleteRole removes a role.
             operationId: Permission_DeleteRole
             parameters:
                 - name: id
@@ -371,6 +390,7 @@ paths:
         get:
             tags:
                 - User
+            description: ListUser retrieves a paginated list of users with optional name filtering.
             operationId: User_ListUser
             parameters:
                 - name: page
@@ -397,6 +417,7 @@ paths:
         post:
             tags:
                 - User
+            description: CreateUser creates a new user.
             operationId: User_CreateUser
             requestBody:
                 content:
@@ -415,6 +436,7 @@ paths:
         get:
             tags:
                 - User
+            description: GetUser retrieves a user by ID.
             operationId: User_GetUser
             parameters:
                 - name: id
@@ -432,6 +454,7 @@ paths:
         put:
             tags:
                 - User
+            description: UpdateUser updates an existing user's information.
             operationId: User_UpdateUser
             parameters:
                 - name: id
@@ -455,6 +478,7 @@ paths:
         delete:
             tags:
                 - User
+            description: DeleteUser deletes a user by ID.
             operationId: User_DeleteUser
             parameters:
                 - name: id
@@ -742,5 +766,8 @@ components:
                     type: string
 tags:
     - name: Company
+      description: Company service provides CRUD operations for company management.
     - name: Permission
+      description: Permission service provides role-based access control (RBAC) and policy management.
     - name: User
+      description: User service provides user management and authentication operations.

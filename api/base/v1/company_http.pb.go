@@ -26,10 +26,15 @@ const OperationCompanyListCompany = "/api.base.v1.Company/ListCompany"
 const OperationCompanyUpdateCompany = "/api.base.v1.Company/UpdateCompany"
 
 type CompanyHTTPServer interface {
+	// CreateCompany CreateCompany creates a new company.
 	CreateCompany(context.Context, *CreateCompanyRequest) (*CreateCompanyReply, error)
+	// DeleteCompany DeleteCompany deletes a company.
 	DeleteCompany(context.Context, *DeleteCompanyRequest) (*DeleteCompanyReply, error)
+	// GetCompany GetCompany retrieves a company by ID.
 	GetCompany(context.Context, *GetCompanyRequest) (*GetCompanyReply, error)
+	// ListCompany ListCompany retrieves a paginated list of companies with optional name filtering.
 	ListCompany(context.Context, *ListCompanyRequest) (*ListCompanyReply, error)
+	// UpdateCompany UpdateCompany updates an existing company.
 	UpdateCompany(context.Context, *UpdateCompanyRequest) (*UpdateCompanyReply, error)
 }
 
@@ -153,10 +158,15 @@ func _Company_ListCompany0_HTTP_Handler(srv CompanyHTTPServer) func(ctx http.Con
 }
 
 type CompanyHTTPClient interface {
+	// CreateCompany CreateCompany creates a new company.
 	CreateCompany(ctx context.Context, req *CreateCompanyRequest, opts ...http.CallOption) (rsp *CreateCompanyReply, err error)
+	// DeleteCompany DeleteCompany deletes a company.
 	DeleteCompany(ctx context.Context, req *DeleteCompanyRequest, opts ...http.CallOption) (rsp *DeleteCompanyReply, err error)
+	// GetCompany GetCompany retrieves a company by ID.
 	GetCompany(ctx context.Context, req *GetCompanyRequest, opts ...http.CallOption) (rsp *GetCompanyReply, err error)
+	// ListCompany ListCompany retrieves a paginated list of companies with optional name filtering.
 	ListCompany(ctx context.Context, req *ListCompanyRequest, opts ...http.CallOption) (rsp *ListCompanyReply, err error)
+	// UpdateCompany UpdateCompany updates an existing company.
 	UpdateCompany(ctx context.Context, req *UpdateCompanyRequest, opts ...http.CallOption) (rsp *UpdateCompanyReply, err error)
 }
 
@@ -168,6 +178,7 @@ func NewCompanyHTTPClient(client *http.Client) CompanyHTTPClient {
 	return &CompanyHTTPClientImpl{client}
 }
 
+// CreateCompany CreateCompany creates a new company.
 func (c *CompanyHTTPClientImpl) CreateCompany(ctx context.Context, in *CreateCompanyRequest, opts ...http.CallOption) (*CreateCompanyReply, error) {
 	var out CreateCompanyReply
 	pattern := "/v1/companies"
@@ -181,6 +192,7 @@ func (c *CompanyHTTPClientImpl) CreateCompany(ctx context.Context, in *CreateCom
 	return &out, nil
 }
 
+// DeleteCompany DeleteCompany deletes a company.
 func (c *CompanyHTTPClientImpl) DeleteCompany(ctx context.Context, in *DeleteCompanyRequest, opts ...http.CallOption) (*DeleteCompanyReply, error) {
 	var out DeleteCompanyReply
 	pattern := "/v1/companies/{id}"
@@ -194,6 +206,7 @@ func (c *CompanyHTTPClientImpl) DeleteCompany(ctx context.Context, in *DeleteCom
 	return &out, nil
 }
 
+// GetCompany GetCompany retrieves a company by ID.
 func (c *CompanyHTTPClientImpl) GetCompany(ctx context.Context, in *GetCompanyRequest, opts ...http.CallOption) (*GetCompanyReply, error) {
 	var out GetCompanyReply
 	pattern := "/v1/companies/{id}"
@@ -207,6 +220,7 @@ func (c *CompanyHTTPClientImpl) GetCompany(ctx context.Context, in *GetCompanyRe
 	return &out, nil
 }
 
+// ListCompany ListCompany retrieves a paginated list of companies with optional name filtering.
 func (c *CompanyHTTPClientImpl) ListCompany(ctx context.Context, in *ListCompanyRequest, opts ...http.CallOption) (*ListCompanyReply, error) {
 	var out ListCompanyReply
 	pattern := "/v1/companies"
@@ -220,6 +234,7 @@ func (c *CompanyHTTPClientImpl) ListCompany(ctx context.Context, in *ListCompany
 	return &out, nil
 }
 
+// UpdateCompany UpdateCompany updates an existing company.
 func (c *CompanyHTTPClientImpl) UpdateCompany(ctx context.Context, in *UpdateCompanyRequest, opts ...http.CallOption) (*UpdateCompanyReply, error) {
 	var out UpdateCompanyReply
 	pattern := "/v1/companies/{id}"

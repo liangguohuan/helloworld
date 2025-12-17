@@ -16,6 +16,7 @@ autobind:
   - helloworld/internal/data/ent
 
 models:
+  # ID type uses Int64 for proper database ID mapping
   ID:
     model:
       - github.com/99designs/gqlgen/graphql.Int64

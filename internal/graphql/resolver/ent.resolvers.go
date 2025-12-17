@@ -27,21 +27,24 @@ func (r *queryResolver) Nodes(ctx context.Context, ids []int64) ([]ent.Noder, er
 func (r *queryResolver) Companies(ctx context.Context, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.CompanyWhereInput) (*ent.CompanyConnection, error) {
 	return r.client.Company.Query().
 		Paginate(ctx, after, first, before, last,
-			ent.WithCompanyFilter(where.Filter))
+			ent.WithCompanyFilter(where.Filter),
+		)
 }
 
 // Roles is the resolver for the roles field.
 func (r *queryResolver) Roles(ctx context.Context, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.RoleWhereInput) (*ent.RoleConnection, error) {
 	return r.client.Role.Query().
 		Paginate(ctx, after, first, before, last,
-			ent.WithRoleFilter(where.Filter))
+			ent.WithRoleFilter(where.Filter),
+		)
 }
 
 // Users is the resolver for the users field.
 func (r *queryResolver) Users(ctx context.Context, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.UserWhereInput) (*ent.UserConnection, error) {
 	return r.client.User.Query().
 		Paginate(ctx, after, first, before, last,
-			ent.WithUserFilter(where.Filter))
+			ent.WithUserFilter(where.Filter),
+		)
 }
 
 // Query returns generated.QueryResolver implementation.

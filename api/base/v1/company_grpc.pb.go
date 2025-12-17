@@ -29,11 +29,18 @@ const (
 // CompanyClient is the client API for Company service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// Company service provides CRUD operations for company management.
 type CompanyClient interface {
+	// CreateCompany creates a new company.
 	CreateCompany(ctx context.Context, in *CreateCompanyRequest, opts ...grpc.CallOption) (*CreateCompanyReply, error)
+	// UpdateCompany updates an existing company.
 	UpdateCompany(ctx context.Context, in *UpdateCompanyRequest, opts ...grpc.CallOption) (*UpdateCompanyReply, error)
+	// DeleteCompany deletes a company.
 	DeleteCompany(ctx context.Context, in *DeleteCompanyRequest, opts ...grpc.CallOption) (*DeleteCompanyReply, error)
+	// GetCompany retrieves a company by ID.
 	GetCompany(ctx context.Context, in *GetCompanyRequest, opts ...grpc.CallOption) (*GetCompanyReply, error)
+	// ListCompany retrieves a paginated list of companies with optional name filtering.
 	ListCompany(ctx context.Context, in *ListCompanyRequest, opts ...grpc.CallOption) (*ListCompanyReply, error)
 }
 
@@ -98,11 +105,18 @@ func (c *companyClient) ListCompany(ctx context.Context, in *ListCompanyRequest,
 // CompanyServer is the server API for Company service.
 // All implementations must embed UnimplementedCompanyServer
 // for forward compatibility.
+//
+// Company service provides CRUD operations for company management.
 type CompanyServer interface {
+	// CreateCompany creates a new company.
 	CreateCompany(context.Context, *CreateCompanyRequest) (*CreateCompanyReply, error)
+	// UpdateCompany updates an existing company.
 	UpdateCompany(context.Context, *UpdateCompanyRequest) (*UpdateCompanyReply, error)
+	// DeleteCompany deletes a company.
 	DeleteCompany(context.Context, *DeleteCompanyRequest) (*DeleteCompanyReply, error)
+	// GetCompany retrieves a company by ID.
 	GetCompany(context.Context, *GetCompanyRequest) (*GetCompanyReply, error)
+	// ListCompany retrieves a paginated list of companies with optional name filtering.
 	ListCompany(context.Context, *ListCompanyRequest) (*ListCompanyReply, error)
 	mustEmbedUnimplementedCompanyServer()
 }

@@ -33,18 +33,30 @@ const OperationPermissionUpdatePolicy = "/api.auth.v1.Permission/UpdatePolicy"
 const OperationPermissionUpdateRole = "/api.auth.v1.Permission/UpdateRole"
 
 type PermissionHTTPServer interface {
+	// AddPolicy AddPolicy creates a new policy rule (subject, object, action).
 	AddPolicy(context.Context, *AddPolicyRequest) (*AddPolicyReply, error)
+	// AddRoleForUser AddRoleForUser assigns a role to a user.
 	AddRoleForUser(context.Context, *AddRoleForUserRequest) (*AddRoleForUserReply, error)
+	// CreateRole CreateRole creates a new role.
 	CreateRole(context.Context, *CreateRoleRequest) (*CreateRoleReply, error)
+	// DeletePolicy DeletePolicy removes a policy rule.
 	DeletePolicy(context.Context, *DeletePolicyRequest) (*DeletePolicyReply, error)
+	// DeleteRole DeleteRole removes a role.
 	DeleteRole(context.Context, *DeleteRoleRequest) (*DeleteRoleReply, error)
+	// DeleteRoleForUser DeleteRoleForUser removes a role from a user.
 	DeleteRoleForUser(context.Context, *DeleteRoleForUserRequest) (*DeleteRoleForUserReply, error)
+	// GetPolicies GetPolicies retrieves a paginated list of policies with optional search.
 	GetPolicies(context.Context, *GetPoliciesRequest) (*GetPoliciesReply, error)
+	// GetRolesForUser GetRolesForUser retrieves all roles assigned to a user.
 	GetRolesForUser(context.Context, *GetRolesForUserRequest) (*GetRolesForUserReply, error)
 	// ListRoles Role Management
+	// ListRoles retrieves a paginated list of roles with optional search.
 	ListRoles(context.Context, *ListRolesRequest) (*ListRolesReply, error)
+	// ReloadPolicy ReloadPolicy reloads policies from storage.
 	ReloadPolicy(context.Context, *ReloadPolicyRequest) (*ReloadPolicyReply, error)
+	// UpdatePolicy UpdatePolicy modifies an existing policy rule.
 	UpdatePolicy(context.Context, *UpdatePolicyRequest) (*UpdatePolicyReply, error)
+	// UpdateRole UpdateRole updates an existing role.
 	UpdateRole(context.Context, *UpdateRoleRequest) (*UpdateRoleReply, error)
 }
 
@@ -317,18 +329,30 @@ func _Permission_DeleteRole0_HTTP_Handler(srv PermissionHTTPServer) func(ctx htt
 }
 
 type PermissionHTTPClient interface {
+	// AddPolicy AddPolicy creates a new policy rule (subject, object, action).
 	AddPolicy(ctx context.Context, req *AddPolicyRequest, opts ...http.CallOption) (rsp *AddPolicyReply, err error)
+	// AddRoleForUser AddRoleForUser assigns a role to a user.
 	AddRoleForUser(ctx context.Context, req *AddRoleForUserRequest, opts ...http.CallOption) (rsp *AddRoleForUserReply, err error)
+	// CreateRole CreateRole creates a new role.
 	CreateRole(ctx context.Context, req *CreateRoleRequest, opts ...http.CallOption) (rsp *CreateRoleReply, err error)
+	// DeletePolicy DeletePolicy removes a policy rule.
 	DeletePolicy(ctx context.Context, req *DeletePolicyRequest, opts ...http.CallOption) (rsp *DeletePolicyReply, err error)
+	// DeleteRole DeleteRole removes a role.
 	DeleteRole(ctx context.Context, req *DeleteRoleRequest, opts ...http.CallOption) (rsp *DeleteRoleReply, err error)
+	// DeleteRoleForUser DeleteRoleForUser removes a role from a user.
 	DeleteRoleForUser(ctx context.Context, req *DeleteRoleForUserRequest, opts ...http.CallOption) (rsp *DeleteRoleForUserReply, err error)
+	// GetPolicies GetPolicies retrieves a paginated list of policies with optional search.
 	GetPolicies(ctx context.Context, req *GetPoliciesRequest, opts ...http.CallOption) (rsp *GetPoliciesReply, err error)
+	// GetRolesForUser GetRolesForUser retrieves all roles assigned to a user.
 	GetRolesForUser(ctx context.Context, req *GetRolesForUserRequest, opts ...http.CallOption) (rsp *GetRolesForUserReply, err error)
 	// ListRoles Role Management
+	// ListRoles retrieves a paginated list of roles with optional search.
 	ListRoles(ctx context.Context, req *ListRolesRequest, opts ...http.CallOption) (rsp *ListRolesReply, err error)
+	// ReloadPolicy ReloadPolicy reloads policies from storage.
 	ReloadPolicy(ctx context.Context, req *ReloadPolicyRequest, opts ...http.CallOption) (rsp *ReloadPolicyReply, err error)
+	// UpdatePolicy UpdatePolicy modifies an existing policy rule.
 	UpdatePolicy(ctx context.Context, req *UpdatePolicyRequest, opts ...http.CallOption) (rsp *UpdatePolicyReply, err error)
+	// UpdateRole UpdateRole updates an existing role.
 	UpdateRole(ctx context.Context, req *UpdateRoleRequest, opts ...http.CallOption) (rsp *UpdateRoleReply, err error)
 }
 
@@ -340,6 +364,7 @@ func NewPermissionHTTPClient(client *http.Client) PermissionHTTPClient {
 	return &PermissionHTTPClientImpl{client}
 }
 
+// AddPolicy AddPolicy creates a new policy rule (subject, object, action).
 func (c *PermissionHTTPClientImpl) AddPolicy(ctx context.Context, in *AddPolicyRequest, opts ...http.CallOption) (*AddPolicyReply, error) {
 	var out AddPolicyReply
 	pattern := "/v1/permissions/policies"
@@ -353,6 +378,7 @@ func (c *PermissionHTTPClientImpl) AddPolicy(ctx context.Context, in *AddPolicyR
 	return &out, nil
 }
 
+// AddRoleForUser AddRoleForUser assigns a role to a user.
 func (c *PermissionHTTPClientImpl) AddRoleForUser(ctx context.Context, in *AddRoleForUserRequest, opts ...http.CallOption) (*AddRoleForUserReply, error) {
 	var out AddRoleForUserReply
 	pattern := "/v1/permissions/roles"
@@ -366,6 +392,7 @@ func (c *PermissionHTTPClientImpl) AddRoleForUser(ctx context.Context, in *AddRo
 	return &out, nil
 }
 
+// CreateRole CreateRole creates a new role.
 func (c *PermissionHTTPClientImpl) CreateRole(ctx context.Context, in *CreateRoleRequest, opts ...http.CallOption) (*CreateRoleReply, error) {
 	var out CreateRoleReply
 	pattern := "/v1/roles"
@@ -379,6 +406,7 @@ func (c *PermissionHTTPClientImpl) CreateRole(ctx context.Context, in *CreateRol
 	return &out, nil
 }
 
+// DeletePolicy DeletePolicy removes a policy rule.
 func (c *PermissionHTTPClientImpl) DeletePolicy(ctx context.Context, in *DeletePolicyRequest, opts ...http.CallOption) (*DeletePolicyReply, error) {
 	var out DeletePolicyReply
 	pattern := "/v1/permissions/policies"
@@ -392,6 +420,7 @@ func (c *PermissionHTTPClientImpl) DeletePolicy(ctx context.Context, in *DeleteP
 	return &out, nil
 }
 
+// DeleteRole DeleteRole removes a role.
 func (c *PermissionHTTPClientImpl) DeleteRole(ctx context.Context, in *DeleteRoleRequest, opts ...http.CallOption) (*DeleteRoleReply, error) {
 	var out DeleteRoleReply
 	pattern := "/v1/roles/{id}"
@@ -405,6 +434,7 @@ func (c *PermissionHTTPClientImpl) DeleteRole(ctx context.Context, in *DeleteRol
 	return &out, nil
 }
 
+// DeleteRoleForUser DeleteRoleForUser removes a role from a user.
 func (c *PermissionHTTPClientImpl) DeleteRoleForUser(ctx context.Context, in *DeleteRoleForUserRequest, opts ...http.CallOption) (*DeleteRoleForUserReply, error) {
 	var out DeleteRoleForUserReply
 	pattern := "/v1/permissions/roles"
@@ -418,6 +448,7 @@ func (c *PermissionHTTPClientImpl) DeleteRoleForUser(ctx context.Context, in *De
 	return &out, nil
 }
 
+// GetPolicies GetPolicies retrieves a paginated list of policies with optional search.
 func (c *PermissionHTTPClientImpl) GetPolicies(ctx context.Context, in *GetPoliciesRequest, opts ...http.CallOption) (*GetPoliciesReply, error) {
 	var out GetPoliciesReply
 	pattern := "/v1/permissions/policies"
@@ -431,6 +462,7 @@ func (c *PermissionHTTPClientImpl) GetPolicies(ctx context.Context, in *GetPolic
 	return &out, nil
 }
 
+// GetRolesForUser GetRolesForUser retrieves all roles assigned to a user.
 func (c *PermissionHTTPClientImpl) GetRolesForUser(ctx context.Context, in *GetRolesForUserRequest, opts ...http.CallOption) (*GetRolesForUserReply, error) {
 	var out GetRolesForUserReply
 	pattern := "/v1/permissions/roles/{user_id}"
@@ -445,6 +477,7 @@ func (c *PermissionHTTPClientImpl) GetRolesForUser(ctx context.Context, in *GetR
 }
 
 // ListRoles Role Management
+// ListRoles retrieves a paginated list of roles with optional search.
 func (c *PermissionHTTPClientImpl) ListRoles(ctx context.Context, in *ListRolesRequest, opts ...http.CallOption) (*ListRolesReply, error) {
 	var out ListRolesReply
 	pattern := "/v1/roles"
@@ -458,6 +491,7 @@ func (c *PermissionHTTPClientImpl) ListRoles(ctx context.Context, in *ListRolesR
 	return &out, nil
 }
 
+// ReloadPolicy ReloadPolicy reloads policies from storage.
 func (c *PermissionHTTPClientImpl) ReloadPolicy(ctx context.Context, in *ReloadPolicyRequest, opts ...http.CallOption) (*ReloadPolicyReply, error) {
 	var out ReloadPolicyReply
 	pattern := "/v1/permissions/reload"
@@ -471,6 +505,7 @@ func (c *PermissionHTTPClientImpl) ReloadPolicy(ctx context.Context, in *ReloadP
 	return &out, nil
 }
 
+// UpdatePolicy UpdatePolicy modifies an existing policy rule.
 func (c *PermissionHTTPClientImpl) UpdatePolicy(ctx context.Context, in *UpdatePolicyRequest, opts ...http.CallOption) (*UpdatePolicyReply, error) {
 	var out UpdatePolicyReply
 	pattern := "/v1/permissions/policies"
@@ -484,6 +519,7 @@ func (c *PermissionHTTPClientImpl) UpdatePolicy(ctx context.Context, in *UpdateP
 	return &out, nil
 }
 
+// UpdateRole UpdateRole updates an existing role.
 func (c *PermissionHTTPClientImpl) UpdateRole(ctx context.Context, in *UpdateRoleRequest, opts ...http.CallOption) (*UpdateRoleReply, error) {
 	var out UpdateRoleReply
 	pattern := "/v1/roles/{id}"
