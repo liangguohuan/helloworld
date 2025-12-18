@@ -67,7 +67,7 @@ const GraphQL = {
     },
 
     // 获取用户列表
-    async getUsers(page = 1, pageSize = 20, search = '') {
+    async getUsers(page = 1, pageSize = 20, search = '', after = null) {
         const query = `
             query GetUsers($first: Int, $after: Cursor, $where: UserWhereInput) {
                 users(first: $first, after: $after, where: $where) {
@@ -79,6 +79,7 @@ const GraphQL = {
                             createdAt
                             roles
                         }
+                        cursor
                     }
                     pageInfo {
                         hasNextPage
@@ -93,6 +94,7 @@ const GraphQL = {
         
         const variables = {
             first: pageSize,
+            after: after || undefined,
             where: search ? {
                 or: [
                     { nameContains: search },

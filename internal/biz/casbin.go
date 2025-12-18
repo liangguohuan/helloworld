@@ -17,6 +17,7 @@ type CasbinRepo interface {
 	AddPolicy(ctx context.Context, sub, obj, act string) (bool, error)
 	DeletePolicy(ctx context.Context, sub, obj, act string) (bool, error)
 	GetPolicy(ctx context.Context) ([][]string, error)
+	GetFilteredPolicy(ctx context.Context, page, pageSize int32, search string) ([][]string, int32, error)
 	GetEnforcer() *casbin.Enforcer
 	ReloadPolicy(ctx context.Context) error
 	UpdatePolicy(ctx context.Context, oldSub, oldObj, oldAct, newSub, newObj, newAct string) (bool, error)
@@ -102,4 +103,8 @@ func (uc *CasbinUsecase) ReloadPolicy(ctx context.Context) error {
 
 func (uc *CasbinUsecase) UpdatePolicy(ctx context.Context, oldSub, oldObj, oldAct, newSub, newObj, newAct string) (bool, error) {
 	return uc.repo.UpdatePolicy(ctx, oldSub, oldObj, oldAct, newSub, newObj, newAct)
+}
+
+func (uc *CasbinUsecase) GetFilteredPolicy(ctx context.Context, page, pageSize int32, search string) ([][]string, int32, error) {
+	return uc.repo.GetFilteredPolicy(ctx, page, pageSize, search)
 }

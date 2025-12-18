@@ -30,6 +30,7 @@ message Data {
   message Database {
     string driver = 1;
     string source = 2;
+    bool debug = 3;
   }
   message Redis {
     string network = 1;
@@ -43,4 +44,5 @@ message Data {
 
 message Auth {
   string key = 1;
+  repeated string whitelist = 2;
 }

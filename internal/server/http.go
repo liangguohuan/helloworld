@@ -6,7 +6,6 @@ import (
 	"os"
 	netpath "path"
 	"path/filepath"
-	"reflect"
 	"strings"
 
 	authV1 "helloworld/api/auth/v1"
@@ -16,6 +15,7 @@ import (
 	"helloworld/internal/data"
 	graphqlHandler "helloworld/internal/graphql/handler"
 	casbinMiddleware "helloworld/internal/middleware"
+	"helloworld/internal/pkg/http/response"
 	"helloworld/internal/service"
 
 	"github.com/go-kratos/kratos/v2/log"
@@ -40,10 +40,11 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 				casbinMiddleware.Casbin(casbinUc),
 			).Match(func(ctx context.Context, operation string) bool {
 				log.Infof("HTTP Operation: %s", operation)
-				// Whitelist: Login and CreateUser don't require authentication
-				// Note: /casbin, /graphql use HandleFunc and don't go through middleware
-				if operation == "/api.auth.v1.User/Login" || operation == "/api.auth.v1.User/CreateUser" {
-					return false
+				// Check if operation is in whitelist
+				for _, whitelisted := range ac.Whitelist {
+					if operation == whitelisted {
+						return false
+					}
 				}
 				return true
 			}).Build(),
@@ -54,41 +55,20 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 			}
 			codec, _ := kratoshttp.CodecForRequest(r, "Accept")
 
-			// Unwrap if possible
-			// Check if v is a pointer to a struct
-			val := reflect.ValueOf(v)
-			if val.Kind() == reflect.Ptr {
-				val = val.Elem()
-			}
+			// Create unified response
+			var httpResp *response.Response
 
-			var data interface{} = v
-
-			if val.Kind() == reflect.Struct {
-				// Check if response has Total field (pagination response)
-				if totalField := val.FieldByName("Total"); totalField.IsValid() {
-					// Keep the entire response for pagination
-					data = v
-				} else if resultsField := val.FieldByName("Results"); resultsField.IsValid() {
-					// Check for "Results" field (ListUserReply, ListCompanyReply without Total)
-					data = resultsField.Interface()
-				} else if userField := val.FieldByName("User"); userField.IsValid() {
-					// Check for "User" field (GetUserReply, etc.)
-					data = userField.Interface()
-				} else if companyField := val.FieldByName("Company"); companyField.IsValid() {
-					// Check for "Company" field (GetCompanyReply, etc.)
-					data = companyField.Interface()
-				}
+			// Check if v is already a *response.Response
+			if r, ok := v.(*response.Response); ok {
+				httpResp = r
+			} else {
+				// For now, wrap the response in success envelope
+				// In the future, services should return *response.Response directly
+				httpResp = response.Success(v)
 			}
 
 			w.Header().Set("Content-Type", "application/json")
-			// Wrap response in Laravel style
-			type response struct {
-				Data interface{} `json:"data"`
-			}
-			resp := &response{
-				Data: data,
-			}
-			out, err := codec.Marshal(resp)
+			out, err := codec.Marshal(httpResp)
 			if err != nil {
 				return err
 			}

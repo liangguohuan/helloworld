@@ -29,8 +29,11 @@ func NewGRPCServer(c *conf.Server, ac *conf.Auth, user *service.UserService, com
 				casbinMiddleware.Casbin(casbinUc),
 			).Match(func(ctx context.Context, operation string) bool {
 				log.Infof("gRPC Operation: %s", operation)
-				if operation == "/api.user.v1.User/Login" || operation == "/api.user.v1.User/CreateUser" {
-					return false
+				// Check if operation is in whitelist
+				for _, whitelisted := range ac.Whitelist {
+					if operation == whitelisted {
+						return false
+					}
 				}
 				return true
 			}).Build(),

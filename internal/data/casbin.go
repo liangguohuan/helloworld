@@ -4,6 +4,7 @@ import (
 	"context"
 	"helloworld/internal/biz"
 	"helloworld/internal/conf"
+	"strings"
 
 	_ "embed"
 
@@ -127,6 +128,58 @@ func (r *casbinRepo) DeletePolicy(ctx context.Context, sub, obj, act string) (bo
 
 func (r *casbinRepo) GetPolicy(ctx context.Context) ([][]string, error) {
 	return r.enforcer.GetPolicy()
+}
+
+func (r *casbinRepo) GetFilteredPolicy(ctx context.Context, page, pageSize int32, search string) ([][]string, int32, error) {
+	allPolicies, err := r.enforcer.GetPolicy()
+	if err != nil {
+		return nil, 0, err
+	}
+
+	// Apply search filter if provided
+	var filteredPolicies [][]string
+	if search != "" {
+		searchLower := strings.ToLower(search)
+		for _, policy := range allPolicies {
+			if len(policy) >= 3 {
+				subject := strings.ToLower(policy[0])
+				object := strings.ToLower(policy[1])
+				action := strings.ToLower(policy[2])
+
+				if strings.Contains(subject, searchLower) ||
+					strings.Contains(object, searchLower) ||
+					strings.Contains(action, searchLower) {
+					filteredPolicies = append(filteredPolicies, policy)
+				}
+			}
+		}
+	} else {
+		filteredPolicies = allPolicies
+	}
+
+	total := int32(len(filteredPolicies))
+
+	// If page size is 0 or negative, return all
+	if pageSize <= 0 {
+		return filteredPolicies, total, nil
+	}
+
+	// Calculate start and end indices
+	start := (page - 1) * pageSize
+	if start < 0 {
+		start = 0
+	}
+
+	if start >= total {
+		return [][]string{}, total, nil
+	}
+
+	end := start + pageSize
+	if end > total {
+		end = total
+	}
+
+	return filteredPolicies[start:end], total, nil
 }
 
 func (r *casbinRepo) GetEnforcer() *casbin.Enforcer {

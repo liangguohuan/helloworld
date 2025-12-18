@@ -34,10 +34,13 @@ func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 		return nil, nil, err
 	}
 
-	// Enable SQL query logging to files (logs/sql/sql-YYYY-MM-DD.log)
-	logDir := "logs/sql"
-	stdlog.SetOutput(sqllogger.NewWriter(logDir))
-	client = client.Debug()
+	// Enable SQL query logging only if debug mode is enabled
+	if c.Database.Debug {
+		logDir := "logs/sql"
+		stdlog.SetOutput(sqllogger.NewWriter(logDir))
+		client = client.Debug()
+		log.NewHelper(logger).Info("SQL debug logging enabled")
+	}
 
 	// Run the auto migration tool with options to handle existing schema
 	if err := client.Schema.Create(

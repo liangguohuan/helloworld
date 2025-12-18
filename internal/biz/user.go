@@ -2,6 +2,8 @@ package biz
 
 import (
 	"context"
+	"fmt"
+	"math/rand"
 	"time"
 
 	"helloworld/internal/conf"
@@ -61,12 +63,22 @@ func (uc *UserUsecase) Login(ctx context.Context, email, password string) (strin
 }
 
 func (uc *UserUsecase) generateToken(userID int64) (string, error) {
+	now := time.Now()
 	claims := jwt.MapClaims{
-		"user_id": userID,
-		"exp":     time.Now().Add(time.Hour * 24).Unix(),
+		"user_id": fmt.Sprintf("%d", userID),      // Convert to string for consistent parsing
+		"jti":     generateJTI(),                  // JWT ID for potential revocation
+		"iat":     now.Unix(),                     // issued at
+		"exp":     now.Add(time.Hour * 24).Unix(), // expires in 24 hours
+		"iss":     "helloworld",                   // issuer
+		"aud":     "api",                          // audience
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	return token.SignedString([]byte(uc.auth.Key))
+}
+
+// generateJTI generates a unique JWT ID for potential token revocation
+func generateJTI() string {
+	return fmt.Sprintf("jti_%d_%d", time.Now().UnixNano(), rand.Int63())
 }
 
 func (uc *UserUsecase) Create(ctx context.Context, u *User) (*User, error) {

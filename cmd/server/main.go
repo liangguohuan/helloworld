@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"helloworld/internal/conf"
+	"helloworld/internal/pkg/env"
 
 	"github.com/go-kratos/kratos/v2"
 	"github.com/go-kratos/kratos/v2/config"
@@ -58,9 +59,15 @@ func main() {
 		"trace.id", tracing.TraceID(),
 		"span.id", tracing.SpanID(),
 	)
+
+	// Create config with environment variable support
+	// Using config source chaining: environment variables override file config
 	c := config.New(
 		config.WithSource(
+			// File source first (base configuration)
 			file.NewSource(flagconf),
+			// Environment variables override (with APP_ prefix)
+			env.NewSource("APP_"),
 		),
 	)
 	defer c.Close()

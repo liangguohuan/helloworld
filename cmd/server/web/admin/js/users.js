@@ -6,7 +6,8 @@ const Users = {
         pageSize: 10,
         search: '',
         total: 0,
-        users: []
+        users: [],
+        pageCursors: {} // 存储每页的起始游标: {1: null, 2: 'cursor1', 3: 'cursor2', ...}
     },
 
     // 初始化
@@ -17,12 +18,14 @@ const Users = {
         if (typeof Utils !== 'undefined' && typeof Utils.debounce === 'function') {
             this.debouncedSearch = Utils.debounce(function() {
                 this.state.currentPage = 1;
+                this.state.pageCursors = {}; // 清空游标缓存
                 this.loadUsers();
             }.bind(this), 300);
         } else {
             // 如果Utils未定义，使用简单的防抖实现
             this.debouncedSearch = this.debounce(function() {
                 this.state.currentPage = 1;
+                this.state.pageCursors = {}; // 清空游标缓存
                 this.loadUsers();
             }.bind(this), 300);
         }
@@ -83,6 +86,7 @@ const Users = {
             usersPageSize.addEventListener('change', (e) => {
                 this.state.pageSize = parseInt(e.target.value);
                 this.state.currentPage = 1;
+                this.state.pageCursors = {}; // 清空游标缓存
                 this.loadUsers();
             });
         }
@@ -121,14 +125,31 @@ const Users = {
         try {
             this.showLoading();
             
+            // 获取当前页的游标
+            const after = this.state.pageCursors[this.state.currentPage] || null;
+            
             const data = await GraphQL.getUsers(
                 this.state.currentPage,
                 this.state.pageSize,
-                this.state.search
+                this.state.search,
+                after
             );
             
             this.state.users = data.users?.edges?.map(edge => edge.node) || [];
             this.state.total = data.users?.totalCount || 0;
+            
+            // 更新游标映射
+            if (data.users?.edges?.length > 0) {
+                // 当前页的起始游标（已经使用）
+                // 下一页的起始游标是当前页最后一条记录的游标
+                const lastEdge = data.users.edges[data.users.edges.length - 1];
+                this.state.pageCursors[this.state.currentPage + 1] = lastEdge.cursor;
+                
+                // 如果这是第一页，确保第一页的游标是null
+                if (this.state.currentPage === 1) {
+                    this.state.pageCursors[1] = null;
+                }
+            }
             
             await this.renderUsers();
             this.updatePagination();

@@ -9,9 +9,13 @@ data:
   database:
     driver: postgres
     source: postgres://root:12345678@127.0.0.1:5432/laravel?sslmode=disable
+    debug: false
   redis:
     addr: 127.0.0.1:6379
     read_timeout: 0.2s
     write_timeout: 0.2s
 auth:
   key: "test_key"
+  whitelist:
+    - "/api.auth.v1.User/Login"
+    - "/api.auth.v1.User/CreateUser"
