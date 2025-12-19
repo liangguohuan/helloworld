@@ -2,11 +2,13 @@ package server
 
 import (
 	"context"
+	"encoding/json"
 	nethttp "net/http"
 	"os"
 	netpath "path"
 	"path/filepath"
 	"strings"
+	"time"
 
 	authV1 "helloworld/api/auth/v1"
 	baseV1 "helloworld/api/base/v1"
@@ -90,6 +92,22 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 	// Register default index handler
 	srv.HandleFunc("/", func(w nethttp.ResponseWriter, r *nethttp.Request) {
 		w.Write([]byte("hello world"))
+	})
+
+	// Register health check endpoint
+	srv.HandleFunc("/health", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		healthResponse := map[string]interface{}{
+			"status":    "healthy",
+			"service":   "helloworld",
+			"timestamp": time.Now().Unix(),
+		}
+		resp := response.Success(healthResponse)
+		w.Header().Set("Content-Type", "application/json")
+		if jsonData, err := json.Marshal(resp); err == nil {
+			w.Write(jsonData)
+		} else {
+			w.Write([]byte(`{"code":200,"message":"success","data":{"status":"healthy"}}`))
+		}
 	})
 
 	// Register static file routes
