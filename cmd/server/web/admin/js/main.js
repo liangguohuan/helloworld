@@ -234,7 +234,8 @@ const App = {
                 users: '用户管理',
                 roles: '角色管理',
                 companies: '公司管理',
-                permissions: '权限管理'
+                permissions: '权限管理',
+                articles: '文章管理'
             };
             pageTitle.textContent = pageNames[page] || page;
             
@@ -270,6 +271,11 @@ const App = {
             case 'dashboard':
                 if (typeof Dashboard !== 'undefined' && typeof Dashboard.init === 'function') {
                     Dashboard.init();
+                }
+                break;
+            case 'articles':
+                if (typeof Articles !== 'undefined' && typeof Articles.init === 'function') {
+                    Articles.init();
                 }
                 break;
         }

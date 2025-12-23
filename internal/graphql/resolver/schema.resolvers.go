@@ -8,7 +8,9 @@ package resolver
 import (
 	"context"
 	"fmt"
+	"helloworld/internal/biz"
 	"helloworld/internal/data/ent"
+	"helloworld/internal/data/ent/article"
 	graphql1 "helloworld/internal/graphql"
 	"helloworld/internal/graphql/generated"
 )
@@ -29,6 +31,41 @@ func (r *mutationResolver) DeleteUserRole(ctx context.Context, userID string, ro
 		return false, err
 	}
 	return success, nil
+}
+
+// CreateArticle is the resolver for the createArticle field.
+func (r *mutationResolver) CreateArticle(ctx context.Context, input ent.CreateArticleInput) (*ent.Article, error) {
+	// 创建文章业务逻辑实例
+	articleUsecase := biz.NewArticleUsecase(r.client)
+	return articleUsecase.CreateArticle(ctx, input)
+}
+
+// UpdateArticle is the resolver for the updateArticle field.
+func (r *mutationResolver) UpdateArticle(ctx context.Context, id int64, input ent.UpdateArticleInput) (*ent.Article, error) {
+	// 创建文章业务逻辑实例
+	articleUsecase := biz.NewArticleUsecase(r.client)
+	return articleUsecase.UpdateArticle(ctx, id, input)
+}
+
+// DeleteArticle is the resolver for the deleteArticle field.
+func (r *mutationResolver) DeleteArticle(ctx context.Context, id int64) (bool, error) {
+	// 创建文章业务逻辑实例
+	articleUsecase := biz.NewArticleUsecase(r.client)
+	return articleUsecase.DeleteArticle(ctx, id)
+}
+
+// PublishArticle is the resolver for the publishArticle field.
+func (r *mutationResolver) PublishArticle(ctx context.Context, id int64) (*ent.Article, error) {
+	// 创建文章业务逻辑实例
+	articleUsecase := biz.NewArticleUsecase(r.client)
+	return articleUsecase.PublishArticle(ctx, id)
+}
+
+// UnpublishArticle is the resolver for the unpublishArticle field.
+func (r *mutationResolver) UnpublishArticle(ctx context.Context, id int64) (*ent.Article, error) {
+	// 创建文章业务逻辑实例
+	articleUsecase := biz.NewArticleUsecase(r.client)
+	return articleUsecase.UnpublishArticle(ctx, id)
 }
 
 // GetUserRoles is the resolver for the getUserRoles field.
@@ -54,6 +91,20 @@ func (r *queryResolver) GetUsersRoles(ctx context.Context, userIds []string) ([]
 		})
 	}
 	return result, nil
+}
+
+// Article is the resolver for the article field.
+func (r *queryResolver) Article(ctx context.Context, id int64) (*ent.Article, error) {
+	// 创建文章业务逻辑实例
+	articleUsecase := biz.NewArticleUsecase(r.client)
+	return articleUsecase.GetArticle(ctx, id)
+}
+
+// ArticlesByAuthor is the resolver for the articlesByAuthor field.
+func (r *queryResolver) ArticlesByAuthor(ctx context.Context, authorID int64, status *article.Status) ([]*ent.Article, error) {
+	// 创建文章业务逻辑实例
+	articleUsecase := biz.NewArticleUsecase(r.client)
+	return articleUsecase.GetArticlesByAuthor(ctx, authorID, status)
 }
 
 // Roles is the resolver for the roles field.

@@ -15,10 +15,21 @@ extend type Mutation {
   # User-Role Management
   addUserRole(userId: String!, role: String!): Boolean! @auth(policy: "/permissions", act: "create")
   deleteUserRole(userId: String!, role: String!): Boolean! @auth(policy: "/permissions", act: "delete")
+  
+  # Article Management
+  createArticle(input: CreateArticleInput!): Article! @auth(policy: "/articles", act: "create")
+  updateArticle(id: ID!, input: UpdateArticleInput!): Article! @auth(policy: "/articles", act: "update")
+  deleteArticle(id: ID!): Boolean! @auth(policy: "/articles", act: "delete")
+  publishArticle(id: ID!): Article! @auth(policy: "/articles", act: "update")
+  unpublishArticle(id: ID!): Article! @auth(policy: "/articles", act: "update")
 }
 
 extend type Query {
   # User-Role Management
   getUserRoles(userId: String!): [String!]! @auth(policy: "/permissions", act: "read")
   getUsersRoles(userIds: [String!]!): [UserRoles!]! @auth(policy: "/permissions", act: "read")
+  
+  # Article Management
+  article(id: ID!): Article @auth(policy: "/articles", act: "read")
+  articlesByAuthor(authorId: ID!, status: ArticleStatus): [Article!]! @auth(policy: "/articles", act: "read")
 }

@@ -127,7 +127,7 @@ const Auth = {
             }
 
             // 获取JWT token
-            const token = data.data?.token;
+            const token = data.token;
             if (!token) {
                 throw new Error('未找到认证令牌');
             }
@@ -135,17 +135,17 @@ const Auth = {
             // 保存token
             localStorage.setItem(this.config.tokenKey, token);
 
-            // 获取用户信息
-            const userInfo = await this.getCurrentUserInfo(token);
-            if (!userInfo) {
-                throw new Error('无法获取用户信息');
+            // 从token解码用户信息
+            const payload = this.decodeToken(token);
+            if (!payload || !payload.user_id) {
+                throw new Error('无法从token获取用户信息');
             }
 
             // 保存用户信息
             const userData = {
-                id: userInfo.id,
-                name: userInfo.name || email,
-                email: userInfo.email || email
+                id: parseInt(payload.user_id),
+                name: payload.name || email.split('@')[0],
+                email: email
             };
             localStorage.setItem(this.config.userKey, JSON.stringify(userData));
 

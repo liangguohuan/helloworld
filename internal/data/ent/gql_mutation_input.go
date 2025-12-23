@@ -3,8 +3,149 @@
 package ent
 
 import (
+	"helloworld/internal/data/ent/article"
 	"time"
 )
+
+// CreateArticleInput represents a mutation input for creating articles.
+type CreateArticleInput struct {
+	Title       string
+	Content     string
+	Summary     *string
+	CoverImage  *string
+	Category    *string
+	Tags        []string
+	Status      *article.Status
+	PublishedAt *time.Time
+	CreatedAt   *time.Time
+	UpdatedAt   *time.Time
+	AuthorID    int64
+}
+
+// Mutate applies the CreateArticleInput on the ArticleMutation builder.
+func (i *CreateArticleInput) Mutate(m *ArticleMutation) {
+	m.SetTitle(i.Title)
+	m.SetContent(i.Content)
+	if v := i.Summary; v != nil {
+		m.SetSummary(*v)
+	}
+	if v := i.CoverImage; v != nil {
+		m.SetCoverImage(*v)
+	}
+	if v := i.Category; v != nil {
+		m.SetCategory(*v)
+	}
+	if v := i.Tags; v != nil {
+		m.SetTags(v)
+	}
+	if v := i.Status; v != nil {
+		m.SetStatus(*v)
+	}
+	if v := i.PublishedAt; v != nil {
+		m.SetPublishedAt(*v)
+	}
+	if v := i.CreatedAt; v != nil {
+		m.SetCreatedAt(*v)
+	}
+	if v := i.UpdatedAt; v != nil {
+		m.SetUpdatedAt(*v)
+	}
+	m.SetAuthorID(i.AuthorID)
+}
+
+// SetInput applies the change-set in the CreateArticleInput on the ArticleCreate builder.
+func (c *ArticleCreate) SetInput(i CreateArticleInput) *ArticleCreate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// UpdateArticleInput represents a mutation input for updating articles.
+type UpdateArticleInput struct {
+	Title            *string
+	Content          *string
+	ClearSummary     bool
+	Summary          *string
+	ClearCoverImage  bool
+	CoverImage       *string
+	ClearCategory    bool
+	Category         *string
+	ClearTags        bool
+	Tags             []string
+	AppendTags       []string
+	Status           *article.Status
+	ClearPublishedAt bool
+	PublishedAt      *time.Time
+	CreatedAt        *time.Time
+	UpdatedAt        *time.Time
+	AuthorID         *int64
+}
+
+// Mutate applies the UpdateArticleInput on the ArticleMutation builder.
+func (i *UpdateArticleInput) Mutate(m *ArticleMutation) {
+	if v := i.Title; v != nil {
+		m.SetTitle(*v)
+	}
+	if v := i.Content; v != nil {
+		m.SetContent(*v)
+	}
+	if i.ClearSummary {
+		m.ClearSummary()
+	}
+	if v := i.Summary; v != nil {
+		m.SetSummary(*v)
+	}
+	if i.ClearCoverImage {
+		m.ClearCoverImage()
+	}
+	if v := i.CoverImage; v != nil {
+		m.SetCoverImage(*v)
+	}
+	if i.ClearCategory {
+		m.ClearCategory()
+	}
+	if v := i.Category; v != nil {
+		m.SetCategory(*v)
+	}
+	if i.ClearTags {
+		m.ClearTags()
+	}
+	if v := i.Tags; v != nil {
+		m.SetTags(v)
+	}
+	if i.AppendTags != nil {
+		m.AppendTags(i.Tags)
+	}
+	if v := i.Status; v != nil {
+		m.SetStatus(*v)
+	}
+	if i.ClearPublishedAt {
+		m.ClearPublishedAt()
+	}
+	if v := i.PublishedAt; v != nil {
+		m.SetPublishedAt(*v)
+	}
+	if v := i.CreatedAt; v != nil {
+		m.SetCreatedAt(*v)
+	}
+	if v := i.UpdatedAt; v != nil {
+		m.SetUpdatedAt(*v)
+	}
+	if v := i.AuthorID; v != nil {
+		m.SetAuthorID(*v)
+	}
+}
+
+// SetInput applies the change-set in the UpdateArticleInput on the ArticleUpdate builder.
+func (c *ArticleUpdate) SetInput(i UpdateArticleInput) *ArticleUpdate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// SetInput applies the change-set in the UpdateArticleInput on the ArticleUpdateOne builder.
+func (c *ArticleUpdateOne) SetInput(i UpdateArticleInput) *ArticleUpdateOne {
+	i.Mutate(c.Mutation())
+	return c
+}
 
 // CreateCompanyInput represents a mutation input for creating companies.
 type CreateCompanyInput struct {
@@ -136,6 +277,7 @@ type CreateUserInput struct {
 	CreatedAt       *time.Time
 	UpdatedAt       *time.Time
 	Phone           *string
+	ArticleIDs      []int64
 }
 
 // Mutate applies the CreateUserInput on the UserMutation builder.
@@ -158,6 +300,9 @@ func (i *CreateUserInput) Mutate(m *UserMutation) {
 	if v := i.Phone; v != nil {
 		m.SetPhone(*v)
 	}
+	if v := i.ArticleIDs; len(v) > 0 {
+		m.AddArticleIDs(v...)
+	}
 }
 
 // SetInput applies the change-set in the CreateUserInput on the UserCreate builder.
@@ -179,6 +324,9 @@ type UpdateUserInput struct {
 	UpdatedAt            *time.Time
 	ClearPhone           bool
 	Phone                *string
+	ClearArticles        bool
+	AddArticleIDs        []int64
+	RemoveArticleIDs     []int64
 }
 
 // Mutate applies the UpdateUserInput on the UserMutation builder.
@@ -215,6 +363,15 @@ func (i *UpdateUserInput) Mutate(m *UserMutation) {
 	}
 	if v := i.Phone; v != nil {
 		m.SetPhone(*v)
+	}
+	if i.ClearArticles {
+		m.ClearArticles()
+	}
+	if v := i.AddArticleIDs; len(v) > 0 {
+		m.AddArticleIDs(v...)
+	}
+	if v := i.RemoveArticleIDs; len(v) > 0 {
+		m.RemoveArticleIDs(v...)
 	}
 }
 

@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"helloworld/internal/data/ent/article"
 	"helloworld/internal/data/ent/casbinrule"
 	"helloworld/internal/data/ent/company"
 	"helloworld/internal/data/ent/role"
@@ -15,6 +16,52 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	articleFields := schema.Article{}.Fields()
+	_ = articleFields
+	// articleDescTitle is the schema descriptor for title field.
+	articleDescTitle := articleFields[1].Descriptor()
+	// article.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	article.TitleValidator = func() func(string) error {
+		validators := articleDescTitle.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(title string) error {
+			for _, fn := range fns {
+				if err := fn(title); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// articleDescContent is the schema descriptor for content field.
+	articleDescContent := articleFields[2].Descriptor()
+	// article.ContentValidator is a validator for the "content" field. It is called by the builders before save.
+	article.ContentValidator = articleDescContent.Validators[0].(func(string) error)
+	// articleDescSummary is the schema descriptor for summary field.
+	articleDescSummary := articleFields[3].Descriptor()
+	// article.SummaryValidator is a validator for the "summary" field. It is called by the builders before save.
+	article.SummaryValidator = articleDescSummary.Validators[0].(func(string) error)
+	// articleDescCoverImage is the schema descriptor for cover_image field.
+	articleDescCoverImage := articleFields[4].Descriptor()
+	// article.CoverImageValidator is a validator for the "cover_image" field. It is called by the builders before save.
+	article.CoverImageValidator = articleDescCoverImage.Validators[0].(func(string) error)
+	// articleDescCategory is the schema descriptor for category field.
+	articleDescCategory := articleFields[6].Descriptor()
+	// article.CategoryValidator is a validator for the "category" field. It is called by the builders before save.
+	article.CategoryValidator = articleDescCategory.Validators[0].(func(string) error)
+	// articleDescCreatedAt is the schema descriptor for created_at field.
+	articleDescCreatedAt := articleFields[10].Descriptor()
+	// article.DefaultCreatedAt holds the default value on creation for the created_at field.
+	article.DefaultCreatedAt = articleDescCreatedAt.Default.(func() time.Time)
+	// articleDescUpdatedAt is the schema descriptor for updated_at field.
+	articleDescUpdatedAt := articleFields[11].Descriptor()
+	// article.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	article.DefaultUpdatedAt = articleDescUpdatedAt.Default.(func() time.Time)
+	// article.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	article.UpdateDefaultUpdatedAt = articleDescUpdatedAt.UpdateDefault.(func() time.Time)
 	casbinruleFields := schema.CasbinRule{}.Fields()
 	_ = casbinruleFields
 	// casbinruleDescPtype is the schema descriptor for ptype field.

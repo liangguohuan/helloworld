@@ -400,6 +400,198 @@ const GraphQL = {
             console.error('删除用户角色错误:', error);
             throw error;
         }
+    },
+
+    // 获取文章列表
+    async getArticles(page = 1, pageSize = 20, where = {}, after = null) {
+        const query = `
+            query GetArticles($first: Int, $after: Cursor, $where: ArticleWhereInput) {
+                articles(first: $first, after: $after, where: $where) {
+                    edges {
+                        node {
+                            id
+                            title
+                            content
+                            summary
+                            coverImage
+                            authorID
+                            category
+                            tags
+                            status
+                            publishedAt
+                            createdAt
+                            updatedAt
+                            author {
+                                id
+                                name
+                                email
+                            }
+                        }
+                        cursor
+                    }
+                    pageInfo {
+                        hasNextPage
+                        hasPreviousPage
+                        startCursor
+                        endCursor
+                    }
+                    totalCount
+                }
+            }
+        `;
+        
+        const variables = {
+            first: pageSize,
+            after: after || undefined,
+            where: Object.keys(where).length > 0 ? where : undefined
+        };
+        
+        return this.query(query, variables);
+    },
+
+    // 创建文章
+    async createArticle(input) {
+        const mutation = `
+            mutation CreateArticle($input: CreateArticleInput!) {
+                createArticle(input: $input) {
+                    id
+                    title
+                    content
+                    summary
+                    coverImage
+                    authorID
+                    category
+                    tags
+                    status
+                    publishedAt
+                    createdAt
+                    updatedAt
+                }
+            }
+        `;
+        
+        return this.mutate(mutation, { input });
+    },
+
+    // 更新文章
+    async updateArticle(id, input) {
+        const mutation = `
+            mutation UpdateArticle($id: ID!, $input: UpdateArticleInput!) {
+                updateArticle(id: $id, input: $input) {
+                    id
+                    title
+                    content
+                    summary
+                    coverImage
+                    authorID
+                    category
+                    tags
+                    status
+                    publishedAt
+                    updatedAt
+                }
+            }
+        `;
+        
+        return this.mutate(mutation, { id, input });
+    },
+
+    // 删除文章
+    async deleteArticle(id) {
+        const mutation = `
+            mutation DeleteArticle($id: ID!) {
+                deleteArticle(id: $id)
+            }
+        `;
+        
+        return this.mutate(mutation, { id });
+    },
+
+    // 发布文章
+    async publishArticle(id) {
+        const mutation = `
+            mutation PublishArticle($id: ID!) {
+                publishArticle(id: $id) {
+                    id
+                    title
+                    status
+                    publishedAt
+                    updatedAt
+                }
+            }
+        `;
+        
+        return this.mutate(mutation, { id });
+    },
+
+    // 取消发布文章
+    async unpublishArticle(id) {
+        const mutation = `
+            mutation UnpublishArticle($id: ID!) {
+                unpublishArticle(id: $id) {
+                    id
+                    title
+                    status
+                    publishedAt
+                    updatedAt
+                }
+            }
+        `;
+        
+        return this.mutate(mutation, { id });
+    },
+
+    // 获取文章详情
+    async getArticle(id) {
+        const query = `
+            query GetArticle($id: ID!) {
+                article(id: $id) {
+                    id
+                    title
+                    content
+                    summary
+                    coverImage
+                    authorID
+                    category
+                    tags
+                    status
+                    publishedAt
+                    createdAt
+                    updatedAt
+                    author {
+                        id
+                        name
+                        email
+                    }
+                }
+            }
+        `;
+        
+        return this.query(query, { id });
+    },
+
+    // 获取作者的文章列表
+    async getArticlesByAuthor(authorId, status = null) {
+        const query = `
+            query GetArticlesByAuthor($authorId: ID!, $status: ArticleStatus) {
+                articlesByAuthor(authorId: $authorId, status: $status) {
+                    id
+                    title
+                    content
+                    summary
+                    coverImage
+                    authorID
+                    category
+                    tags
+                    status
+                    publishedAt
+                    createdAt
+                    updatedAt
+                }
+            }
+        `;
+        
+        return this.query(query, { authorId, status });
     }
 };
 

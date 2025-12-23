@@ -23,6 +23,14 @@ func (r *queryResolver) Nodes(ctx context.Context, ids []int64) ([]ent.Noder, er
 	return r.client.Noders(ctx, ids)
 }
 
+// Articles is the resolver for the articles field.
+func (r *queryResolver) Articles(ctx context.Context, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.ArticleWhereInput) (*ent.ArticleConnection, error) {
+	return r.client.Article.Query().
+		Paginate(ctx, after, first, before, last,
+			ent.WithArticleFilter(where.Filter),
+		)
+}
+
 // Companies is the resolver for the companies field.
 func (r *queryResolver) Companies(ctx context.Context, after *entgql.Cursor[int64], first *int, before *entgql.Cursor[int64], last *int, where *ent.CompanyWhereInput) (*ent.CompanyConnection, error) {
 	return r.client.Company.Query().

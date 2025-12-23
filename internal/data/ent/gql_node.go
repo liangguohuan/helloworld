@@ -5,6 +5,7 @@ package ent
 import (
 	"context"
 	"fmt"
+	"helloworld/internal/data/ent/article"
 	"helloworld/internal/data/ent/company"
 	"helloworld/internal/data/ent/role"
 	"helloworld/internal/data/ent/user"
@@ -24,6 +25,11 @@ import (
 type Noder interface {
 	IsNode()
 }
+
+var articleImplementors = []string{"Article", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*Article) IsNode() {}
 
 var companyImplementors = []string{"Company", "Node"}
 
@@ -98,6 +104,15 @@ func (c *Client) Noder(ctx context.Context, id int64, opts ...NodeOption) (_ Nod
 
 func (c *Client) noder(ctx context.Context, table string, id int64) (Noder, error) {
 	switch table {
+	case article.Table:
+		query := c.Article.Query().
+			Where(article.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, articleImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
 	case company.Table:
 		query := c.Company.Query().
 			Where(company.ID(id))
@@ -198,6 +213,22 @@ func (c *Client) noders(ctx context.Context, table string, ids []int64) ([]Noder
 		idmap[id] = append(idmap[id], &noders[i])
 	}
 	switch table {
+	case article.Table:
+		query := c.Article.Query().
+			Where(article.IDIn(ids...))
+		query, err := query.CollectFields(ctx, articleImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
 	case company.Table:
 		query := c.Company.Query().
 			Where(company.IDIn(ids...))

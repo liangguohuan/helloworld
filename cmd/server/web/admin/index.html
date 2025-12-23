@@ -65,6 +65,9 @@
                     <li class="nav-item" data-page="permissions">
                         <a href="#"><i class="fas fa-key"></i> <span>权限管理</span></a>
                     </li>
+                    <li class="nav-item" data-page="articles">
+                        <a href="#"><i class="fas fa-newspaper"></i> <span>文章管理</span></a>
+                    </li>
                 </ul>
             </nav>
             <div class="sidebar-footer">
@@ -313,6 +316,70 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- 文章管理页面 -->
+                <div id="articles-page" class="content-page">
+                    <div class="page-header">
+                        <div class="page-header-left">
+                            <h2>文章管理</h2>
+                            <p>管理系统文章内容</p>
+                        </div>
+                        <div class="page-header-right">
+                            <button id="add-article-btn" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> 发布文章
+                            </button>
+                        </div>
+                    </div>
+                    <div class="page-actions">
+                        <div class="search-box">
+                            <input type="text" id="article-search" placeholder="搜索文章标题或内容...">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="filter-group">
+                            <select id="article-status-filter" class="filter-select">
+                                <option value="">全部状态</option>
+                                <option value="draft">草稿</option>
+                                <option value="published">已发布</option>
+                                <option value="deleted">已删除</option>
+                            </select>
+                            <select id="article-category-filter" class="filter-select">
+                                <option value="">全部分类</option>
+                                <!-- 分类将通过JavaScript动态加载 -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="articles-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>标题</th>
+                                    <th>分类</th>
+                                    <th>状态</th>
+                                    <th>作者</th>
+                                    <th>发布时间</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="articles-table-body">
+                                <!-- 文章数据将通过JavaScript动态加载 -->
+                            </tbody>
+                        </table>
+                        <div class="table-footer">
+                            <div class="pagination">
+                                <button id="articles-prev" class="btn btn-secondary" disabled>上一页</button>
+                                <span id="articles-page-info">第1页，共1页</span>
+                                <button id="articles-next" class="btn btn-secondary" disabled>下一页</button>
+                                <select id="articles-page-size">
+                                    <option value="10" selected>每页10条</option>
+                                    <option value="20">每页20条</option>
+                                    <option value="50">每页50条</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
@@ -334,5 +401,6 @@
     <script src="/admin/js/users.js"></script>
     <script src="/admin/js/roles.js"></script>
     <script src="/admin/js/companies.js"></script>
+    <script src="/admin/js/articles.js"></script>
 </body>
 </html>

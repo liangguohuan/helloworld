@@ -4,12 +4,145 @@ package ent
 
 import (
 	"context"
+	"helloworld/internal/data/ent/article"
 	"helloworld/internal/data/ent/company"
 	"helloworld/internal/data/ent/role"
 	"helloworld/internal/data/ent/user"
 
 	"github.com/99designs/gqlgen/graphql"
 )
+
+// CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
+func (_q *ArticleQuery) CollectFields(ctx context.Context, satisfies ...string) (*ArticleQuery, error) {
+	fc := graphql.GetFieldContext(ctx)
+	if fc == nil {
+		return _q, nil
+	}
+	if err := _q.collectField(ctx, false, graphql.GetOperationContext(ctx), fc.Field, nil, satisfies...); err != nil {
+		return nil, err
+	}
+	return _q, nil
+}
+
+func (_q *ArticleQuery) collectField(ctx context.Context, oneNode bool, opCtx *graphql.OperationContext, collected graphql.CollectedField, path []string, satisfies ...string) error {
+	path = append([]string(nil), path...)
+	var (
+		unknownSeen    bool
+		fieldSeen      = make(map[string]struct{}, len(article.Columns))
+		selectedFields = []string{article.FieldID}
+	)
+	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
+		switch field.Name {
+
+		case "author":
+			var (
+				alias = field.Alias
+				path  = append(path, alias)
+				query = (&UserClient{config: _q.config}).Query()
+			)
+			if err := query.collectField(ctx, oneNode, opCtx, field, path, mayAddCondition(satisfies, userImplementors)...); err != nil {
+				return err
+			}
+			_q.withAuthor = query
+			if _, ok := fieldSeen[article.FieldAuthorID]; !ok {
+				selectedFields = append(selectedFields, article.FieldAuthorID)
+				fieldSeen[article.FieldAuthorID] = struct{}{}
+			}
+		case "title":
+			if _, ok := fieldSeen[article.FieldTitle]; !ok {
+				selectedFields = append(selectedFields, article.FieldTitle)
+				fieldSeen[article.FieldTitle] = struct{}{}
+			}
+		case "content":
+			if _, ok := fieldSeen[article.FieldContent]; !ok {
+				selectedFields = append(selectedFields, article.FieldContent)
+				fieldSeen[article.FieldContent] = struct{}{}
+			}
+		case "summary":
+			if _, ok := fieldSeen[article.FieldSummary]; !ok {
+				selectedFields = append(selectedFields, article.FieldSummary)
+				fieldSeen[article.FieldSummary] = struct{}{}
+			}
+		case "coverImage":
+			if _, ok := fieldSeen[article.FieldCoverImage]; !ok {
+				selectedFields = append(selectedFields, article.FieldCoverImage)
+				fieldSeen[article.FieldCoverImage] = struct{}{}
+			}
+		case "authorID":
+			if _, ok := fieldSeen[article.FieldAuthorID]; !ok {
+				selectedFields = append(selectedFields, article.FieldAuthorID)
+				fieldSeen[article.FieldAuthorID] = struct{}{}
+			}
+		case "category":
+			if _, ok := fieldSeen[article.FieldCategory]; !ok {
+				selectedFields = append(selectedFields, article.FieldCategory)
+				fieldSeen[article.FieldCategory] = struct{}{}
+			}
+		case "tags":
+			if _, ok := fieldSeen[article.FieldTags]; !ok {
+				selectedFields = append(selectedFields, article.FieldTags)
+				fieldSeen[article.FieldTags] = struct{}{}
+			}
+		case "status":
+			if _, ok := fieldSeen[article.FieldStatus]; !ok {
+				selectedFields = append(selectedFields, article.FieldStatus)
+				fieldSeen[article.FieldStatus] = struct{}{}
+			}
+		case "publishedAt":
+			if _, ok := fieldSeen[article.FieldPublishedAt]; !ok {
+				selectedFields = append(selectedFields, article.FieldPublishedAt)
+				fieldSeen[article.FieldPublishedAt] = struct{}{}
+			}
+		case "createdAt":
+			if _, ok := fieldSeen[article.FieldCreatedAt]; !ok {
+				selectedFields = append(selectedFields, article.FieldCreatedAt)
+				fieldSeen[article.FieldCreatedAt] = struct{}{}
+			}
+		case "updatedAt":
+			if _, ok := fieldSeen[article.FieldUpdatedAt]; !ok {
+				selectedFields = append(selectedFields, article.FieldUpdatedAt)
+				fieldSeen[article.FieldUpdatedAt] = struct{}{}
+			}
+		case "id":
+		case "__typename":
+		default:
+			unknownSeen = true
+		}
+	}
+	if !unknownSeen {
+		_q.Select(selectedFields...)
+	}
+	return nil
+}
+
+type articlePaginateArgs struct {
+	first, last   *int
+	after, before *Cursor
+	opts          []ArticlePaginateOption
+}
+
+func newArticlePaginateArgs(rv map[string]any) *articlePaginateArgs {
+	args := &articlePaginateArgs{}
+	if rv == nil {
+		return args
+	}
+	if v := rv[firstField]; v != nil {
+		args.first = v.(*int)
+	}
+	if v := rv[lastField]; v != nil {
+		args.last = v.(*int)
+	}
+	if v := rv[afterField]; v != nil {
+		args.after = v.(*Cursor)
+	}
+	if v := rv[beforeField]; v != nil {
+		args.before = v.(*Cursor)
+	}
+	if v, ok := rv[whereField].(*ArticleWhereInput); ok {
+		args.opts = append(args.opts, WithArticleFilter(v.Filter))
+	}
+	return args
+}
 
 // CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
 func (_q *CompanyQuery) CollectFields(ctx context.Context, satisfies ...string) (*CompanyQuery, error) {
@@ -191,6 +324,19 @@ func (_q *UserQuery) collectField(ctx context.Context, oneNode bool, opCtx *grap
 	)
 	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
 		switch field.Name {
+
+		case "articles":
+			var (
+				alias = field.Alias
+				path  = append(path, alias)
+				query = (&ArticleClient{config: _q.config}).Query()
+			)
+			if err := query.collectField(ctx, false, opCtx, field, path, mayAddCondition(satisfies, articleImplementors)...); err != nil {
+				return err
+			}
+			_q.WithNamedArticles(alias, func(wq *ArticleQuery) {
+				*wq = *query
+			})
 		case "name":
 			if _, ok := fieldSeen[user.FieldName]; !ok {
 				selectedFields = append(selectedFields, user.FieldName)
