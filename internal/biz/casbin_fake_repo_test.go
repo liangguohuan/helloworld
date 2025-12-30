@@ -2,6 +2,8 @@ package biz
 
 import (
 	"context"
+	"maps"
+	"slices"
 
 	"github.com/casbin/casbin/v2"
 )
@@ -99,10 +101,7 @@ func (f *FakeCasbinRepo) GetRolesForUsers(ctx context.Context, users []string) (
 	result := make(map[string][]string)
 	for _, user := range users {
 		if userRoles, ok := f.roles[user]; ok {
-			roles := make([]string, 0, len(userRoles))
-			for role := range userRoles {
-				roles = append(roles, role)
-			}
+			roles := slices.Collect(maps.Keys(userRoles))
 			result[user] = roles
 		} else {
 			result[user] = []string{}

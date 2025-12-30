@@ -18,7 +18,7 @@ import (
 // Casbin returns a middleware that enforces Casbin policies
 func Casbin(uc *biz.CasbinUsecase) middleware.Middleware {
 	return func(handler middleware.Handler) middleware.Handler {
-		return func(ctx context.Context, req interface{}) (interface{}, error) {
+		return func(ctx context.Context, req any) (any, error) {
 			// Extract JWT claims from context using Kratos helper
 			claims, ok := kratosjwt.FromContext(ctx)
 			if !ok {

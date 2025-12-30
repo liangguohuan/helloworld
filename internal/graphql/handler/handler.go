@@ -27,7 +27,7 @@ func NewHandler(client *ent.Client, casbinUc *biz.CasbinUsecase) http.Handler {
 		Resolvers: resolver.NewResolver(client, casbinUc),
 	}
 
-	config.Directives.Auth = func(ctx context.Context, obj interface{}, next graphql.Resolver, policy string, act string) (interface{}, error) {
+	config.Directives.Auth = func(ctx context.Context, obj any, next graphql.Resolver, policy string, act string) (any, error) {
 		userID, ok := ctx.Value(UserIDContextKey).(string)
 		if !ok {
 			return nil, gqlerrors.Unauthorized("missing user context")

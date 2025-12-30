@@ -9,6 +9,8 @@ import (
 	casbinMiddleware "helloworld/internal/middleware"
 	"helloworld/internal/service"
 
+	"slices"
+
 	"github.com/go-kratos/kratos/v2/log"
 	jwt "github.com/go-kratos/kratos/v2/middleware/auth/jwt"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
@@ -23,19 +25,14 @@ func NewGRPCServer(c *conf.Server, ac *conf.Auth, user *service.UserService, com
 		grpc.Middleware(
 			recovery.Recovery(),
 			selector.Server(
-				jwt.Server(func(token *jwtv5.Token) (interface{}, error) {
+				jwt.Server(func(token *jwtv5.Token) (any, error) {
 					return []byte(ac.Key), nil
 				}),
 				casbinMiddleware.Casbin(casbinUc),
 			).Match(func(ctx context.Context, operation string) bool {
 				log.Infof("gRPC Operation: %s", operation)
 				// Check if operation is in whitelist
-				for _, whitelisted := range ac.Whitelist {
-					if operation == whitelisted {
-						return false
-					}
-				}
-				return true
+				return !slices.Contains(ac.Whitelist, operation)
 			}).Build(),
 		),
 	}

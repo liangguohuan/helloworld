@@ -3,6 +3,7 @@ package jwt
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -38,7 +39,7 @@ func NewValidator(config Config) *Validator {
 // ParseToken parses and validates a JWT token string
 func (v *Validator) ParseToken(tokenString string) (*Claims, error) {
 	// First try to parse as MapClaims to handle flexible types
-	token, err := jwtv5.ParseWithClaims(tokenString, jwtv5.MapClaims{}, func(token *jwtv5.Token) (interface{}, error) {
+	token, err := jwtv5.ParseWithClaims(tokenString, jwtv5.MapClaims{}, func(token *jwtv5.Token) (any, error) {
 		return []byte(v.config.Key), nil
 	}, jwtv5.WithLeeway(5*time.Second)) // 5 seconds clock skew tolerance
 
@@ -96,14 +97,7 @@ func (v *Validator) ParseToken(tokenString string) (*Claims, error) {
 	}
 
 	if v.config.Audience != "" && len(registeredClaims.Audience) > 0 {
-		found := false
-		for _, aud := range registeredClaims.Audience {
-			if aud == v.config.Audience {
-				found = true
-				break
-			}
-		}
-		if !found {
+		if !slices.Contains(registeredClaims.Audience, v.config.Audience) {
 			return nil, fmt.Errorf("invalid audience")
 		}
 	}

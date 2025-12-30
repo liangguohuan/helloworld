@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
+	"golang.org/x/exp/maps"
 )
 
 // Error codes for GraphQL errors
@@ -19,9 +20,9 @@ const (
 
 // GraphQLError represents a standardized GraphQL error with extensions
 type GraphQLError struct {
-	Message    string                 `json:"message"`
-	Code       string                 `json:"code,omitempty"`
-	Extensions map[string]interface{} `json:"extensions,omitempty"`
+	Message    string         `json:"message"`
+	Code       string         `json:"code,omitempty"`
+	Extensions map[string]any `json:"extensions,omitempty"`
 }
 
 // Error implements the error interface
@@ -38,7 +39,7 @@ func New(message, code string) *GraphQLError {
 }
 
 // NewWithExtensions creates a new GraphQL error with code and extensions
-func NewWithExtensions(message, code string, extensions map[string]interface{}) *GraphQLError {
+func NewWithExtensions(message, code string, extensions map[string]any) *GraphQLError {
 	return &GraphQLError{
 		Message:    message,
 		Code:       code,
@@ -106,14 +107,12 @@ func Conflict(message string) *GraphQLError {
 func ErrorPresenter(ctx context.Context, err error) *gqlerror.Error {
 	// If it's already a GraphQLError, convert it
 	if gqlErr, ok := err.(*GraphQLError); ok {
-		extensions := make(map[string]interface{})
+		extensions := make(map[string]any)
 		if gqlErr.Code != "" {
 			extensions["code"] = gqlErr.Code
 		}
 		// Merge any additional extensions
-		for k, v := range gqlErr.Extensions {
-			extensions[k] = v
-		}
+		maps.Copy(extensions, gqlErr.Extensions)
 
 		return &gqlerror.Error{
 			Message:    gqlErr.Message,
@@ -124,7 +123,7 @@ func ErrorPresenter(ctx context.Context, err error) *gqlerror.Error {
 	// For regular errors, wrap them as internal errors
 	return &gqlerror.Error{
 		Message: err.Error(),
-		Extensions: map[string]interface{}{
+		Extensions: map[string]any{
 			"code": CodeInternal,
 		},
 	}

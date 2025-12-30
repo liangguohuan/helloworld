@@ -8,10 +8,10 @@ import (
 
 // Response is the unified HTTP response envelope
 type Response struct {
-	Code    int         `json:"code"`           // HTTP status code
-	Message string      `json:"message"`        // Human-readable message
-	Data    interface{} `json:"data,omitempty"` // Response data
-	Meta    interface{} `json:"meta,omitempty"` // Metadata (pagination, etc.)
+	Code    int    `json:"code"`           // HTTP status code
+	Message string `json:"message"`        // Human-readable message
+	Data    any    `json:"data,omitempty"` // Response data
+	Meta    any    `json:"meta,omitempty"` // Metadata (pagination, etc.)
 }
 
 // PaginationMeta represents pagination metadata
@@ -23,7 +23,7 @@ type PaginationMeta struct {
 }
 
 // Success creates a successful response
-func Success(data interface{}) *Response {
+func Success(data any) *Response {
 	return &Response{
 		Code:    http.StatusOK,
 		Message: "success",
@@ -32,7 +32,7 @@ func Success(data interface{}) *Response {
 }
 
 // SuccessWithMeta creates a successful response with metadata
-func SuccessWithMeta(data interface{}, meta interface{}) *Response {
+func SuccessWithMeta(data any, meta any) *Response {
 	return &Response{
 		Code:    http.StatusOK,
 		Message: "success",
@@ -59,7 +59,7 @@ func Error(err error) *Response {
 }
 
 // Custom creates a custom response
-func Custom(code int, message string, data interface{}) *Response {
+func Custom(code int, message string, data any) *Response {
 	return &Response{
 		Code:    code,
 		Message: message,
@@ -68,7 +68,7 @@ func Custom(code int, message string, data interface{}) *Response {
 }
 
 // Paginated creates a paginated response
-func Paginated(data interface{}, page, pageSize int, total int64) *Response {
+func Paginated(data any, page, pageSize int, total int64) *Response {
 	totalPages := int64(0)
 	if pageSize > 0 {
 		totalPages = (total + int64(pageSize) - 1) / int64(pageSize)

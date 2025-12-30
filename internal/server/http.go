@@ -20,6 +20,8 @@ import (
 	"helloworld/internal/pkg/http/response"
 	"helloworld/internal/service"
 
+	"slices"
+
 	"github.com/go-kratos/kratos/v2/log"
 	jwt "github.com/go-kratos/kratos/v2/middleware/auth/jwt"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
@@ -36,22 +38,17 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 		kratoshttp.Middleware(
 			recovery.Recovery(),
 			selector.Server(
-				jwt.Server(func(token *jwtv5.Token) (interface{}, error) {
+				jwt.Server(func(token *jwtv5.Token) (any, error) {
 					return []byte(ac.Key), nil
 				}),
 				casbinMiddleware.Casbin(casbinUc),
 			).Match(func(ctx context.Context, operation string) bool {
 				log.Infof("HTTP Operation: %s", operation)
 				// Check if operation is in whitelist
-				for _, whitelisted := range ac.Whitelist {
-					if operation == whitelisted {
-						return false
-					}
-				}
-				return true
+				return !slices.Contains(ac.Whitelist, operation)
 			}).Build(),
 		),
-		kratoshttp.ResponseEncoder(func(w kratoshttp.ResponseWriter, r *kratoshttp.Request, v interface{}) error {
+		kratoshttp.ResponseEncoder(func(w kratoshttp.ResponseWriter, r *kratoshttp.Request, v any) error {
 			if v == nil {
 				return nil
 			}
@@ -96,7 +93,7 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 
 	// Register health check endpoint
 	srv.HandleFunc("/health", func(w nethttp.ResponseWriter, r *nethttp.Request) {
-		healthResponse := map[string]interface{}{
+		healthResponse := map[string]any{
 			"status":    "healthy",
 			"service":   "helloworld",
 			"timestamp": time.Now().Unix(),
