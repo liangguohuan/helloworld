@@ -160,13 +160,19 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 		user.ExportUsers(w, r)
 	})
 	srv.HandleFunc("/asynq/trigger", func(w nethttp.ResponseWriter, r *nethttp.Request) {
-		user.TriggerSampleTask(w, r)
+		user.TriggerDefaultTask(w, r)
 	})
 	srv.HandleFunc("/asynq/critical", func(w nethttp.ResponseWriter, r *nethttp.Request) {
 		user.TriggerCriticalTask(w, r)
 	})
 	srv.HandleFunc("/asynq/low", func(w nethttp.ResponseWriter, r *nethttp.Request) {
 		user.TriggerLowTask(w, r)
+	})
+	srv.HandleFunc("/asynq/search", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		user.SearchAsynqTasks(w, r)
+	})
+	srv.HandleFunc("/asynq/search_ui", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		nethttp.ServeFile(w, r, "web/asynq_search.html")
 	})
 
 	// Register Asynqmon UI
@@ -175,6 +181,9 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 		RedisConnOpt: asynq.RedisClientOpt{
 			Addr: dataLayer.RedisAddr(),
 		},
+		PayloadFormatter: asynqmon.PayloadFormatterFunc(func(taskType string, payload []byte) string {
+			return string(payload)
+		}),
 	})
 	srv.HandlePrefix("/asynqmon/", h)
 

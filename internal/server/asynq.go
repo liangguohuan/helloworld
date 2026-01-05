@@ -33,7 +33,7 @@ func NewAsynqServer(c *conf.Data, logger log.Logger) *AsynqServer {
 	)
 
 	mux := asynq.NewServeMux()
-	mux.HandleFunc(job.TypeSampleTask, job.HandleSampleTask)
+	mux.HandleFunc(job.TypeDefaultTask, job.HandleDefaultTask)
 	mux.HandleFunc(job.TypeCriticalTask, job.HandleCriticalTask)
 	mux.HandleFunc(job.TypeLowTask, job.HandleLowTask)
 

@@ -37,7 +37,8 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logg
 	}
 	casbinUsecase := biz.NewCasbinUsecase(casbinRepo, logger)
 	client := data.NewAsynqClient(confData)
-	userService := service.NewUserService(userUsecase, casbinUsecase, client, logger)
+	inspector := data.NewAsynqInspector(confData)
+	userService := service.NewUserService(userUsecase, casbinUsecase, client, inspector, logger)
 	companyRepo := data.NewCompanyRepo(dataData, logger)
 	companyUsecase := biz.NewCompanyUsecase(companyRepo, logger)
 	companyService := service.NewCompanyService(companyUsecase, logger)
