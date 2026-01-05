@@ -153,5 +153,8 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 	authV1.RegisterUserHTTPServer(srv, user)
 	authV1.RegisterPermissionHTTPServer(srv, permission)
 	baseV1.RegisterCompanyHTTPServer(srv, company)
+	srv.HandleFunc("/users/export", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		user.ExportUsers(w, r)
+	})
 	return srv
 }

@@ -3,11 +3,13 @@ package service
 import (
 	"context"
 	"fmt"
+	nethttp "net/http"
 	"time"
 
 	pb "helloworld/api/auth/v1"
 	"helloworld/internal/biz"
 	"helloworld/internal/data/ent"
+	"helloworld/internal/pkg/excel"
 
 	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/log"
@@ -203,4 +205,42 @@ func (s *UserService) Login(ctx context.Context, req *pb.LoginRequest) (*pb.Logi
 	return &pb.LoginReply{
 		Token: token,
 	}, nil
+}
+
+func (s *UserService) ExportUsers(w nethttp.ResponseWriter, r *nethttp.Request) {
+	ctx := r.Context()
+	params := &biz.ListUserParams{
+		ListParams: biz.ListParams{
+			Page:     1,
+			PageSize: 10000, // Export a large number of users
+		},
+	}
+	params.SetDefaults()
+	users, _, err := s.uc.List(ctx, params)
+	if err != nil {
+		nethttp.Error(w, err.Error(), nethttp.StatusInternalServerError)
+		return
+	}
+
+	headers := []string{"ID", "Name", "Email", "Phone", "Created At", "Updated At"}
+	data := make([][]any, 0, len(users))
+	for _, u := range users {
+		var phone string
+		if u.Phone != nil {
+			phone = *u.Phone
+		}
+		data = append(data, []any{
+			u.ID,
+			u.Name,
+			u.Email,
+			phone,
+			u.CreatedAt.Format(time.RFC3339),
+			u.UpdatedAt.Format(time.RFC3339),
+		})
+	}
+
+	err = excel.ExportExcel(w, "users.xlsx", "Users", headers, data)
+	if err != nil {
+		s.log.Errorf("failed to export users to excel: %v", err)
+	}
 }
