@@ -10,8 +10,6 @@ import (
 	"strings"
 	"time"
 
-	authV1 "helloworld/api/auth/v1"
-	baseV1 "helloworld/api/base/v1"
 	"helloworld/internal/biz"
 	"helloworld/internal/conf"
 	"helloworld/internal/data"
@@ -22,6 +20,9 @@ import (
 
 	"slices"
 
+	authV1 "helloworld/api/auth/v1"
+	baseV1 "helloworld/api/base/v1"
+
 	"github.com/go-kratos/kratos/v2/log"
 	jwt "github.com/go-kratos/kratos/v2/middleware/auth/jwt"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
@@ -29,6 +30,8 @@ import (
 	kratoshttp "github.com/go-kratos/kratos/v2/transport/http"
 	jwtv5 "github.com/golang-jwt/jwt/v5"
 	"github.com/gorilla/mux"
+	"github.com/hibiken/asynq"
+	"github.com/hibiken/asynqmon"
 )
 
 // NewHTTPServer new an HTTP server.
@@ -156,5 +159,24 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 	srv.HandleFunc("/users/export", func(w nethttp.ResponseWriter, r *nethttp.Request) {
 		user.ExportUsers(w, r)
 	})
+	srv.HandleFunc("/asynq/trigger", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		user.TriggerSampleTask(w, r)
+	})
+	srv.HandleFunc("/asynq/critical", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		user.TriggerCriticalTask(w, r)
+	})
+	srv.HandleFunc("/asynq/low", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		user.TriggerLowTask(w, r)
+	})
+
+	// Register Asynqmon UI
+	h := asynqmon.New(asynqmon.Options{
+		RootPath: "/asynqmon",
+		RedisConnOpt: asynq.RedisClientOpt{
+			Addr: dataLayer.RedisAddr(),
+		},
+	})
+	srv.HandlePrefix("/asynqmon/", h)
+
 	return srv
 }

@@ -15,11 +15,16 @@ import (
 )
 
 // ProviderSet is data providers.
-var ProviderSet = wire.NewSet(NewData, NewUserRepo, NewCompanyRepo, NewCasbinRepo, NewRoleRepo)
+var ProviderSet = wire.NewSet(NewData, NewUserRepo, NewCompanyRepo, NewCasbinRepo, NewRoleRepo, NewAsynqClient)
 
 // Data .
 type Data struct {
-	db *ent.Client
+	db        *ent.Client
+	redisAddr string
+}
+
+func (d *Data) RedisAddr() string {
+	return d.redisAddr
 }
 
 // EntClient returns the ent client for GraphQL integration.
@@ -54,7 +59,8 @@ func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 	}
 
 	d := &Data{
-		db: client,
+		db:        client,
+		redisAddr: c.Redis.Addr,
 	}
 	cleanup := func() {
 		log.NewHelper(logger).Info("closing the data resources")

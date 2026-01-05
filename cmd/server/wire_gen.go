@@ -36,7 +36,8 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logg
 		return nil, nil, err
 	}
 	casbinUsecase := biz.NewCasbinUsecase(casbinRepo, logger)
-	userService := service.NewUserService(userUsecase, casbinUsecase, logger)
+	client := data.NewAsynqClient(confData)
+	userService := service.NewUserService(userUsecase, casbinUsecase, client, logger)
 	companyRepo := data.NewCompanyRepo(dataData, logger)
 	companyUsecase := biz.NewCompanyUsecase(companyRepo, logger)
 	companyService := service.NewCompanyService(companyUsecase, logger)
@@ -45,7 +46,8 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logg
 	permissionService := service.NewPermissionService(casbinUsecase, roleUsecase)
 	grpcServer := server.NewGRPCServer(confServer, auth, userService, companyService, permissionService, casbinUsecase, logger)
 	httpServer := server.NewHTTPServer(confServer, auth, dataData, userService, companyService, permissionService, casbinUsecase, logger)
-	app := newApp(logger, grpcServer, httpServer)
+	asynqServer := server.NewAsynqServer(confData, logger)
+	app := newApp(logger, grpcServer, httpServer, asynqServer)
 	return app, func() {
 		cleanup()
 	}, nil

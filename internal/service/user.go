@@ -11,8 +11,11 @@ import (
 	"helloworld/internal/data/ent"
 	"helloworld/internal/pkg/excel"
 
+	"helloworld/internal/job"
+
 	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/log"
+	"github.com/hibiken/asynq"
 )
 
 type UserService struct {
@@ -20,13 +23,15 @@ type UserService struct {
 
 	uc       *biz.UserUsecase
 	casbinUc *biz.CasbinUsecase
+	asynq    *asynq.Client
 	log      *log.Helper
 }
 
-func NewUserService(uc *biz.UserUsecase, casbinUc *biz.CasbinUsecase, logger log.Logger) *UserService {
+func NewUserService(uc *biz.UserUsecase, casbinUc *biz.CasbinUsecase, asynqClient *asynq.Client, logger log.Logger) *UserService {
 	return &UserService{
 		uc:       uc,
 		casbinUc: casbinUc,
+		asynq:    asynqClient,
 		log:      log.NewHelper(logger),
 	}
 }
@@ -243,4 +248,60 @@ func (s *UserService) ExportUsers(w nethttp.ResponseWriter, r *nethttp.Request) 
 	if err != nil {
 		s.log.Errorf("failed to export users to excel: %v", err)
 	}
+}
+
+func (s *UserService) TriggerSampleTask(w nethttp.ResponseWriter, r *nethttp.Request) {
+	task, err := job.NewSampleTask(1, "Hello from Asynq!")
+	if err != nil {
+		s.log.Errorf("failed to create task: %v", err)
+		nethttp.Error(w, err.Error(), nethttp.StatusInternalServerError)
+		return
+	}
+	info, err := s.asynq.Enqueue(task)
+	if err != nil {
+		s.log.Errorf("failed to enqueue task: %v", err)
+		nethttp.Error(w, err.Error(), nethttp.StatusInternalServerError)
+		return
+	}
+	s.log.Infof("enqueued task: id=%s queue=%s", info.ID, info.Queue)
+	w.WriteHeader(nethttp.StatusOK)
+	w.Write([]byte(fmt.Sprintf("Task enqueued: %s", info.ID)))
+}
+
+func (s *UserService) TriggerCriticalTask(w nethttp.ResponseWriter, r *nethttp.Request) {
+	task, err := job.NewCriticalTask(1, "Critical Task")
+	if err != nil {
+		s.log.Errorf("failed to create task: %v", err)
+		nethttp.Error(w, err.Error(), nethttp.StatusInternalServerError)
+		return
+	}
+	// Specify the queue explicitly
+	info, err := s.asynq.Enqueue(task, asynq.Queue("critical"))
+	if err != nil {
+		s.log.Errorf("failed to enqueue task: %v", err)
+		nethttp.Error(w, err.Error(), nethttp.StatusInternalServerError)
+		return
+	}
+	s.log.Infof("enqueued critical task: id=%s queue=%s", info.ID, info.Queue)
+	w.WriteHeader(nethttp.StatusOK)
+	w.Write([]byte(fmt.Sprintf("Critical task enqueued: %s", info.ID)))
+}
+
+func (s *UserService) TriggerLowTask(w nethttp.ResponseWriter, r *nethttp.Request) {
+	task, err := job.NewLowTask(1, "Low Task")
+	if err != nil {
+		s.log.Errorf("failed to create task: %v", err)
+		nethttp.Error(w, err.Error(), nethttp.StatusInternalServerError)
+		return
+	}
+	// Specify the queue explicitly
+	info, err := s.asynq.Enqueue(task, asynq.Queue("low"))
+	if err != nil {
+		s.log.Errorf("failed to enqueue task: %v", err)
+		nethttp.Error(w, err.Error(), nethttp.StatusInternalServerError)
+		return
+	}
+	s.log.Infof("enqueued low task: id=%s queue=%s", info.ID, info.Queue)
+	w.WriteHeader(nethttp.StatusOK)
+	w.Write([]byte(fmt.Sprintf("Low task enqueued: %s", info.ID)))
 }
