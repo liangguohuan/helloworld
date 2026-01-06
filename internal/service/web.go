@@ -18,6 +18,7 @@ import (
 	"github.com/go-kratos/kratos/v2/log"
 	kratoshttp "github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/gorilla/mux"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 type WebService struct {
@@ -99,4 +100,5 @@ func RegisterWebHTTPServer(s *kratoshttp.Server, srv *WebService) {
 	s.HandleFunc("/admin{path:.*}", srv.AdminUIHandler)
 	s.HandleFunc("/query", srv.GraphQLHandler)
 	s.HandleFunc("/graphql", srv.GraphQLPlaygroundHandler)
+	s.Handle("/metrics", promhttp.Handler())
 }

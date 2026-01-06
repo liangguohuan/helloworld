@@ -23,3 +23,5 @@ asynq:
     retention: 86400s # 24h
     max_retry: 3
     timeout: 1800s # 30m
+trace:
+  endpoint: localhost:4318

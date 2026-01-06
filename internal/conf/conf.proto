@@ -10,7 +10,10 @@ message Bootstrap {
   Data data = 2;
   Auth auth = 3;
   Asynq asynq = 4;
+  Trace trace = 5;
 }
+
+message Trace { string endpoint = 1; }
 
 message Asynq {
   google.protobuf.Duration retention = 1;

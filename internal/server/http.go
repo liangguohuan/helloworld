@@ -6,7 +6,7 @@ import (
 	"helloworld/internal/biz"
 	"helloworld/internal/conf"
 	"helloworld/internal/data"
-	casbinMiddleware "helloworld/internal/middleware"
+	"helloworld/internal/middleware"
 	"helloworld/internal/pkg/http/response"
 	"helloworld/internal/service"
 
@@ -17,8 +17,10 @@ import (
 
 	"github.com/go-kratos/kratos/v2/log"
 	jwt "github.com/go-kratos/kratos/v2/middleware/auth/jwt"
+	"github.com/go-kratos/kratos/v2/middleware/metrics"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
 	selector "github.com/go-kratos/kratos/v2/middleware/selector"
+	"github.com/go-kratos/kratos/v2/middleware/tracing"
 	kratoshttp "github.com/go-kratos/kratos/v2/transport/http"
 	jwtv5 "github.com/golang-jwt/jwt/v5"
 )
@@ -29,16 +31,21 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 		kratoshttp.Filter(CORSFilter()),
 		kratoshttp.Middleware(
 			recovery.Recovery(),
+			tracing.Server(
+				tracing.WithTracerProvider(nil), // Use global provider
+			),
+			middleware.TracingPayloadMiddleware(), // Custom middleware to capture payloads
 			selector.Server(
 				jwt.Server(func(token *jwtv5.Token) (any, error) {
 					return []byte(ac.Key), nil
 				}),
-				casbinMiddleware.Casbin(casbinUc),
+				middleware.Casbin(casbinUc),
 			).Match(func(ctx context.Context, operation string) bool {
 				log.Infof("HTTP Operation: %s", operation)
 				// Check if operation is in whitelist
 				return !slices.Contains(ac.Whitelist, operation)
 			}).Build(),
+			metrics.Server(),
 		),
 		kratoshttp.ResponseEncoder(func(w kratoshttp.ResponseWriter, r *kratoshttp.Request, v any) error {
 			if v == nil {

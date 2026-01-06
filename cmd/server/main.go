@@ -22,9 +22,9 @@ import (
 // go build -ldflags "-X main.Version=x.y.z"
 var (
 	// Name is the name of the compiled software.
-	Name string
+	Name = "helloworld"
 	// Version is the version of the compiled software.
-	Version string
+	Version = "v1.0.0"
 	// flagconf is the config flag.
 	flagconf string
 
@@ -82,6 +82,12 @@ func main() {
 	var bc conf.Bootstrap
 	if err := c.Scan(&bc); err != nil {
 		panic(err)
+	}
+
+	if bc.Trace != nil && bc.Trace.Endpoint != "" {
+		if err := server.SetTracerProvider(bc.Trace.Endpoint, Name, Version); err != nil {
+			panic(err)
+		}
 	}
 
 	app, cleanup, err := wireApp(bc.Server, bc.Data, bc.Auth, bc.Asynq, logger)
