@@ -35,7 +35,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, casbinUc *biz.CasbinUsecase, logger log.Logger) *kratoshttp.Server {
+func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *service.UserService, company *service.CompanyService, permission *service.PermissionService, task *service.TaskService, casbinUc *biz.CasbinUsecase, logger log.Logger) *kratoshttp.Server {
 	var opts = []kratoshttp.ServerOption{
 		kratoshttp.Filter(CORSFilter()),
 		kratoshttp.Middleware(
@@ -160,16 +160,16 @@ func NewHTTPServer(c *conf.Server, ac *conf.Auth, dataLayer *data.Data, user *se
 		user.ExportUsers(w, r)
 	})
 	srv.HandleFunc("/asynq/trigger", func(w nethttp.ResponseWriter, r *nethttp.Request) {
-		user.TriggerDefaultTask(w, r)
+		task.TriggerDefaultTask(w, r)
 	})
 	srv.HandleFunc("/asynq/critical", func(w nethttp.ResponseWriter, r *nethttp.Request) {
-		user.TriggerCriticalTask(w, r)
+		task.TriggerCriticalTask(w, r)
 	})
 	srv.HandleFunc("/asynq/low", func(w nethttp.ResponseWriter, r *nethttp.Request) {
-		user.TriggerLowTask(w, r)
+		task.TriggerLowTask(w, r)
 	})
 	srv.HandleFunc("/asynq/search", func(w nethttp.ResponseWriter, r *nethttp.Request) {
-		user.SearchAsynqTasks(w, r)
+		task.SearchAsynqTasks(w, r)
 	})
 	srv.HandleFunc("/asynq/search_ui", func(w nethttp.ResponseWriter, r *nethttp.Request) {
 		nethttp.ServeFile(w, r, "web/asynq_search.html")

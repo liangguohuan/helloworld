@@ -36,9 +36,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logg
 		return nil, nil, err
 	}
 	casbinUsecase := biz.NewCasbinUsecase(casbinRepo, logger)
-	client := data.NewAsynqClient(confData)
-	inspector := data.NewAsynqInspector(confData)
-	userService := service.NewUserService(userUsecase, casbinUsecase, client, inspector, logger)
+	userService := service.NewUserService(userUsecase, casbinUsecase, logger)
 	companyRepo := data.NewCompanyRepo(dataData, logger)
 	companyUsecase := biz.NewCompanyUsecase(companyRepo, logger)
 	companyService := service.NewCompanyService(companyUsecase, logger)
@@ -46,7 +44,10 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, logg
 	roleUsecase := biz.NewRoleUsecase(roleRepo, casbinRepo, logger)
 	permissionService := service.NewPermissionService(casbinUsecase, roleUsecase)
 	grpcServer := server.NewGRPCServer(confServer, auth, userService, companyService, permissionService, casbinUsecase, logger)
-	httpServer := server.NewHTTPServer(confServer, auth, dataData, userService, companyService, permissionService, casbinUsecase, logger)
+	client := data.NewAsynqClient(confData)
+	inspector := data.NewAsynqInspector(confData)
+	taskService := service.NewTaskService(client, inspector, logger)
+	httpServer := server.NewHTTPServer(confServer, auth, dataData, userService, companyService, permissionService, taskService, casbinUsecase, logger)
 	asynqServer := server.NewAsynqServer(confData, logger)
 	app := newApp(logger, grpcServer, httpServer, asynqServer)
 	return app, func() {
