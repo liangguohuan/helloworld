@@ -10,7 +10,9 @@ import (
 	"helloworld/internal/job"
 
 	"github.com/go-kratos/kratos/v2/log"
+	kratoshttp "github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/hibiken/asynq"
+	"github.com/hibiken/asynqmon"
 )
 
 type TaskService struct {
@@ -210,4 +212,26 @@ func (s *TaskService) SearchAsynqTasks(w nethttp.ResponseWriter, r *nethttp.Requ
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(matches)
+}
+
+func RegisterTaskHTTPServer(s *kratoshttp.Server, srv *TaskService, redisAddr string) {
+	s.HandleFunc("/asynq/trigger", srv.TriggerDefaultTask)
+	s.HandleFunc("/asynq/critical", srv.TriggerCriticalTask)
+	s.HandleFunc("/asynq/low", srv.TriggerLowTask)
+	s.HandleFunc("/asynq/search", srv.SearchAsynqTasks)
+	s.HandleFunc("/asynq/search_ui", func(w nethttp.ResponseWriter, r *nethttp.Request) {
+		nethttp.ServeFile(w, r, "web/asynq_search.html")
+	})
+
+	// Register Asynqmon UI
+	h := asynqmon.New(asynqmon.Options{
+		RootPath: "/asynqmon",
+		RedisConnOpt: asynq.RedisClientOpt{
+			Addr: redisAddr,
+		},
+		PayloadFormatter: asynqmon.PayloadFormatterFunc(func(taskType string, payload []byte) string {
+			return string(payload)
+		}),
+	})
+	s.HandlePrefix("/asynqmon/", h)
 }

@@ -13,6 +13,7 @@ import (
 
 	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/log"
+	kratoshttp "github.com/go-kratos/kratos/v2/transport/http"
 )
 
 type UserService struct {
@@ -243,4 +244,8 @@ func (s *UserService) ExportUsers(w nethttp.ResponseWriter, r *nethttp.Request) 
 	if err != nil {
 		s.log.Errorf("failed to export users to excel: %v", err)
 	}
+}
+
+func RegisterUserHTTPServerExtra(s *kratoshttp.Server, srv *UserService) {
+	s.HandleFunc("/users/export", srv.ExportUsers)
 }

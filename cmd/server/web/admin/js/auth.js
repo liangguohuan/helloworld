@@ -127,7 +127,7 @@ const Auth = {
             }
 
             // 获取JWT token
-            const token = data.token;
+            const token = data.data.token;
             if (!token) {
                 throw new Error('未找到认证令牌');
             }
@@ -172,10 +172,10 @@ const Auth = {
     clearAuth() {
         // 清除认证token（与Casbin UI共用）
         localStorage.removeItem(this.config.tokenKey);
-        
+
         // 清除用户信息
         localStorage.removeItem(this.config.userKey);
-        
+
         // 清除API URL配置
         localStorage.removeItem('admin_api_url');
     },
@@ -235,12 +235,12 @@ const Auth = {
             if (parts.length !== 3) {
                 return null;
             }
-            
+
             // Base64解码payload
             const payload = parts[1];
             const decodedPayload = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
             const payloadObj = JSON.parse(decodedPayload);
-            
+
             return payloadObj;
         } catch (error) {
             return null;
@@ -255,16 +255,16 @@ const Auth = {
             if (!payload || !payload.user_id) {
                 throw new Error('无法从token获取用户ID');
             }
-            
+
             const userId = payload.user_id;
             const response = await fetch(`${this.config.apiUrl}/v1/users/${userId}`, {
                 headers: this.getAuthHeaders()
             });
-            
+
             if (!response.ok) {
                 throw new Error(`获取用户信息失败: ${response.status}`);
             }
-            
+
             const data = await response.json();
             return data.data;
         } catch (error) {
