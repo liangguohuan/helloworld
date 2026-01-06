@@ -5,8 +5,8 @@ import (
 	"fmt"
 	nethttp "net/http"
 	"strings"
-	"time"
 
+	"helloworld/internal/conf"
 	"helloworld/internal/job"
 
 	"github.com/go-kratos/kratos/v2/log"
@@ -16,15 +16,42 @@ import (
 type TaskService struct {
 	asynq     *asynq.Client
 	inspector *asynq.Inspector
+	conf      *conf.Asynq
 	log       *log.Helper
 }
 
-func NewTaskService(asynqClient *asynq.Client, inspector *asynq.Inspector, logger log.Logger) *TaskService {
+func NewTaskService(asynqClient *asynq.Client, inspector *asynq.Inspector, c *conf.Asynq, logger log.Logger) *TaskService {
 	return &TaskService{
 		asynq:     asynqClient,
 		inspector: inspector,
+		conf:      c,
 		log:       log.NewHelper(logger),
 	}
+}
+
+// EnqueueTask enqueues a task with default options from config, merged with passed options.
+func (s *TaskService) EnqueueTask(task *asynq.Task, opts ...asynq.Option) (*asynq.TaskInfo, error) {
+	var options []asynq.Option
+
+	// Apply defaults from config
+	if s.conf != nil {
+		if s.conf.Retention != nil {
+			options = append(options, asynq.Retention(s.conf.Retention.AsDuration()))
+		}
+		if s.conf.MaxRetry > 0 {
+			options = append(options, asynq.MaxRetry(int(s.conf.MaxRetry)))
+		}
+		if s.conf.Timeout != nil {
+			options = append(options, asynq.Timeout(s.conf.Timeout.AsDuration()))
+		}
+	}
+
+	// Append passed options (they override defaults if Asynq handles order correctly,
+	// checking Asynq docs/source: newer options usually override or persist.
+	// Asynq processTaskOptions iterates and last one wins for scalar values)
+	options = append(options, opts...)
+
+	return s.asynq.Enqueue(task, options...)
 }
 
 func (s *TaskService) TriggerDefaultTask(w nethttp.ResponseWriter, r *nethttp.Request) {
@@ -44,7 +71,7 @@ func (s *TaskService) TriggerDefaultTask(w nethttp.ResponseWriter, r *nethttp.Re
 		nethttp.Error(w, err.Error(), nethttp.StatusInternalServerError)
 		return
 	}
-	info, err := s.asynq.Enqueue(task, asynq.Retention(24*time.Hour))
+	info, err := s.EnqueueTask(task)
 	if err != nil {
 		s.log.Errorf("failed to enqueue task: %v", err)
 		nethttp.Error(w, err.Error(), nethttp.StatusInternalServerError)
@@ -73,7 +100,7 @@ func (s *TaskService) TriggerCriticalTask(w nethttp.ResponseWriter, r *nethttp.R
 		return
 	}
 	// Specify the queue explicitly
-	info, err := s.asynq.Enqueue(task, asynq.Queue("critical"), asynq.Retention(24*time.Hour))
+	info, err := s.EnqueueTask(task, asynq.Queue("critical"))
 	if err != nil {
 		s.log.Errorf("failed to enqueue task: %v", err)
 		nethttp.Error(w, err.Error(), nethttp.StatusInternalServerError)
@@ -102,7 +129,7 @@ func (s *TaskService) TriggerLowTask(w nethttp.ResponseWriter, r *nethttp.Reques
 		return
 	}
 	// Specify the queue explicitly
-	info, err := s.asynq.Enqueue(task, asynq.Queue("low"), asynq.Retention(24*time.Hour))
+	info, err := s.EnqueueTask(task, asynq.Queue("low"))
 	if err != nil {
 		s.log.Errorf("failed to enqueue task: %v", err)
 		nethttp.Error(w, err.Error(), nethttp.StatusInternalServerError)

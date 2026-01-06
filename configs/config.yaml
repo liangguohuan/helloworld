@@ -19,3 +19,7 @@ auth:
   whitelist:
     - "/api.auth.v1.User/Login"
     - "/api.auth.v1.User/CreateUser"
+asynq:
+    retention: 86400s # 24h
+    max_retry: 3
+    timeout: 1800s # 30m
