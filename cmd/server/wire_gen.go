@@ -49,7 +49,8 @@ func wireApp(confServer *conf.Server, confData *conf.Data, auth *conf.Auth, asyn
 	taskService := service.NewTaskService(client, inspector, asynq, logger)
 	httpServer := server.NewHTTPServer(confServer, auth, dataData, userService, companyService, permissionService, taskService, casbinUsecase, logger)
 	asynqServer := server.NewAsynqServer(confData, logger)
-	app := newApp(logger, grpcServer, httpServer, asynqServer)
+	cronServer := server.NewCronServer(logger)
+	app := newApp(logger, grpcServer, httpServer, asynqServer, cronServer)
 	return app, func() {
 		cleanup()
 	}, nil

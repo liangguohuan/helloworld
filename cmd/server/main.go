@@ -35,7 +35,7 @@ func init() {
 	flag.StringVar(&flagconf, "conf", "../../configs", "config path, eg: -conf config.yaml")
 }
 
-func newApp(logger log.Logger, gs *grpc.Server, hs *http.Server, as *server.AsynqServer) *kratos.App {
+func newApp(logger log.Logger, gs *grpc.Server, hs *http.Server, as *server.AsynqServer, cs *server.CronServer) *kratos.App {
 	return kratos.New(
 		kratos.ID(id),
 		kratos.Name(Name),
@@ -46,6 +46,7 @@ func newApp(logger log.Logger, gs *grpc.Server, hs *http.Server, as *server.Asyn
 			gs,
 			hs,
 			as,
+			cs,
 		),
 	)
 }
