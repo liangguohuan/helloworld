@@ -108,3 +108,7 @@ func (uc *CasbinUsecase) UpdatePolicy(ctx context.Context, oldSub, oldObj, oldAc
 func (uc *CasbinUsecase) GetFilteredPolicy(ctx context.Context, page, pageSize int32, search string) ([][]string, int32, error) {
 	return uc.repo.GetFilteredPolicy(ctx, page, pageSize, search)
 }
+
+func (uc *CasbinUsecase) DeleteRole(ctx context.Context, role string) (bool, error) {
+	return uc.repo.DeleteRole(ctx, role)
+}

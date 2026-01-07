@@ -8,11 +8,15 @@ package resolver
 import (
 	"context"
 	"fmt"
+	"time"
+
 	"helloworld/internal/biz"
 	"helloworld/internal/data/ent"
 	"helloworld/internal/data/ent/article"
 	graphql1 "helloworld/internal/graphql"
 	"helloworld/internal/graphql/generated"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 // AddUserRole is the resolver for the addUserRole field.
@@ -31,6 +35,148 @@ func (r *mutationResolver) DeleteUserRole(ctx context.Context, userID string, ro
 		return false, err
 	}
 	return success, nil
+}
+
+// CreateRole is the resolver for the createRole field.
+func (r *mutationResolver) CreateRole(ctx context.Context, input ent.CreateRoleInput) (*ent.Role, error) {
+	return r.client.Role.Create().
+		SetName(input.Name).
+		SetNillableDescription(input.Description).
+		Save(ctx)
+}
+
+// UpdateRole is the resolver for the updateRole field.
+func (r *mutationResolver) UpdateRole(ctx context.Context, id int64, input ent.UpdateRoleInput) (*ent.Role, error) {
+	// Get existing role to check for name change
+	existing, err := r.client.Role.Get(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	builder := r.client.Role.UpdateOneID(id)
+	if input.Name != nil {
+		builder.SetName(*input.Name)
+	}
+	if input.Description != nil {
+		builder.SetDescription(*input.Description)
+	} else if input.ClearDescription {
+		builder.ClearDescription()
+	}
+	builder.SetUpdatedAt(time.Now())
+
+	updated, err := builder.Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// Sync with Casbin if name changed
+	if input.Name != nil && existing.Name != *input.Name {
+		policies, _, err := r.uc.GetPolicy(ctx, 1, 100000)
+		if err == nil {
+			for _, p := range policies {
+				// p is [sub, obj, act]
+				if len(p) >= 3 && p[0] == existing.Name {
+					r.uc.UpdatePolicy(ctx, existing.Name, p[1], p[2], *input.Name, p[1], p[2])
+				}
+			}
+		}
+	}
+	return updated, nil
+}
+
+// DeleteRole is the resolver for the deleteRole field.
+func (r *mutationResolver) DeleteRole(ctx context.Context, id int64) (bool, error) {
+	role, err := r.client.Role.Get(ctx, id)
+	if err != nil {
+		return false, err
+	}
+	err = r.client.Role.DeleteOneID(id).Exec(ctx)
+	if err != nil {
+		return false, err
+	}
+	_, err = r.uc.DeleteRole(ctx, role.Name)
+	return true, nil
+}
+
+// CreateCompany is the resolver for the createCompany field.
+func (r *mutationResolver) CreateCompany(ctx context.Context, input ent.CreateCompanyInput) (*ent.Company, error) {
+	return r.client.Company.Create().
+		SetName(input.Name).
+		Save(ctx)
+}
+
+// UpdateCompany is the resolver for the updateCompany field.
+func (r *mutationResolver) UpdateCompany(ctx context.Context, id int64, input ent.UpdateCompanyInput) (*ent.Company, error) {
+	builder := r.client.Company.UpdateOneID(id)
+	if input.Name != nil {
+		builder.SetName(*input.Name)
+	}
+	builder.SetUpdatedAt(time.Now())
+	return builder.Save(ctx)
+}
+
+// DeleteCompany is the resolver for the deleteCompany field.
+func (r *mutationResolver) DeleteCompany(ctx context.Context, id int64) (bool, error) {
+	err := r.client.Company.DeleteOneID(id).Exec(ctx)
+	return err == nil, err
+}
+
+// CreateUser is the resolver for the createUser field.
+func (r *mutationResolver) CreateUser(ctx context.Context, input ent.CreateUserInput) (*ent.User, error) {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, err
+	}
+
+	return r.client.User.Create().
+		SetName(input.Name).
+		SetEmail(input.Email).
+		SetPassword(string(hashedPassword)).
+		SetNillableEmailVerifiedAt(input.EmailVerifiedAt).
+		SetNillableRememberToken(input.RememberToken).
+		SetNillablePhone(input.Phone).
+		Save(ctx)
+}
+
+// UpdateUser is the resolver for the updateUser field.
+func (r *mutationResolver) UpdateUser(ctx context.Context, id int64, input ent.UpdateUserInput) (*ent.User, error) {
+	builder := r.client.User.UpdateOneID(id)
+	if input.Name != nil {
+		builder.SetName(*input.Name)
+	}
+	if input.Email != nil {
+		builder.SetEmail(*input.Email)
+	}
+	if input.Password != nil {
+		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(*input.Password), bcrypt.DefaultCost)
+		if err != nil {
+			return nil, err
+		}
+		builder.SetPassword(string(hashedPassword))
+	}
+	if input.EmailVerifiedAt != nil {
+		builder.SetEmailVerifiedAt(*input.EmailVerifiedAt)
+	} else if input.ClearEmailVerifiedAt {
+		builder.ClearEmailVerifiedAt()
+	}
+	if input.RememberToken != nil {
+		builder.SetRememberToken(*input.RememberToken)
+	} else if input.ClearRememberToken {
+		builder.ClearRememberToken()
+	}
+	if input.Phone != nil {
+		builder.SetPhone(*input.Phone)
+	} else if input.ClearPhone {
+		builder.ClearPhone()
+	}
+	builder.SetUpdatedAt(time.Now())
+	return builder.Save(ctx)
+}
+
+// DeleteUser is the resolver for the deleteUser field.
+func (r *mutationResolver) DeleteUser(ctx context.Context, id int64) (bool, error) {
+	err := r.client.User.DeleteOneID(id).Exec(ctx)
+	return err == nil, err
 }
 
 // CreateArticle is the resolver for the createArticle field.

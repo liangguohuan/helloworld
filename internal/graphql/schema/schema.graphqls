@@ -15,7 +15,22 @@ extend type Mutation {
   # User-Role Management
   addUserRole(userId: String!, role: String!): Boolean! @auth(policy: "/permissions", act: "create")
   deleteUserRole(userId: String!, role: String!): Boolean! @auth(policy: "/permissions", act: "delete")
-  
+
+  # Role Management
+  createRole(input: CreateRoleInput!): Role! @auth(policy: "/roles", act: "create")
+  updateRole(id: ID!, input: UpdateRoleInput!): Role! @auth(policy: "/roles", act: "update")
+  deleteRole(id: ID!): Boolean! @auth(policy: "/roles", act: "delete")
+
+  # Company Management
+  createCompany(input: CreateCompanyInput!): Company! @auth(policy: "/companies", act: "create")
+  updateCompany(id: ID!, input: UpdateCompanyInput!): Company! @auth(policy: "/companies", act: "update")
+  deleteCompany(id: ID!): Boolean! @auth(policy: "/companies", act: "delete")
+
+  # User Management
+  createUser(input: CreateUserInput!): User! @auth(policy: "/users", act: "create")
+  updateUser(id: ID!, input: UpdateUserInput!): User! @auth(policy: "/users", act: "update")
+  deleteUser(id: ID!): Boolean! @auth(policy: "/users", act: "delete")
+
   # Article Management
   createArticle(input: CreateArticleInput!): Article! @auth(policy: "/articles", act: "create")
   updateArticle(id: ID!, input: UpdateArticleInput!): Article! @auth(policy: "/articles", act: "update")
@@ -28,7 +43,7 @@ extend type Query {
   # User-Role Management
   getUserRoles(userId: String!): [String!]! @auth(policy: "/permissions", act: "read")
   getUsersRoles(userIds: [String!]!): [UserRoles!]! @auth(policy: "/permissions", act: "read")
-  
+
   # Article Management
   article(id: ID!): Article @auth(policy: "/articles", act: "read")
   articlesByAuthor(authorId: ID!, status: ArticleStatus): [Article!]! @auth(policy: "/articles", act: "read")
