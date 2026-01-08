@@ -9,7 +9,7 @@ data:
   database:
     driver: postgres
     source: postgres://root:12345678@127.0.0.1:5432/laravel?sslmode=disable
-    debug: false
+    debug: true
   redis:
     addr: 127.0.0.1:6379
     read_timeout: 0.2s
@@ -20,8 +20,8 @@ auth:
     - "/api.auth.v1.User/Login"
     - "/api.auth.v1.User/CreateUser"
 asynq:
-    retention: 86400s # 24h
-    max_retry: 3
-    timeout: 1800s # 30m
+  retention: 86400s # 24h
+  max_retry: 3
+  timeout: 1800s # 30m
 trace:
   endpoint: localhost:4318

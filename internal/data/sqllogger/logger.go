@@ -72,10 +72,10 @@ func (w *Writer) Write(p []byte) (n int, err error) {
 	timestamp := now.Format("2006-01-02 15:04:05.000")
 	logEntry := fmt.Sprintf("[%s] %s", timestamp, string(p))
 
-	// Extract SQL statement info for tracing (first 200 chars)
+	// Extract SQL statement info for tracing (first 3000 chars)
 	sqlPreview := string(p)
-	if len(sqlPreview) > 200 {
-		sqlPreview = sqlPreview[:200] + "..."
+	if len(sqlPreview) > 3000 {
+		sqlPreview = sqlPreview[:3000] + "..."
 	}
 	span.SetAttributes(
 		attribute.String("sql.preview", sqlPreview),

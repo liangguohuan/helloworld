@@ -27,8 +27,8 @@ func NewCronServer(logger log.Logger) *CronServer {
 	}
 
 	// Register a sample job with tracing
-	_, err := c.AddFunc("*/10 * * * * *", s.tracedJob("sample-job", func() {
-		l.Info("Cron job running... every 10 seconds")
+	_, err := c.AddFunc("* */15 * * * *", s.tracedJob("sample-job", func() {
+		l.Info("Cron job running... every 15 minutes")
 	}))
 	if err != nil {
 		l.Errorf("Failed to add cron job: %v", err)
