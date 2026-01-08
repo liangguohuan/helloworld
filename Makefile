@@ -67,8 +67,38 @@ all:
 .PHONY: restart
 # restart
 restart:
-	lsof -i :8000 -t | xargs kill -9 
+	lsof -i :8000 -t | xargs kill -9
 	kratos run
+
+.PHONY: jaeger-start
+# start jaeger for distributed tracing
+jaeger-start:
+	@cd monitoring && ./start-jaeger.sh start
+
+.PHONY: jaeger-stop
+# stop jaeger
+jaeger-stop:
+	@cd monitoring && ./start-jaeger.sh stop
+
+.PHONY: jaeger-status
+# check jaeger status
+jaeger-status:
+	@cd monitoring && ./start-jaeger.sh status
+
+.PHONY: jaeger-logs
+# show jaeger logs
+jaeger-logs:
+	@cd monitoring && ./start-jaeger.sh logs
+
+.PHONY: jaeger-open
+# open jaeger ui in browser
+jaeger-open:
+	@cd monitoring && ./start-jaeger.sh open
+
+.PHONY: jaeger-restart
+# restart jaeger
+jaeger-restart:
+	@cd monitoring && ./start-jaeger.sh restart
 
 # show help
 help:

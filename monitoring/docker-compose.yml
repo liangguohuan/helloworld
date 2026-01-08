@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   prometheus:
@@ -10,13 +10,15 @@ services:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
       - prometheus_data:/prometheus
     command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
-      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/usr/share/prometheus/console_libraries"
+      - "--web.console.templates=/usr/share/prometheus/consoles"
     restart: unless-stopped
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    networks:
+      - monitoring
 
   grafana:
     image: grafana/grafana:latest
@@ -33,16 +35,127 @@ services:
     depends_on:
       - prometheus
     restart: unless-stopped
+    networks:
+      - monitoring
 
+  # Jaeger All-in-One with OTLP support for distributed tracing
   jaeger:
     image: jaegertracing/all-in-one:latest
     container_name: jaeger
+    environment:
+      # Enable OTLP receiver (OpenTelemetry Protocol)
+      - COLLECTOR_OTLP_ENABLED=true
+      # Sampling strategies configuration
+      - SAMPLING_STRATEGIES_FILE=/etc/jaeger/sampling_strategies.json
+      # Log level
+      - LOG_LEVEL=info
+      # Span storage type (memory for development, use elasticsearch/cassandra for production)
+      - SPAN_STORAGE_TYPE=memory
+      # Memory storage limits
+      - MEMORY_MAX_TRACES=10000
     ports:
+      # Jaeger UI
       - "16686:16686"
+      # OTLP HTTP receiver (for OpenTelemetry) - Primary endpoint for app
       - "4318:4318"
+      # OTLP gRPC receiver
+      - "4317:4317"
+      # Jaeger Collector HTTP
+      - "14268:14268"
+      # Jaeger Collector gRPC
       - "14250:14250"
+      # Jaeger Agent (legacy)
+      - "6831:6831/udp"
+      # Jaeger Agent (legacy)
+      - "6832:6832/udp"
+      # Admin port (health check and metrics)
+      - "14269:14269"
+    volumes:
+      - ./jaeger/sampling_strategies.json:/etc/jaeger/sampling_strategies.json
+    networks:
+      - monitoring
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:14269/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Optional: Elasticsearch for persistent storage (production use)
+  # Uncomment below to enable Elasticsearch backend for Jaeger
+  # elasticsearch:
+  #   image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+  #   container_name: elasticsearch
+  #   environment:
+  #     - discovery.type=single-node
+  #     - xpack.security.enabled=false
+  #     - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+  #   ports:
+  #     - "9200:9200"
+  #   volumes:
+  #     - elasticsearch_data:/usr/share/elasticsearch/data
+  #   networks:
+  #     - monitoring
+  #   restart: unless-stopped
+
+  # Jaeger with Elasticsearch backend (production setup)
+  # Replace jaeger service above with these services for production
+  # jaeger-collector:
+  #   image: jaegertracing/jaeger-collector:latest
+  #   container_name: jaeger-collector
+  #   environment:
+  #     - SPAN_STORAGE_TYPE=elasticsearch
+  #     - ES_SERVER_URLS=http://elasticsearch:9200
+  #     - ES_TAGS_AS_FIELDS_ALL=true
+  #     - COLLECTOR_OTLP_ENABLED=true
+  #   ports:
+  #     - "14250:14250"
+  #     - "14268:14268"
+  #     - "4317:4317"
+  #     - "4318:4318"
+  #   networks:
+  #     - monitoring
+  #   depends_on:
+  #     - elasticsearch
+  #   restart: unless-stopped
+
+  # jaeger-query:
+  #   image: jaegertracing/jaeger-query:latest
+  #   container_name: jaeger-query
+  #   environment:
+  #     - SPAN_STORAGE_TYPE=elasticsearch
+  #     - ES_SERVER_URLS=http://elasticsearch:9200
+  #   ports:
+  #     - "16686:16686"
+  #     - "16687:16687"
+  #   networks:
+  #     - monitoring
+  #   depends_on:
+  #     - elasticsearch
+  #   restart: unless-stopped
+
+  # Optional: Jaeger Agent (for high-throughput scenarios)
+  # jaeger-agent:
+  #   image: jaegertracing/jaeger-agent:latest
+  #   container_name: jaeger-agent
+  #   command:
+  #     - "--reporter.grpc.host-port=jaeger-collector:14250"
+  #   ports:
+  #     - "5775:5775/udp"
+  #     - "6831:6831/udp"
+  #     - "6832:6832/udp"
+  #     - "5778:5778"
+  #   networks:
+  #     - monitoring
+  #   depends_on:
+  #     - jaeger-collector
+  #   restart: unless-stopped
+
+networks:
+  monitoring:
+    driver: bridge
 
 volumes:
   prometheus_data:
   grafana_data:
+  # elasticsearch_data:  # Uncomment if using Elasticsearch

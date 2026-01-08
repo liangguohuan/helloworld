@@ -1,0 +1,55 @@
+{
+  "service_strategies": [
+    {
+      "service": "helloworld",
+      "type": "probabilistic",
+      "param": 1.0,
+      "operation_strategies": [
+        {
+          "operation": "sql.log",
+          "type": "probabilistic",
+          "param": 1.0
+        },
+        {
+          "operation": "cron.job.execute",
+          "type": "probabilistic",
+          "param": 1.0
+        }
+      ]
+    },
+    {
+      "service": "helloworld-sql",
+      "type": "probabilistic",
+      "param": 1.0
+    },
+    {
+      "service": "helloworld-cron",
+      "type": "probabilistic",
+      "param": 1.0
+    },
+    {
+      "service": "helloworld-http",
+      "type": "probabilistic",
+      "param": 1.0
+    },
+    {
+      "service": "helloworld-grpc",
+      "type": "probabilistic",
+      "param": 1.0
+    },
+    {
+      "service": "helloworld-graphql",
+      "type": "probabilistic",
+      "param": 1.0
+    },
+    {
+      "service": "helloworld-business",
+      "type": "probabilistic",
+      "param": 1.0
+    }
+  ],
+  "default_strategy": {
+    "type": "probabilistic",
+    "param": 1.0
+  }
+}
