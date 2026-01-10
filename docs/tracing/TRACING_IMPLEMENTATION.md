@@ -84,24 +84,24 @@ Events:
 
 ### 文档文件 (5 个)
 
-1. **docs/JAEGER_TRACING_GUIDE.md** (426 行)
+1. **JAEGER_TRACING_GUIDE.md** (426 行)
    - 完整的 Jaeger 追踪集成指南
    - 包含概述、配置、使用、最佳实践等
 
-2. **docs/QUICK_START_TRACING.md** (424 行)
+2. **QUICK_START_TRACING.md** (424 行)
    - 5 分钟快速开始指南
    - 适合快速上手和测试
 
-3. **docs/TRACING_INTEGRATION_SUMMARY.md** (471 行)
+3. **TRACING_INTEGRATION_SUMMARY.md** (471 行)
    - 技术集成总结
    - 架构设计和实现细节
 
-4. **docs/examples/tracing_example.go** (440 行)
+4. **../examples/tracing_example.go** (440 行)
    - 10+ 个完整的代码示例
    - 涵盖所有使用场景
 
-5. **monitoring/README.md** (289 行)
-   - 监控设置完整指南
+5. **../monitoring/README.md** (289 行)
+   - 监控设置完整指南 (位于 docs/monitoring/README.md)
    - 包含部署、故障排查等
 
 ### 配置文件 (3 个)
@@ -729,17 +729,17 @@ data:
 ## 📚 完整文档索引
 
 ### 快速开始
-- **[QUICK_START_TRACING.md](docs/QUICK_START_TRACING.md)** - 5 分钟快速指南
+- **[QUICK_START_TRACING.md](QUICK_START_TRACING.md)** - 5 分钟快速指南
 
 ### 详细指南
-- **[JAEGER_TRACING_GUIDE.md](docs/JAEGER_TRACING_GUIDE.md)** - 完整追踪指南
-- **[TRACING_INTEGRATION_SUMMARY.md](docs/TRACING_INTEGRATION_SUMMARY.md)** - 技术集成总结
+- **[JAEGER_TRACING_GUIDE.md](JAEGER_TRACING_GUIDE.md)** - 完整追踪指南
+- **[TRACING_INTEGRATION_SUMMARY.md](TRACING_INTEGRATION_SUMMARY.md)** - 技术集成总结
 
 ### 代码示例
-- **[tracing_example.go](docs/examples/tracing_example.go)** - 10+ 个完整示例
+- **[tracing_example.go](../examples/tracing_example.go)** - 10+ 个完整示例
 
 ### 部署和运维
-- **[monitoring/README.md](monitoring/README.md)** - 监控设置指南
+- **[monitoring/README.md](../monitoring/README.md)** - 监控设置指南
 - **[docker-compose.yml](monitoring/docker-compose.yml)** - Docker 配置
 - **[start-jaeger.sh](monitoring/start-jaeger.sh)** - 管理脚本
 

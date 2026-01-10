@@ -164,11 +164,11 @@ make jaeger-stop
 
 - ✅ `monitoring/README.md`
 - ✅ `monitoring/DOCKER_COMPOSE_GUIDE.md` (新增)
-- ✅ `docs/JAEGER_TRACING_GUIDE.md`
-- ✅ `docs/QUICK_START_TRACING.md`
-- ✅ `docs/TRACING_INTEGRATION_SUMMARY.md`
-- ✅ `TRACING_IMPLEMENTATION.md`
-- ✅ `VERIFICATION_CHECKLIST.md`
+- ✅ `docs/tracing/JAEGER_TRACING_GUIDE.md`
+- ✅ `docs/tracing/QUICK_START_TRACING.md`
+- ✅ `docs/tracing/TRACING_INTEGRATION_SUMMARY.md`
+- ✅ `docs/tracing/TRACING_IMPLEMENTATION.md`
+- ✅ `docs/tracing/VERIFICATION_CHECKLIST.md`
 
 ## 🔍 故障排查
 

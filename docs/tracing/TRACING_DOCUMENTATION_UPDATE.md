@@ -270,8 +270,8 @@ func NewWriter(logDir string, endpoint string) *Writer {
 
 - **TRACING_IMPLEMENTATION.md** - 已更新的实施报告
 - **TRACING_ISSUE_ANALYSIS.md** - 详细的问题分析文档
-- **docs/JAEGER_TRACING_GUIDE.md** - 使用指南
-- **docs/examples/tracing_example.go** - 代码示例
+- **JAEGER_TRACING_GUIDE.md** - 使用指南
+- **../examples/tracing_example.go** - 代码示例
 
 ## 🎯 总结
 

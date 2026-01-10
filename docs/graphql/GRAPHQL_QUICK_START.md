@@ -212,7 +212,7 @@ A: 参考 `GRAPHQL_EXAMPLE_WORKFLOW.md` 中的产品管理示例
 ## 获取帮助
 
 1. **查看现有代码**：参考 `internal/graphql/` 目录
-2. **阅读API文档**：查看 `api/API_DOCUMENTATION.md`
+2. **阅读API文档**：查看 `../../api/API_DOCUMENTATION.md`
 3. **检查Makefile**：了解可用命令
 4. **查看.clinerules**：了解项目特定规则
 
@@ -221,7 +221,7 @@ A: 参考 `GRAPHQL_EXAMPLE_WORKFLOW.md` 中的产品管理示例
 **快速参考**：
 - 主文档：`GRAPHQL_DEVELOPMENT_GUIDE.md`
 - 示例：`GRAPHQL_EXAMPLE_WORKFLOW.md`
-- API文档：`api/API_DOCUMENTATION.md`
+- API文档：`../../api/API_DOCUMENTATION.md`
 - 构建命令：`Makefile`
 
 **记住**：遇到问题时，先检查日志，再查看文档，最后参考现有代码实现。

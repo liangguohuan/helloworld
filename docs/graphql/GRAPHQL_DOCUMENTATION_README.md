@@ -40,7 +40,7 @@
 - 常见问题解答
 
 ### 4. API文档
-**文件**: `api/API_DOCUMENTATION.md`
+**文件**: `../../api/API_DOCUMENTATION.md`
 **描述**: REST API和gRPC API文档
 **适用对象**: 需要了解整体API架构的开发者
 **内容**:
@@ -61,7 +61,7 @@
 1. **第一步**: 浏览 `GRAPHQL_DEVELOPMENT_GUIDE.md` 了解项目架构
 2. **第二步**: 查看 `GRAPHQL_EXAMPLE_WORKFLOW.md` 了解开发流程
 3. **第三步**: 参考现有代码实现
-4. **第四步**: 查看 `api/API_DOCUMENTATION.md` 了解API设计
+4. **第四步**: 查看 `../../api/API_DOCUMENTATION.md` 了解API设计
 
 ### 架构师/技术负责人
 1. **第一步**: 阅读 `GRAPHQL_DEVELOPMENT_GUIDE.md` 中的架构说明
@@ -202,7 +202,7 @@ cd internal/data/ent && go generate ./...  # 生成Ent代码
 - `GRAPHQL_DEVELOPMENT_GUIDE.md` - 完整开发指南
 - `GRAPHQL_EXAMPLE_WORKFLOW.md` - 示例工作流
 - `GRAPHQL_QUICK_START.md` - 快速入门
-- `api/API_DOCUMENTATION.md` - API文档
+- `../../api/API_DOCUMENTATION.md` - API文档
 
 ### 工具和命令
 - `Makefile` - 构建命令

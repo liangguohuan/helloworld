@@ -286,8 +286,8 @@ scrape_configs:
 
 - [Jaeger 官方文档](https://www.jaegertracing.io/docs/)
 - [OpenTelemetry 文档](https://opentelemetry.io/docs/)
-- [项目追踪指南](../docs/JAEGER_TRACING_GUIDE.md)
-- [快速开始指南](../docs/QUICK_START_TRACING.md)
+- [项目追踪指南](../docs/tracing/JAEGER_TRACING_GUIDE.md)
+- [快速开始指南](../docs/tracing/QUICK_START_TRACING.md)
 - [追踪示例代码](../docs/examples/tracing_example.go)
 
 ## 支持

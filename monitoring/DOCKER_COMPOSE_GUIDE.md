@@ -301,10 +301,10 @@ docker-compose up -d
 
 ## 📚 相关文档
 
-- [Jaeger 追踪指南](../docs/JAEGER_TRACING_GUIDE.md)
-- [快速开始](../docs/QUICK_START_TRACING.md)
+- [Jaeger 追踪指南](../docs/tracing/JAEGER_TRACING_GUIDE.md)
+- [快速开始](../docs/tracing/QUICK_START_TRACING.md)
 - [监控设置详细说明](./README.md)
-- [追踪集成总结](../docs/TRACING_INTEGRATION_SUMMARY.md)
+- [追踪集成总结](../docs/tracing/TRACING_INTEGRATION_SUMMARY.md)
 
 ## 🎯 最佳实践
 

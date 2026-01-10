@@ -323,7 +323,7 @@ p, user, /products, read
 
 **相关文件**：
 - `GRAPHQL_DEVELOPMENT_GUIDE.md` - 完整的开发指南
-- `api/API_DOCUMENTATION.md` - REST API文档
+- `../../api/API_DOCUMENTATION.md` - REST API文档
 - `Makefile` - 构建和生成命令
 
 **下一步**：

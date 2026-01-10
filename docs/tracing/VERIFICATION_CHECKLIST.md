@@ -17,7 +17,7 @@
 - [x] `monitoring/docker-compose.yml` (122 行)
 - [x] `monitoring/jaeger/sampling_strategies.json` (55 行)
 - [x] `monitoring/start-jaeger.sh` (317 行，可执行)
-- [x] `monitoring/README.md` (289 行)
+- [x] `../monitoring/README.md` (289 行)
 - [x] `Makefile` (新增 6 个 Jaeger 命令)
 - [x] `TRACING_IMPLEMENTATION.md` (723 行)
 

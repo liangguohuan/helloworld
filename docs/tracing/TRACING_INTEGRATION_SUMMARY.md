@@ -69,11 +69,11 @@
 ### 4. 文档和示例
 
 **已创建的文档**:
-- ✅ `docs/JAEGER_TRACING_GUIDE.md` - 完整的追踪集成指南（426 行）
-- ✅ `docs/QUICK_START_TRACING.md` - 5 分钟快速开始指南（424 行）
-- ✅ `docs/examples/tracing_example.go` - 详细的代码示例（440 行）
-- ✅ `monitoring/README.md` - 监控设置指南（289 行）
-- ✅ `docs/TRACING_INTEGRATION_SUMMARY.md` - 本文档
+- ✅ `JAEGER_TRACING_GUIDE.md` - 完整的追踪集成指南（426 行）
+- ✅ `QUICK_START_TRACING.md` - 5 分钟快速开始指南（424 行）
+- ✅ `../examples/tracing_example.go` - 详细的代码示例（440 行）
+- ✅ `../monitoring/README.md` - 监控设置指南（289 行）
+- ✅ `TRACING_INTEGRATION_SUMMARY.md` - 本文档
 
 ### 5. 部署和工具
 
