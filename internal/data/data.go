@@ -6,8 +6,9 @@ import (
 	"helloworld/internal/data/ent"
 	"helloworld/internal/data/ent/migrate"
 	"helloworld/internal/data/sqllogger"
-	stdlog "log"
 
+	"entgo.io/ent/dialect"
+	entsql "entgo.io/ent/dialect/sql"
 	"github.com/go-kratos/kratos/v2/log"
 	"github.com/google/wire"
 
@@ -34,17 +35,31 @@ func (d *Data) EntClient() *ent.Client {
 
 // NewData .
 func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
-	client, err := ent.Open(c.Database.Driver, c.Database.Source)
-	if err != nil {
-		return nil, nil, err
-	}
+	var client *ent.Client
+	var err error
 
 	// Enable SQL query logging only if debug mode is enabled
 	if c.Database.Debug {
+		drv, err := entsql.Open(c.Database.Driver, c.Database.Source)
+		if err != nil {
+			return nil, nil, err
+		}
+
+		// Wrap the driver with our logging driver
 		logDir := "logs/sql"
-		stdlog.SetOutput(sqllogger.NewWriter(logDir))
-		client = client.Debug()
-		log.NewHelper(logger).Info("SQL debug logging enabled")
+		myDriver := sqllogger.NewDriver(dialect.DebugWithContext(drv, func(ctx context.Context, i ...interface{}) {
+			// Optional: keep standard debug logging if needed, or disable it since we have our own
+			// For now, we rely on our driver for logging
+		}), logDir)
+
+		client = ent.NewClient(ent.Driver(myDriver))
+		log.NewHelper(logger).Info("SQL debug logging enabled with robust interpolation")
+	} else {
+		// Non-debug mode
+		client, err = ent.Open(c.Database.Driver, c.Database.Source)
+		if err != nil {
+			return nil, nil, err
+		}
 	}
 
 	// Run the auto migration tool with options to handle existing schema
