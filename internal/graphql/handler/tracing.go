@@ -128,7 +128,7 @@ func (t Tracer) InterceptOperation(ctx context.Context, next graphql.OperationHa
 
 		if resp != nil {
 			// Capture response data with sensitive data filtering
-			if resp.Data != nil && len(resp.Data) > 0 {
+			if len(resp.Data) > 0 {
 				span.SetAttributes(attribute.Bool("graphql.has_data", true))
 				filteredData := filterSensitiveData(resp.Data)
 				span.SetAttributes(attribute.String("response.payload", string(filteredData)))
