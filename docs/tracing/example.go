@@ -1,4 +1,4 @@
-package examples
+package tracing
 
 import (
 	"context"
@@ -8,6 +8,7 @@ import (
 	"helloworld/internal/data/sqllogger"
 	"helloworld/internal/server"
 
+	"entgo.io/ent/dialect"
 	"github.com/go-kratos/kratos/v2/log"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -33,35 +34,37 @@ func InitializeTracingExample() error {
 }
 
 // Example 2: SQL 追踪使用示例
-func SQLTracingExample() {
-	// 创建 SQL logger (会自动追踪所有 SQL 操作)
-	sqlWriter := sqllogger.NewWriter("logs/sql")
+func SQLTracingExample(drv dialect.Driver) {
+	// 创建 SQL log driver (会自动追踪所有 SQL 操作)
+	// 通常在 internal/data/data.go 中初始化
+	logDir := "logs/sql"
+	_ = sqllogger.NewDriver(drv, logDir)
 
-	// 写入 SQL 查询 - 自动创建追踪
-	query := "SELECT * FROM users WHERE status = 'active'"
-	_, err := sqlWriter.Write([]byte(query))
-	if err != nil {
-		log.Errorf("Failed to write SQL log: %v", err)
-	}
+	// 使用包装后的驱动创建 Ent client
+	// client := ent.NewClient(ent.Driver(myDriver))
+
+	// 所有通过该 client 执行的查询都会自动记录并追踪
+	log.Info("SQL tracing driver initialized")
 
 	// 在 Jaeger UI 中可以看到:
-	// Service: helloworld-sql
+	// Service: helloworld
 	// Operation: sql.log
-	// Attributes: sql.preview, sql.length, log.file, etc.
+	// Attributes: component=sql-logger, db.statement, sql.duration, etc.
 }
 
 // Example 3: 带上下文的 SQL 追踪
-func SQLTracingWithContextExample(ctx context.Context) {
-	sqlWriter := sqllogger.NewWriter("logs/sql")
-
-	// 使用带上下文的方法，可以与其他追踪关联
-	query := "UPDATE orders SET status = 'completed' WHERE id = 123"
-	_, err := sqlWriter.WriteWithContext(ctx, []byte(query))
+// 在 Ent 中，只要传递 ctx 到查询方法，追踪就会自动关联
+func SQLTracingWithContextExample(ctx context.Context, client interface {
+	QueryUser(ctx context.Context) error
+}) {
+	// 假设 client 是一个包装了 sqllogger.Driver 的 ent.Client
+	// 调用任何带 ctx 的方法
+	err := client.QueryUser(ctx)
 	if err != nil {
-		log.Errorf("Failed to write SQL log: %v", err)
+		log.Errorf("Failed to execute query: %v", err)
 	}
 
-	// 这个 SQL 追踪会作为父 span 的子 span 出现在 Jaeger 中
+	// 这个 SQL 追踪会根据 ctx 中的 span 信息，作为父 span 的子 span 出现在 Jaeger 中
 }
 
 // Example 4: Cron 任务追踪示例
@@ -192,10 +195,9 @@ func FullTraceChainExample(ctx context.Context, userID string) error {
 
 	span.SetAttributes(attribute.String("user.id", userID))
 
-	// 3. SQL 查询 (会创建 helloworld-sql service 的 span)
-	sqlWriter := sqllogger.NewWriter("logs/sql")
-	query := fmt.Sprintf("SELECT * FROM users WHERE id = '%s'", userID)
-	_, _ = sqlWriter.WriteWithContext(ctx, []byte(query))
+	// 3. SQL 查询 (会通过 sqllogger.Driver 自动创建 span)
+	// 只要 ctx 包含当前的 span，sqllogger 就会将其作为父 span
+	// _, err := data.EntClient().User.Query().Where(user.IDEQ(userID)).Only(ctx)
 
 	// 4. 可能触发缓存操作
 	if err := getCachedData(ctx, userID); err != nil {
@@ -288,31 +290,10 @@ func ComprehensiveExample() {
 	)
 	defer span.End()
 
-	userID := "user-123"
 	orderID := "order-456"
 
-	// 1. 验证用户
-	span.AddEvent("user.validation.started")
-	// SQL 查询会自动追踪到 helloworld-sql
-	sqlWriter := sqllogger.NewWriter("logs/sql")
-	_, _ = sqlWriter.WriteWithContext(ctx, []byte(
-		fmt.Sprintf("SELECT * FROM users WHERE id = '%s'", userID),
-	))
-	span.AddEvent("user.validation.completed")
-
-	// 2. 检查库存
-	if err := checkInventory(ctx); err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "insufficient inventory")
-		return
-	}
-
-	// 3. 创建订单
-	span.AddEvent("order.creation.started")
-	_, _ = sqlWriter.WriteWithContext(ctx, []byte(
-		fmt.Sprintf("INSERT INTO orders (id, user_id, status) VALUES ('%s', '%s', 'pending')", orderID, userID),
-	))
-	span.AddEvent("order.creation.completed")
+	// 1. 验证用户/下单 (SQL 查询会自动追踪并通过 ctx 关联)
+	// _, _ = data.EntClient().User.Query().Where(user.IDEQ("user-123")).Only(ctx)
 
 	// 4. 处理支付
 	if err := processPayment(ctx, orderID); err != nil {
@@ -342,10 +323,8 @@ func cleanupInactiveUsers(ctx context.Context) error {
 	defer span.End()
 
 	// 模拟清理逻辑
-	sqlWriter := sqllogger.NewWriter("logs/sql")
-	_, _ = sqlWriter.WriteWithContext(ctx, []byte(
-		"DELETE FROM users WHERE last_login < NOW() - INTERVAL '90 days'",
-	))
+	// SQL 操作会自动追踪
+	// _, _ = data.EntClient().User.Delete().Where(user.LastLoginLT(time.Now().AddDate(0, 0, -90))).Exec(ctx)
 
 	span.SetStatus(codes.Ok, "cleanup completed")
 	return nil
